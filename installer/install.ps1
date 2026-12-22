@@ -34,6 +34,11 @@
 .PARAMETER SavedGamesPath
     DCS Saved Games folder(s). If omitted, Saved Games\DCS and Saved Games\DCS.openbeta are used.
 
+.PARAMETER MakeOvGME
+    Changes nothing in DCS. Writes two mod archives for OvGME into this folder: CF-188-Mod.zip, and
+    CF-188-Mod-Steering-Circle.zip, which has the steering circle too. They are made from this PC's own DCS
+    files, because OvGME replaces whole files where this script adds lines.
+
 .PARAMETER DryRun
     Show what would change without writing anything.
 
@@ -53,6 +58,7 @@ param(
     [switch]$NoKeybinds,
     [switch]$NoBindMigration,
     [string[]]$SavedGamesPath,
+    [string]$MakeOvGME,
     [switch]$DryRun,
     [switch]$Pause
 )
@@ -133,6 +139,7 @@ function Write-Text($path, $doc) {
 # $fresh: the file has nothing of ours in it, so it is the state to go back to. That replaces an
 # older backup, e.g. from before a DCS update.
 function Save-Backup($path, $fresh) {
+    if ($MakeOvGME) { return } # works on copies
     $bak = "$path.cf188-backup"
     if (-not $DryRun -and ($fresh -or -not (Test-Path $bak))) { Copy-Item $path $bak -Force }
 }
@@ -321,6 +328,85 @@ function Move-UfcBinds($fromDev, $toDev) {
     }
 }
 
+# --- OvGME archive ------------------------------------------------------------------------------
+# Each zip and the folder in it must have the same name. Both are the whole mod, so only one is enabled.
+$OvGMEArchives = @(
+    @{ Name = 'CF-188-Mod'; Circle = 'Off'
+        About = 'Without the steering circle: the HSI shows the ILS course line, as on the real jet.' }
+    @{ Name = 'CF-188-Mod-Steering-Circle'; Circle = 'On'
+        About = 'With the optional F-16 style steering circle on the HUD.' }
+)
+$OvGMENote = Join-Path $Aircraft 'Cockpit/Scripts/CF188/ovgme.txt' # only there while OvGME has it enabled
+
+# OvGME can't edit Saved Games. So each UFC bind is saved twice, for the stock UFC and for our device:
+# DCS uses the one whose command exists, and ignores the other. The binds then work with the mod
+# enabled and disabled.
+function Copy-UfcBinds($stockDev, $ourDev) {
+    if ($NoBindMigration -or -not $stockDev -or -not $ourDev) { return }
+    foreach ($sg in (Get-SavedGamesDirs)) {
+        foreach ($plane in 'FA-18C_hornet', 'FA-18C_hornet_easy') {
+            $dir = Join-Path $sg "Config/Input/$plane"
+            if (-not (Test-Path $dir)) { continue }
+            foreach ($file in (Get-ChildItem $dir -Recurse -Filter '*.diff.lua' -File)) {
+                $doc = Read-Text $file.FullName
+                $copied = 0
+                foreach ($id in $UfcCommandIds) {
+                    $keys = @($stockDev, $ourDev | ForEach-Object { 'd{0}pnilu{0}cd{1}vd1vpnilvu0' -f $id, $_ })
+                    foreach ($pair in @($keys[0], $keys[1]), @($keys[1], $keys[0])) {
+                        if ($doc.Text.Contains("[""$($pair[1])""]")) { continue }
+                        # The whole entry: on one line, or up to the closing brace at the same indent.
+                        $m = [regex]::Match($doc.Text, "(?ms)^([ \t]*)\[""$($pair[0])""\] = \{(?:\}|[ \t]*\r?\n.*?^\1\}),?[ \t]*\r?\n")
+                        if (-not $m.Success) { continue }
+                        $entry = $m.Value.TrimEnd().TrimEnd(',').Replace($pair[0], $pair[1]) + ',' + $doc.NL
+                        $doc.Text = $doc.Text.Insert($m.Index, $entry)
+                        $copied++
+                    }
+                }
+                if ($copied -gt 0) {
+                    $bak = "$($file.FullName).cf188-backup"
+                    if (-not (Test-Path $bak)) { Copy-Item $file.FullName $bak }
+                    Write-Text $file.FullName $doc
+                    Write-Ok "copied $copied UFC bind(s) in $plane/$($file.Directory.Name)/$($file.Name)"
+                }
+            }
+        }
+    }
+}
+
+function Add-ZipEntry($zip, $name, $bytes) {
+    $stream = $zip.CreateEntry($name).Open()
+    try { $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
+}
+
+# Written entry by entry: Windows PowerShell's own zip command can put backslashes in the names.
+function Write-OvGMEZip($root, $version, $archive, $path) {
+    Add-Type -AssemblyName System.IO.Compression
+    $readme = @(
+        'CF-188 Mod: upgraded avionics for the DCS F/A-18C (land ILS, VOR, waypoint by number).'
+        $archive.About
+        'There are two archives, with and without the circle. Each is the whole mod: enable only one.'
+        "Made on $(Get-Date -Format 'yyyy-MM-dd') from this PC's own DCS files. Don't share it: it holds Eagle Dynamics' files."
+        'Before a DCS update: disable it. After the update: run Make-OvGME.cmd again, then enable the new one.'
+    ) -join "`r`n"
+    $part = "$path.part"
+    $file = [IO.File]::Create($part)
+    try {
+        $zip = New-Object IO.Compression.ZipArchive($file, [IO.Compression.ZipArchiveMode]::Create)
+        try {
+            Add-ZipEntry $zip 'VERSION.txt' ([Text.Encoding]::ASCII.GetBytes($version))
+            Add-ZipEntry $zip 'README.txt' ([Text.Encoding]::ASCII.GetBytes($readme))
+            [void]$zip.CreateEntry("$($archive.Name)/")
+            $base = (Get-Item $root).FullName.TrimEnd('\', '/').Length + 1
+            foreach ($item in (Get-ChildItem $root -Recurse | Sort-Object FullName)) {
+                $name = "$($archive.Name)/" + $item.FullName.Substring($base).Replace('\', '/')
+                if ($item.PSIsContainer) { [void]$zip.CreateEntry("$name/") }
+                else { Add-ZipEntry $zip $name ([IO.File]::ReadAllBytes($item.FullName)) }
+            }
+        } finally { $zip.Dispose() }
+    } finally { $file.Dispose() }
+    Move-Item $part $path -Force
+}
+
 # --- Checks before anything is changed ---------------------------------------------------------
 function Test-StockFiles {
     foreach ($h in $Hooks) {
@@ -352,6 +438,22 @@ function Start-Elevated {
     if ($folders.Count) { $call += " -SavedGamesPath $($folders -join ',')" }
     $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($call))
     Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $encoded"
+}
+
+function Copy-Payload($payload) {
+    New-Item -ItemType Directory -Force (Split-Path $DllDest -Parent) | Out-Null
+    Copy-Item $payload.Dll $DllDest -Force
+    if (Test-Path $ScriptsDest) { Remove-Item $ScriptsDest -Recurse -Force }
+    Copy-Item $payload.Scripts $ScriptsDest -Recurse -Force
+    Write-Options
+}
+
+function Set-AllHooks {
+    foreach ($h in $Hooks) {
+        $isOptional = $h.ContainsKey('Optional') -and $h.Optional
+        if ($isOptional -and $NoKeybinds) { Set-Hook $h.File $h.Id $null $h.Where }
+        else { Set-Hook $h.File $h.Id $h.Lines $h.Where }
+    }
 }
 
 # --- Optional features ------------------------------------------------------------------------------
@@ -421,7 +523,7 @@ if (-not $DcsPath -or -not (Test-Path (Join-Path $DcsPath "$Aircraft/Cockpit/Scr
 $Hornet = Join-Path $DcsPath $Aircraft
 $Scripts = Join-Path $Hornet 'Cockpit/Scripts'
 
-Write-Host "CF-188 mod $(if ($Uninstall) { 'uninstall' } else { 'install' })$(if ($DryRun) { ' (dry run)' })"
+Write-Host "CF-188 mod $(if ($MakeOvGME) { 'archive for OvGME' } elseif ($Uninstall) { 'uninstall' } else { 'install' })$(if ($DryRun) { ' (dry run)' })"
 Write-Host "  DCS: $DcsPath"
 
 if (Get-Process -Name 'DCS' -ErrorAction SilentlyContinue) {
@@ -432,7 +534,57 @@ $DllDest = Join-Path $Hornet 'bin/CF188_Core.dll'
 $PdbDest = [IO.Path]::ChangeExtension($DllDest, '.pdb')
 $ScriptsDest = Join-Path $Scripts 'CF188'
 
-if (-not $Uninstall -and -not $SteeringCircle) { $SteeringCircle = Get-SteeringCircle }
+if (Test-Path (Join-Path $DcsPath $OvGMENote)) {
+    throw 'Nothing was changed: OvGME has the CF-188 mod enabled. Disable it in OvGME first.'
+}
+
+if (-not $Uninstall -and -not $MakeOvGME -and -not $SteeringCircle) { $SteeringCircle = Get-SteeringCircle }
+
+if ($MakeOvGME) {
+    $payload = Find-Payload
+    if (-not $payload) { throw 'No mod files found. Run this from the unzipped release package.' }
+    Test-StockFiles
+    $files = @($Hooks | ForEach-Object { $_.File } | Select-Object -Unique)
+    if ((Test-Path $ScriptsDest) -or ($files | Where-Object { (Read-Text (Join-Path $Hornet $_)).Text.Contains("-- $Marker BEGIN ") })) {
+        throw 'Nothing was changed: the mod is installed with Install.cmd. Run Uninstall.cmd first, so OvGME starts from the stock files.'
+    }
+    if ($DryRun) { Write-Step 'would write the archives'; return }
+    $target = (New-Item -ItemType Directory -Force $MakeOvGME).FullName
+    $root = Join-Path ([IO.Path]::GetTempPath()) "cf188-ovgme-$PID"
+    try {
+        # From here on everything goes to copies of the stock files.
+        $stock = $Hornet
+        $Hornet = Join-Path $root $Aircraft
+        $Scripts = Join-Path $Hornet 'Cockpit/Scripts'
+        $ScriptsDest = Join-Path $Scripts 'CF188'
+        $DllDest = Join-Path $Hornet 'bin/CF188_Core.dll'
+        foreach ($f in $files) {
+            New-Item -ItemType Directory -Force (Split-Path (Join-Path $Hornet $f) -Parent) | Out-Null
+            Copy-Item (Join-Path $stock $f) (Join-Path $Hornet $f)
+        }
+        $SteeringCircle = 'Off'
+        Copy-Payload $payload
+        Set-Content (Join-Path $root $OvGMENote) 'Enabled through OvGME. Install.cmd and Uninstall.cmd check for this file.' -Encoding ASCII
+        Set-AllHooks
+        foreach ($a in $OvGMEArchives) {
+            $SteeringCircle = $a.Circle
+            Write-Options
+            Write-OvGMEZip $root $payload.Version $a (Join-Path $target "$($a.Name).zip")
+        }
+        Copy-UfcBinds (Get-DeviceId 'UFC') (Get-DeviceId 'CF188_ILS')
+    } finally {
+        if (Test-Path $root) { Remove-Item $root -Recurse -Force }
+    }
+    Write-Host ''
+    Write-Host "Done. The archives are in $target"
+    foreach ($a in $OvGMEArchives) { Write-Host "  $($a.Name).zip"; Write-Host "      $($a.About)" }
+    Write-Host 'Each is the whole mod, so enable only one of them.'
+    Write-Host ''
+    Write-Host "In OvGME, use a configuration whose root folder is $DcsPath"
+    Write-Host 'Then Mods > Import mods, pick the one you want, and enable it.'
+    Write-Host 'Disable it before a DCS update, and make new archives after it.'
+    return
+}
 
 if ($OnWindows -and -not $DryRun -and -not (Test-CanWrite)) {
     $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -478,24 +630,16 @@ $lastId = Get-LastDeviceId
 
 # 1. Files
 if (-not $DryRun) {
-    New-Item -ItemType Directory -Force (Split-Path $DllDest -Parent) | Out-Null
-    Copy-Item $payload.Dll $DllDest -Force
+    Copy-Payload $payload
     $pdb = [IO.Path]::ChangeExtension($payload.Dll, '.pdb')
     if (Test-Path $pdb) { Copy-Item $pdb $PdbDest -Force }
-    if (Test-Path $ScriptsDest) { Remove-Item $ScriptsDest -Recurse -Force }
-    Copy-Item $payload.Scripts $ScriptsDest -Recurse -Force
-    Write-Options
 }
 Write-Ok 'copied CF188_Core.dll'
 Write-Ok 'copied Cockpit\Scripts\CF188'
 Write-Ok "steering circle: $($SteeringCircle.ToLower()) (run the installer again to change it)"
 
 # 2. Hooks
-foreach ($h in $Hooks) {
-    $isOptional = $h.ContainsKey('Optional') -and $h.Optional
-    if ($isOptional -and $NoKeybinds) { Set-Hook $h.File $h.Id $null $h.Where }
-    else { Set-Hook $h.File $h.Id $h.Lines $h.Where }
-}
+Set-AllHooks
 
 # 3. Existing UFC binds (WinWing UFC, HOTAS, keyboard) follow the buttons to CF188_ILS
 $id = Get-DeviceId 'CF188_ILS'

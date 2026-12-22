@@ -2,6 +2,7 @@
 # Installer round trip on a synthetic DCS tree (no ED files needed). On Windows run it from Git Bash.
 # Checks: install hooks every file, a second run changes nothing, uninstall restores every stock
 # file byte for byte and leaves nothing behind, and a missing or unexpected file changes nothing.
+# Also the OvGME archive: enabling and disabling it as OvGME does, and that it equals an install.
 # PS picks the PowerShell, e.g. PS="powershell -ExecutionPolicy Bypass". On Windows this writes the
 # real entry in the list of installed apps, so don't run it where the mod is installed.
 set -euo pipefail
@@ -54,6 +55,63 @@ if run > "$WORK/out0.txt"; then echo "installed on an unexpected file"; exit 1; 
 grep -q 'Nothing was changed' "$WORK/out0.txt"; cp "$WORK/k" "$K"
 run -DryRun > /dev/null
 same_as_before "refusing or a dry run changed something"
+
+# The OvGME archive. Making it changes nothing in DCS. The binds are saved for both devices.
+OV="$WORK/ov"; PLAIN=CF-188-Mod; CIRCLE=CF-188-Mod-Steering-Circle
+ovgme() { run -MakeOvGME "$(win "$OV")" "$@"; }
+ovgme -DryRun > /dev/null; test ! -e "$OV"
+same_as_before "a dry run of the archive changed something"
+ovgme -NoBindMigration > /dev/null
+same_as_before "making the archive changed something"
+ovgme > /dev/null
+diff -r "$WORK/orig" "$DCS"
+for d in 25 26; do for c in 3004 3029; do
+  test "$(grep -c "\"d${c}pnilu${c}cd${d}vd1vpnilvu0\"" "$B/WinWing UFC.diff.lua")" -eq 1 || { cat "$B/WinWing UFC.diff.lua"; echo "bind $c isn't there once for device $d"; exit 1; }
+done; done
+if command -v luac5.1 >/dev/null; then luac5.1 -p "$B/WinWing UFC.diff.lua"; fi
+cp "$B/WinWing UFC.diff.lua" "$WORK/binds"
+ovgme > /dev/null; cmp "$WORK/binds" "$B/WinWing UFC.diff.lua"
+test "$(ls "$OV" | wc -l)" -eq 2
+for NAME in $PLAIN $CIRCLE; do
+Z="$OV/$NAME.zip"
+# OvGME wants the folder in the zip to be called like the zip.
+# (orig_filename: Python would turn backslashes into slashes on Windows.)
+"$(command -v python3 || command -v python)" - "$(win "$Z")" "$(win "$WORK/un")" << 'PY' | tr -d '\r' > "$WORK/names"
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as z:
+    print("\n".join(i.orig_filename for i in z.infolist()))
+    z.extractall(sys.argv[2])
+PY
+if grep -vE '^('"$NAME"'/.*|VERSION\.txt|README\.txt)$' "$WORK/names"; then echo "unexpected names in the archive"; exit 1; fi
+if grep -F '\' "$WORK/names"; then echo "backslashes in the archive"; exit 1; fi
+test "$(cat "$WORK/un/VERSION.txt")" = 1.2.3
+M="$WORK/un/$NAME"
+test -z "$(find "$M" -name '*.cf188-backup')"
+done
+# The two differ in the steering circle only.
+P="$WORK/un/$PLAIN"; M="$WORK/un/$CIRCLE"
+diff -rq "$P" "$M" > "$WORK/differ" || true
+test "$(wc -l < "$WORK/differ")" -eq 1 && grep -q 'options.lua' "$WORK/differ" || { cat "$WORK/differ"; echo "the archives differ in more than the options"; exit 1; }
+cp -r "$P/." "$DCS/"; steering false "the archive without the circle"
+rm -rf "$DCS"; cp -r "$WORK/orig" "$DCS"
+# Enable it the way OvGME does. The installer then keeps its hands off.
+cp -r "$M/." "$DCS/"; steering true "the archive with the circle"
+for a in "" -Uninstall "-MakeOvGME $(win "$OV")"; do
+  # shellcheck disable=SC2086
+  if run $a > "$WORK/ov2.txt"; then echo "ran '$a' while OvGME has it enabled"; exit 1; fi
+  grep -q 'Disable it in OvGME' "$WORK/ov2.txt"
+done
+diff -r "$M/Mods" "$DCS/Mods"
+# Disable: OvGME puts back what it replaced and deletes what it added.
+rm -rf "$DCS"; cp -r "$WORK/orig" "$DCS"
+rm -rf "$WORK/sg"; cp -r "$WORK/orig_sg" "$WORK/sg"
+# An install gives the same files, but for each way's own notes. No archive is made on top of it.
+run -SteeringCircle On > /dev/null
+diff -r -x '*.cf188-backup' -x device-id.txt -x ovgme.txt "$M/Mods" "$DCS/Mods"
+if ovgme > "$WORK/ov3.txt"; then echo "made an archive from hooked files"; exit 1; fi
+grep -q 'Run Uninstall.cmd first' "$WORK/ov3.txt"
+run -Uninstall > /dev/null; rmdir "$H/bin"
+same_as_before "uninstall after the archive test"
 
 run > "$WORK/out1.txt"
 test -f "$H/bin/CF188_Core.dll"

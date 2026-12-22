@@ -38,7 +38,17 @@ You need DCS World for Windows with the F/A-18C module.
 
 Pressing Enter keeps what you have. On a first install that is **N**.
 
-**Update, repair, or change your mind about the steering circle:** do the same again. A DCS update can undo the mod's changes, and this puts them back.
+**Using OvGME?** Double-click `Make-OvGME.cmd` instead. From your own DCS files, it makes two mod archives to
+import. Each one is the whole mod, so **enable only one**:
+
+| Archive | What it installs |
+|---|---|
+| `CF-188-Mod.zip` | Everything **without** the steering circle. The HSI shows the ILS course line, as on the real jet |
+| `CF-188-Mod-Steering-Circle.zip` | Everything **with** the F-16 style steering circle on the HUD |
+
+[How to use them](docs/INSTALL.md#with-ovgme).
+
+**Update, repair, or change your mind about the steering circle:** run `Install.cmd` again (with OvGME, see the link above). A DCS update can undo the mod's changes, and this puts them back.
 **Remove:** double-click **`Uninstall.cmd`**, or use Windows Settings > Apps. Your stock files are put back.
 
 More detail: [docs/INSTALL.md](docs/INSTALL.md).

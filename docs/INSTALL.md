@@ -44,6 +44,39 @@ binds at the CF-188 device instead, and renames your existing binds in
 `.cf188-backup` of each file is kept). Uninstall moves them back. Use `-NoBindMigration` to leave
 Saved Games alone, or `-SavedGamesPath` if yours is somewhere unusual.
 
+## With OvGME
+
+Use this instead of `Install.cmd`, not on top of it. OvGME needs its own archives, which you make on your PC:
+
+1. If the mod is installed, run `Uninstall.cmd`.
+2. Unzip the package and double-click **`Make-OvGME.cmd`**. It writes two archives next to itself, and
+   changes nothing in the DCS folder. Each is the whole mod:
+   - **`CF-188-Mod.zip`**: without the steering circle. The HSI shows the ILS course line, as on the real jet.
+   - **`CF-188-Mod-Steering-Circle.zip`**: with the F-16 style steering circle on the HUD.
+3. In OvGME, choose a configuration whose root folder is your DCS World **install** folder, not Saved Games.
+4. **Mods > Import mods**, pick the archive you want (or both), then **enable only one**. Keep the zips' names: OvGME
+   refuses an archive that is called differently from the folder in it.
+
+| When | Do this |
+|---|---|
+| Before a DCS update | Disable the mod in OvGME. Otherwise OvGME later puts back old DCS files |
+| After a DCS update, or for a new version of the mod | Disable it, run `Make-OvGME.cmd` again, import the new archives |
+| Before a server with an integrity check | Disable it |
+| To change the steering circle | Disable the one you have, then enable the other |
+
+**Why isn't it a ready-made download?** The mod adds lines to seven DCS files, and OvGME can only replace whole files. The
+archives therefore hold copies of your own DCS files with those lines in. They fit your DCS version, and they belong to
+Eagle Dynamics, so please don't share the archives.
+
+- **Don't import the downloaded package itself** (`CF-188-Mod-<version>.zip`). OvGME may accept it, but the lines are missing, so
+  the mod won't do anything.
+- **Other mods that change the same files:** enable them first, then make the archives, and enable ours last. Disable
+  it first.
+- **UFC binds:** `Make-OvGME.cmd` saves each of your UFC binds a second time, for the mod's device, so they work with the mod
+  on and off. It keeps a `.cf188-backup` of each file. If you change binds later and some are missing after you
+  switch the mod on or off, disable it and run `Make-OvGME.cmd` again. `-NoBindMigration` leaves them alone.
+- `Install.cmd` and `Uninstall.cmd` stop if OvGME has the mod enabled.
+
 ## What the installer changes (manual install)
 
 Every added block sits between `-- CF188-MOD BEGIN <id>` and `-- CF188-MOD END <id>` lines.

@@ -14,6 +14,7 @@ guide lists the differences. It holds everything built so far:
   asks if you want it.
 - **ILS course line** and `CSEL` on the HSI, with a dot at the station, as on the real jet, when you leave the steering circle out.
 - **Installer** that checks your files first, and puts them back when you uninstall.
+- **OvGME:** `Make-OvGME.cmd` makes two mod archives for it from your own DCS files, with and without the steering circle.
 
 Known limits:
 
