@@ -2,6 +2,9 @@
 
 How to use the CF-188 mod in the cockpit. To install it, see [INSTALL.md](INSTALL.md).
 
+The mod is an avionics upgrade for the DCS F/A-18C, based on the CF-18. It isn't an exact copy:
+[how it differs](#how-it-differs-from-the-real-cf-18).
+
 **Contents:** [Words used here](#words-used-here) ·
 [Land on an ILS runway](#land-on-an-ils-runway) ·
 [The UFC page](#the-ufc-page) ·
@@ -10,7 +13,8 @@ How to use the CF-188 mod in the cockpit. To install it, see [INSTALL.md](INSTAL
 [Go to a waypoint by number](#go-to-a-waypoint-by-number) ·
 [Carrier ILS and TACAN](#carrier-ils-and-tacan) ·
 [If something doesn't work](#if-something-doesnt-work) ·
-[What has been flown](#what-has-been-flown)
+[What has been flown](#what-has-been-flown) ·
+[How it differs from the real CF-18](#how-it-differs-from-the-real-cf-18)
 
 ## Words used here
 
@@ -227,7 +231,18 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 Version 0.12.0 makes the steering circle optional, and without it shows the ILS course line on the HSI. That
 version hasn't been flown yet.
 
-**What isn't like the real jet:**
+## How it differs from the real CF-18
+
+The mod works inside the displays of the DCS jet, whose own buttons and pages are closed to mods. So it aims for the
+same use, not the same picture.
+
+| On the HSI | Real jet | This mod |
+|---|---|---|
+| Buttons down the left side | `TCN`, `VOR`, `ILS`, `DME` and `VEC`, all at the same time | `TCN` and `VOR` share one button: `VOR` takes it while the VOR is on. `ILS` appears while it is on |
+| Distance | Turned on with `DME` | Shows by itself |
+| `VEC` | Has a button | Not in the mod |
+
+Other differences:
 
 - The optional steering circle, `CRS` and `STRG` come from the F-16. The real UFC page only has `VOR` and `ILS`.
 - With the steering circle installed, the HSI has no course line and `CSEL` for the ILS. The real HSI has both.

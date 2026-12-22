@@ -4,7 +4,8 @@ What changed for the pilot in each version, newest first. How to use each featur
 
 ## [0.12.0] - 2026-12-22
 
-The first release. It holds everything built so far:
+The first release: an avionics upgrade for the DCS F/A-18C, based on the CF-18 but not an exact copy of it. The pilot
+guide lists the differences. It holds everything built so far:
 
 - **Land ILS** on the UFC, HSI, HUD and ADI, using the map's own ILS stations.
 - **VOR** on the UFC, HSI and HUD, shown like TACAN.

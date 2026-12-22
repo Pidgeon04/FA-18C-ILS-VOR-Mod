@@ -1,6 +1,6 @@
 # Installing the CF-188 mod
 
-One package holds everything. How to use it in the cockpit: [GUIDE.md](GUIDE.md).
+An avionics upgrade for the DCS F/A-18C. One package holds everything. How to use it in the cockpit: [GUIDE.md](GUIDE.md).
 
 All paths below are inside your DCS install, for example
 `C:\Program Files (x86)\Steam\steamapps\common\DCSWorld\`.

@@ -1,7 +1,10 @@
-# CF-188 Mod for the DCS F/A-18C
+# CF-188 Mod: upgraded avionics for the DCS F/A-18C
 
-Adds a land ILS and a VOR receiver to the DCS World F/A-18C, as Canadian and Australian Hornets had.
-The stock jet only has the carrier ILS (ICLS).
+Adds a land ILS and a VOR receiver to the DCS World F/A-18C. The stock jet only has the carrier ILS (ICLS).
+
+**This is an avionics upgrade, not an exact copy of the CF-18.** It is based on the equipment Canadian and Australian
+Hornets had, fitted into the displays the DCS jet already has. Some pages and buttons
+[differ from the real jet](docs/GUIDE.md#how-it-differs-from-the-real-cf-18).
 
 **New here? Read the [pilot guide](docs/GUIDE.md).** It explains every button, from tuning to landing.
 
