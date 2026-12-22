@@ -11,7 +11,7 @@ guide lists the differences. It holds everything built so far:
 - **VOR** on the UFC, HSI and HUD, shown like TACAN. Both can be on and show on the HSI at the same time.
 - **Waypoint by number:** hold **WYPT** on the HSI DATA page and type it on the UFC.
 - **Steering circle** on the HUD, as in the F-16. The real Hornet doesn't have it, so it is optional: the installer
-  asks if you want it.
+  asks if you want it. **It is experimental and untested in this version.**
 - **ILS course line** and `CSEL` on the HSI, with a dot at the station, as on the real jet.
 - **Installer** that checks your files first, and puts them back when you uninstall.
 - **OvGME:** `Make-OvGME.cmd` makes two mod archives for it from your own DCS files, with and without the steering circle.
@@ -31,7 +31,8 @@ Changed since the last test build:
   reads `ILS` or `VOR`, whichever the receiver is set to.
 - The carrier ILS coming on with `ACL` on the HSI switches the land ILS or VOR off, so the two are no longer drawn on
   top of each other.
-- The number blinks when you press **ENT** on the ILS and VOR pages, so you can see it was taken.
+- The number blinks when you press **ENT** on the ILS and VOR pages, and when you type a
+  `CSEL` for them, so you can see it was taken.
 - Back course approaches: `BC` on the HUD, a needle you steer towards as usual, and left and right steering from the
   circle, if it is installed.
 - The ILS station dot, course line and `CSEL` have been flown, without the steering circle.

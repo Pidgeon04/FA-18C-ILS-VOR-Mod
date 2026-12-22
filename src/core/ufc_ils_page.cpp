@@ -108,18 +108,24 @@ void UfcIlsPage::confirm(const std::string& value) {
     confirm_time_left_ = kConfirmSeconds;
 }
 
+std::string UfcIlsPage::confirmation() const {
+    return confirm_time_left_ > kConfirmSeconds - kBlinkSeconds ? "" : confirmed_;
+}
+
 void UfcIlsPage::open_entry(Entry entry) {
     entry_ = entry;
     idle_ = 0.0;
     entering_ = false;
     digits_.clear();
     error_time_left_ = 0.0;
+    confirm_time_left_ = 0.0;
 }
 
 void UfcIlsPage::close_entry() {
     entry_ = Entry::None;
     digits_.clear();
     error_time_left_ = 0.0;
+    confirm_time_left_ = 0.0;
 }
 
 UfcPressResult UfcIlsPage::press_entry(UfcButton b) {
@@ -146,6 +152,9 @@ UfcPressResult UfcIlsPage::press_entry(UfcButton b) {
         if (!digits_.empty() && course) {
             r.request = UfcRequest::SetCourse;
             r.course_deg = value % 360;
+            digits_.clear();
+            confirm(course_text(r.course_deg));  // tick() closes the entry
+            return r;
         } else if (!digits_.empty()) {
             r.request = UfcRequest::GoToWaypoint;
             r.waypoint = value;
@@ -157,6 +166,7 @@ UfcPressResult UfcIlsPage::press_entry(UfcButton b) {
 
 UfcPressResult UfcIlsPage::press(UfcButton b) {
     idle_ = 0.0;
+    if (entry_done()) close_entry();
     confirm_time_left_ = 0.0;
     if (entry_ != Entry::None) {
         if (b == UfcButton::FuncILS) {  // back to the VOR/ILS page
@@ -279,14 +289,20 @@ UfcPressResult UfcIlsPage::press(UfcButton b) {
     return r;
 }
 
-void UfcIlsPage::tick(double dt) {
+bool UfcIlsPage::tick(double dt) {
     idle_ = active() ? idle_ + dt : 0.0;
-    if (idle_ >= kTimeoutSeconds) close();
-    if (confirm_time_left_ > 0.0) confirm_time_left_ -= dt;
+    const bool timed_out = idle_ >= kTimeoutSeconds;
+    if (timed_out) close();
+    if (confirm_time_left_ > 0.0) {
+        const bool entry = entry_done();
+        confirm_time_left_ -= dt;
+        if (entry && confirm_time_left_ <= 0.0) close_entry();
+    }
     if (error_time_left_ > 0.0) {
         error_time_left_ -= dt;
         if (error_time_left_ < 0.0) error_time_left_ = 0.0;
     }
+    return timed_out;
 }
 
 UfcDisplay UfcIlsPage::display(const UfcReceiverStatus& s) const {
@@ -296,7 +312,7 @@ UfcDisplay UfcIlsPage::display(const UfcReceiverStatus& s) const {
 
     if (entry_ != Entry::None) {
         d.option[4] = entry_ == Entry::Course ? "CSEL" : "WYPT";
-        d.scratch_number = error_time_left_ > 0.0 ? "ERROR" : digits_;
+        d.scratch_number = error_time_left_ > 0.0 ? "ERROR" : entry_done() ? confirmation() : digits_;
         return d;
     }
 
@@ -319,7 +335,7 @@ UfcDisplay UfcIlsPage::display(const UfcReceiverStatus& s) const {
         d.scratch_left2 = "N";
     }
     if (confirm_time_left_ > 0.0) {
-        d.scratch_number = confirm_time_left_ > kConfirmSeconds - kBlinkSeconds ? "" : confirmed_;
+        d.scratch_number = confirmation();
         return d;
     }
     if (entering_ils_course()) {

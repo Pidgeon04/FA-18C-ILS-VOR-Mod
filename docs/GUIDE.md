@@ -100,6 +100,10 @@ Each needle shows only while its signal is received:
 
 ### Steering circle (optional)
 
+> [!CAUTION]
+> **Experimental and untested in this version.** Don't rely on it: check it against the needles and your altitude, and
+> leave it out if you want the parts that have been flown.
+
 The real Hornet doesn't have this. It is modelled on the F-16, and the installer asks if you want it. The needles and
 the HSI's [course line](#course-line-on-the-hsi) stay as they are, and the circle comes on top. To add or remove it later, close DCS and run `Install.cmd` again.
 
@@ -247,12 +251,13 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 
 | Feature | Status |
 |---|---|
-| Land ILS, needles, course entry, steering circle | Flown on 0.11.0 |
+| Land ILS, needles, course entry | Flown |
+| Steering circle | Experimental. Tried on test build 0.11.0, untested in 0.12.0 |
 | Carrier ILS beside the land ILS | Flown |
 | VOR on the UFC, HSI and HUD | Flown |
 | VOR on the HSI's `ILS` button, and TACAN staying on beside it | Flown on 0.12.0 |
 | VOR and TACAN data on the HSI at the same time | Not checked |
-| Number blinking after **ENT** on the ILS and VOR pages | Not checked |
+| Number blinking after **ENT** on the ILS and VOR pages, and for their `CSEL` | Not checked |
 | Waypoint by number | Flown |
 | ILS button on the centre display and right DDI | Flown |
 | ILS button on the left DDI | Not checked |

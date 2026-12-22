@@ -276,6 +276,11 @@ expect("CF188_VOR_CSEL", "177°"); assert(core_course() == 177)
 buttons[313] = 1; run(1.2); expect("CF188_UFC_OPT5_S", "CSEL")
 for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); buttons[313] = 0; run(0.1)
 expect("CF188_VOR_CSEL", "168°"); assert(core_course() == 168)
+-- The number blinks over the stock page, which is still there afterwards.
+if param.CF188_UFC_ACTIVE == 1 then ufc("FuncSwILS") end; if stock.page ~= "TCN" then ufc("FuncSwTCN") end; run(0.5); assert(stock.page == "TCN")
+buttons[313] = 1; run(1.2); for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); buttons[313] = 0
+expect("CF188_UFC_OPT5_S", "CSEL"); expect("CF188_UFC_ACTIVE", 1); run(1); expect("CF188_UFC_ACTIVE", 0); run(1); assert(stock.page == "TCN")
+ufc("FuncSwTCN"); run(0.5)
 -- With TCN boxed the line follows the stock course, and the circle keeps the ILS one.
 press_hsi("TCN"); stock_hsi = "---\nCSELData\n090°\n"; run(0.5); expect("CF188_VOR_CSEL_ON", 0)
 buttons[313] = 1; run(0.3); buttons[313] = 0; run(0.1); assert(core_course() == 168)

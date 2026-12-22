@@ -740,9 +740,7 @@ function update()
     watch_set_switches(UPDATE_DT)
     if waypoint then waypoint.update(UPDATE_DT) end
     if capabilities then capabilities.update(UPDATE_DT) end
-    local page_was_open = core.ufc_display().active
-    core.ufc_tick(UPDATE_DT)
-    if page_was_open and not core.ufc_display().active then
+    if core.ufc_tick(UPDATE_DT) then
         log("UFC page timed out")
         icls.clear() -- a stock page we worked behind ours may still be open
     end

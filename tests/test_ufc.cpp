@@ -153,7 +153,24 @@ int main() {
             CHECK(p.display(s).scratch_number == "360");
             auto r = p.press(UfcButton::Enter);
             CHECK(r.request == UfcRequest::SetCourse && r.course_deg == 0 && !r.forward);
-            CHECK(!p.course_open() && p.active() == page_open);
+            // The course blinks, then the entry closes by itself. That isn't a timeout.
+            CHECK(!p.course_open() && p.display(s).option[4] == "CSEL" && p.display(s).scratch_number.empty());
+            CHECK(!p.tick(0.3) && p.display(s).option[4] == "CSEL" && p.display(s).scratch_number == "000");
+            CHECK(!p.tick(0.6) && p.active() == page_open);
+            CHECK(page_open == (p.display(s).option[4] == "ICLS"));
+            // A key during the blink goes where it would have gone after it.
+            p.open_course();
+            type(p, "90");
+            p.press(UfcButton::Enter);
+            CHECK(p.press(UfcButton::Key1).forward == !page_open && p.active() == page_open);
+            // So does opening the entry again.
+            p.open_course();
+            type(p, "90");
+            p.press(UfcButton::Enter);
+            p.open_course();
+            CHECK(p.course_open() && !p.tick(1.0) && p.course_open());
+            p.close();
+            if (page_open) p.press(UfcButton::FuncILS);
 
             p.open_course();
             type(p, "361");
@@ -381,7 +398,7 @@ int main() {
         p.open_course();
         p.tick(29.0);
         CHECK(p.course_open());
-        p.tick(1.1);
+        CHECK(p.tick(1.1));
         CHECK(!p.active() && !p.course_open() && p.digits().empty() && p.mode() == NavMode::Vor);
         p.press(UfcButton::FuncILS);
         p.tick(1.0);

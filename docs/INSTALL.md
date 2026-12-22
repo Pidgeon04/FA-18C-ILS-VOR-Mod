@@ -31,7 +31,7 @@ The package is `CF-188-Mod-<version>.zip` on the repository's Releases page. To 
   mod's files and backups. A backup stays only if the file was changed by something else meanwhile.
 - The Settings entry works without the package folder.
 
-**Steering circle.** The installer asks if you want the F-16 style steering circle, which the real Hornet doesn't
+**Steering circle.** Experimental and untested in this version. The installer asks if you want the F-16 style steering circle, which the real Hornet doesn't
 have. Everything else is the same with and without it. Run `Install.cmd` again to change your answer. Pressing Enter keeps what you have. `-SteeringCircle On` or
 `-SteeringCircle Off` skips the question.
 
@@ -52,7 +52,7 @@ Use this instead of `Install.cmd`, not on top of it. OvGME needs its own archive
 2. Unzip the package and double-click **`Make-OvGME.cmd`**. It writes two archives next to itself, and
    changes nothing in the DCS folder. Each is the whole mod:
    - **`CF-188-Mod.zip`**: without the steering circle. Closest to the real jet.
-   - **`CF-188-Mod-Steering-Circle.zip`**: the same, plus the F-16 style steering circle on the HUD.
+   - **`CF-188-Mod-Steering-Circle.zip`**: the same, plus the F-16 style steering circle on the HUD (experimental, untested).
 
    Both show the ILS dot, course line and `CSEL` on the HSI.
 3. In OvGME, choose a configuration whose root folder is your DCS World **install** folder, not Saved Games.

@@ -334,7 +334,7 @@ $OvGMEArchives = @(
     @{ Name = 'CF-188-Mod'; Circle = 'Off'
         About = 'Without the steering circle. Closest to the real jet.' }
     @{ Name = 'CF-188-Mod-Steering-Circle'; Circle = 'On'
-        About = 'The same, plus the optional F-16 style steering circle on the HUD.' }
+        About = 'The same, plus the optional F-16 style steering circle on the HUD. EXPERIMENTAL and untested in this version.' }
 )
 $OvGMENote = Join-Path $Aircraft 'Cockpit/Scripts/CF188/ovgme.txt' # only there while OvGME has it enabled
 
@@ -465,7 +465,7 @@ function Get-SteeringCircle {
     if ($DryRun -or [Console]::IsInputRedirected) { return $keep }
     Write-Host ''
     Write-Host '  Optional: a steering circle on the HUD that you fly into on an ILS approach, as in the F-16.'
-    Write-Host "  The real Hornet doesn't have it."
+    Write-Host "  The real Hornet doesn't have it. EXPERIMENTAL and untested in this version: don't rely on it."
     Write-Host '  The ILS needles on the HUD and the course line on the HSI are there either way.'
     while ($true) {
         $answer = (Read-Host "  Add the steering circle? Y or N (Enter = $(if ($now) { 'Y' } else { 'N' }))").Trim()

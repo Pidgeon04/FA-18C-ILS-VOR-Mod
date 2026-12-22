@@ -60,16 +60,17 @@ struct UfcDisplay {
 class UfcIlsPage {
 public:
     UfcPressResult press(UfcButton button);
-    void tick(double dt);  // runs the ERROR timeout, and closes the page 30 s after the last press
+    // Runs the ERROR and confirmation timers. True: it closed the page, 30 s after the last press.
+    bool tick(double dt);
     UfcDisplay display(const UfcReceiverStatus& status) const;
 
     // Number entries, opened by holding a cockpit control: the course switch, or WYPT on the
     // HSI DATA page. They look like the stock CSEL: the name at option 5 and an empty
     // scratchpad until something is typed. They cover whatever the UFC showed, and ENT goes
-    // back to that.
+    // back to that. The course blinks first.
     void open_course() { open_entry(Entry::Course); }
     void open_waypoint() { open_entry(Entry::Waypoint); }
-    bool course_open() const { return entry_ == Entry::Course; }
+    bool course_open() const { return entry_ == Entry::Course && !entry_done(); }
     bool waypoint_open() const { return entry_ == Entry::Waypoint; }
     // Gives the UFC back to the stock avionics, e.g. for their own course entry.
     void close();
@@ -99,9 +100,11 @@ private:
 
     void open_entry(Entry entry);
     void close_entry();
+    bool entry_done() const { return entry_ != Entry::None && confirm_time_left_ > 0.0; }  // only blinks
     UfcPressResult press_entry(UfcButton button);
     void show_error();
     void confirm(const std::string& value);
+    std::string confirmation() const;  // what the scratchpad shows meanwhile
 
     NavMode mode_ = NavMode::Ils;
     bool active_ = false;

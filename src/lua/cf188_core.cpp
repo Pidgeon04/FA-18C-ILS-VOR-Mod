@@ -30,7 +30,7 @@
 //   core.ufc_press(button_name)            -> { forward = name|nil, request = "power"|"mode"|"tune"|"course"|"waypoint"|nil,
 //                                            hz =, course =, waypoint = }
 //       button names: AP IFF TCN ILS DL BCN ONOFF OPT1..OPT5 KEY0..KEY9 CLR ENT
-//   core.ufc_tick(dt)
+//   core.ufc_tick(dt)                      -> bool: the page timed out
 //   core.ufc_open_course()                 opens course entry (CSEL)
 //   core.ufc_close()                       gives the UFC back to the stock avionics
 //   core.ufc_course_open()                 -> bool
@@ -329,8 +329,8 @@ int l_ufc_press(lua_State* L) {
 
 int l_ufc_tick(lua_State* L) {
     const double dt = luaL_checknumber(L, 1);
-    ufc_page().tick(dt);
-    return 0;
+    lua_pushboolean(L, ufc_page().tick(dt));
+    return 1;
 }
 
 int l_ufc_open_course(lua_State* L) {

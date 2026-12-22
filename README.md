@@ -19,7 +19,7 @@ Hornets had, fitted into the displays the DCS jet already has. Some pages and bu
 | **VOR** | Bearing, distance and a course line to a ground beacon, shown like TACAN. The HSI's `ILS` button reads `VOR` while you use it |
 | **Courses for ILS, VOR and TACAN** | Box one on the HSI, then set its course with the cockpit's course switch. [How it works](docs/GUIDE.md#set-a-course-for-ils-vor-or-tacan) |
 | **Waypoint by number** | Hold **WYPT**, type a number on the UFC, and the jet steps to that waypoint |
-| **Steering circle** (optional) | A circle on the HUD to fly into, as in the F-16. The real Hornet doesn't have it |
+| **Steering circle** (optional) | **Experimental and untested.** A circle on the HUD to fly into, as in the F-16. The real Hornet doesn't have it |
 
 The carrier ILS and TACAN still work. TACAN can stay on beside the VOR or the ILS, and the HSI shows both.
 
@@ -34,9 +34,13 @@ You need DCS World for Windows with the F/A-18C module.
 | Your answer | What you get |
 |---|---|
 | **N**, closest to the real jet | ILS needles on the HUD, and the ILS station dot, course line and `CSEL` on the HSI |
-| **Y**, F-16 style | All of that, and a circle on the HUD to fly into. The UFC asks for the course after the frequency |
+| **Y**, F-16 style, experimental | All of that, and a circle on the HUD to fly into. The UFC asks for the course after the frequency |
 
 Pressing Enter keeps what you have. On a first install that is **N**.
+
+> [!CAUTION]
+> The steering circle is **experimental and untested** in this version. Don't rely on it for an approach: check it against
+> the needles.
 
 **Using OvGME?** Double-click `Make-OvGME.cmd` instead. From your own DCS files, it makes two mod archives to
 import. Each one is the whole mod, so **enable only one**:
