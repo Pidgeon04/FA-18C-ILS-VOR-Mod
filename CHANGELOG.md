@@ -20,6 +20,7 @@ not an exact copy of it. The pilot guide lists the differences.
 
 Known limits:
 
+- The land ILS needles don't show on the SARI (standby attitude indicator) yet. That is in progress.
 - The steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
   checked in the jet.
 

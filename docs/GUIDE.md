@@ -238,6 +238,7 @@ Pressing another button on that display stops it.
 | Problem | Check |
 |---|---|
 | No needles | `ON` is in the scratchpad, the frequency is right, **ILS** is boxed on the HSI, and you are in range |
+| No ILS needles on the SARI, the standby attitude indicator | Nothing is wrong. That part is still in progress, so use the HUD |
 | Needles, but no circle | You chose it in the installer (the UFC then shows `CRS` and `STRG`), you typed a course, and `STRG` has a `:` |
 | Needle all the way to one side, no circle | You may have tuned the ILS of the other runway end |
 | Vertical needle only | You are outside the glideslope's area, or the runway has no glideslope |
@@ -264,7 +265,8 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | Waypoint by number | Flown |
 | ILS button on the centre display and right DDI | Flown |
 | ILS button on the left DDI | Not checked |
-| ADI bars | Not checked |
+| ILS bars on the DDI's attitude page (ADI) | Not checked |
+| ILS needles on the SARI (standby attitude indicator) | In progress, no needles show yet |
 | ILS station dot, course line and `CSEL` on the HSI | Flown on 0.12.0, without the steering circle |
 | The same, with the steering circle | Not checked |
 | Marker beacon cues | Not checked |

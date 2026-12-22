@@ -83,7 +83,9 @@ That sets the HSI's course line too, so skip step 4. Then fly the velocity vecto
 
 ## Known limits
 
-- Not checked in the jet yet: the steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ADI bars, and the HSI's
+- **In progress: ILS needles on the SARI**, the round standby attitude indicator on the instrument panel. No ILS needles show on it yet.
+  Use the HUD.
+- Not checked in the jet yet: the steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ILS bars on the DDI's attitude page (ADI), and the HSI's
   ILS button on the left DDI.
 - The glideslope is always 3 degrees, because the DCS map data gives no angle.
 - Going to a waypoint steps through the ones in between, up to about 4 seconds. Mark points can't be typed.
