@@ -8,7 +8,7 @@ local function wrap180(d) return (d + 180) % 360 - 180 end
 local PARAMS = {
     "SHOW", "BRG", "DIST", "LINE", "CRS", "X", "HALF", "TEXT1", "TEXT2", "TEXT3", "CSEL", "CSEL_ON",
     "HUD", "DEV", "REL", "HUD_TEXT", "HUD_TEXT_ON", "STATION", "DCTR_STATION", "DCTR_FRONT",
-    "DCTR_BACK", "FUEL", "FUEL_ON", "OFFSET", "OFFSET_ON",
+    "DCTR_BACK", "ILS_STATION", "ILS_DCTR_STATION", "FUEL", "FUEL_ON", "OFFSET", "OFFSET_ON",
 }
 local TEXTS = {TEXT1 = true, TEXT2 = true, TEXT3 = true, CSEL = true, HUD_TEXT = true, OFFSET = true}
 
@@ -160,10 +160,21 @@ function CF188_VorNav(sensor_data, log)
         return deviation
     end
 
+    -- Where the station is on the rose. Returns whether its symbol is on the map, and on the
+    -- decentred one: much of that rose is off the display, which the stock page masks and a
+    -- separate drawing file can't, so what would fall outside is left out.
+    local function place_station(bearing, dist, known)
+        P.BRG:set(-math.rad(bearing))
+        P.DIST:set(math.min(1, dist))
+        local from_track = math.rad(wrap180(bearing - (track + variation)))
+        local on_map = known and dist <= 1
+        return on_map, on_map and dist * math.cos(from_track) > -0.1, from_track
+    end
+
     -- vor: output of core.update_vor; on: VOR powered and shown in TACAN's place; boxed: selected on the HSI
     -- ils: nil unless ILS is boxed and the F-16 style steering circle, which has a course of its own, isn't installed: {out = output of core.update, received =, stock_steers = TCN or
     -- WYPT is boxed as well}. ILS has the selected course and its line through the localizer in
-    -- common with VOR, and nothing else: its needles follow the localizer, whatever the course.
+    -- common with VOR, and a dot at the localizer that the line runs through: its needles follow the localizer, whatever the course.
     function self.update(dt, x, z, vor, on, boxed, ils)
         update_track(dt, x, z)
         update_variation()
@@ -176,13 +187,19 @@ function CF188_VorNav(sensor_data, log)
         P.SHOW:set(show and 1 or 0)
         P.CSEL_ON:set((on and boxed or ils) and not stock_course and 1 or 0)
         set_text("CSEL", string.format("%03d°", math.floor(course + 0.5) % 360))
+        P.ILS_STATION:set(0)
+        P.ILS_DCTR_STATION:set(0)
         if not show then
             for _, n in ipairs({"STATION", "DCTR_STATION", "DCTR_FRONT", "DCTR_BACK", "FUEL_ON", "OFFSET_ON"}) do P[n]:set(0) end
             P.LINE:set(0)
             P.HUD:set(0)
             P.HUD_TEXT_ON:set(0)
             if ils and ils.received then
-                draw_line((ils.out.bearing_deg + variation) % 360, course, ils.out.ground_nm / scale, true)
+                local bearing, dist = (ils.out.bearing_deg + variation) % 360, ils.out.ground_nm / scale
+                draw_line(bearing, course, dist, true)
+                local on_map, on_decentred = place_station(bearing, dist, true)
+                P.ILS_STATION:set(on_map and 1 or 0)
+                P.ILS_DCTR_STATION:set(on_decentred and 1 or 0)
             end
             return
         end
@@ -191,14 +208,9 @@ function CF188_VorNav(sensor_data, log)
         -- Without DME the distance is unknown: the course line is drawn as if it were at the rose.
         local dist = vor.dme and vor.ground_nm / scale or 1
         local deviation = draw_line(bearing, course, dist, boxed)
-        P.BRG:set(-math.rad(bearing))
-        P.DIST:set(math.min(1, dist))
-        local on_map = vor.dme and dist <= 1
+        local on_map, on_decentred, from_track = place_station(bearing, dist, vor.dme)
         P.STATION:set(on_map and 1 or 0)
-        -- Decentred, much of the rose is off the display. The stock page masks that part, which
-        -- a separate drawing file can't, so leave out what would fall outside.
-        local from_track = math.rad(wrap180(bearing - (track + variation)))
-        P.DCTR_STATION:set(on_map and dist * math.cos(from_track) > -0.1 and 1 or 0)
+        P.DCTR_STATION:set(on_decentred and 1 or 0)
         P.DCTR_FRONT:set(math.abs(from_track) < math.rad(30) and 1 or 0)
         P.DCTR_BACK:set(math.abs(from_track) > math.rad(150) and 1 or 0)
 

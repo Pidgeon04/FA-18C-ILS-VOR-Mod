@@ -213,21 +213,24 @@ if not with_steering then
     expect("CF188_VOR_CSEL", "168°"); expect("CF188_VOR_LINE", 1); expect("CF188_VOR_SHOW", 0); expect("CF188_VOR_HUD", 0)
     assert(math.abs(param.CF188_VOR_CRS + math.rad(168)) < 1e-6)
     assert(math.abs(param.CF188_VOR_X - 200 / 1852 / 40) < 1e-6, "200 m left of the line: " .. param.CF188_VOR_X)
+    -- The station's dot is on the map, and the line runs through it.
+    expect("CF188_VOR_ILS_STATION", 1); expect("CF188_VOR_STATION", 0)
+    assert(math.abs(param.CF188_VOR_DIST * math.sin(param.CF188_VOR_CRS - param.CF188_VOR_BRG) - param.CF188_VOR_X) < 1e-6, "line through the dot")
     assert(math.abs(param.CF188_ILS_LOC - hud_loc) < 1e-3, "the needles don't follow the course")
     -- With TCN boxed too, the switch and the number are the stock ones.
     press_hsi("TCN"); run(0.5); buttons[313] = 1; run(0.3); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "168°")
     stock_hsi = "---\nCSELData\n090°\n"; run(0.5); expect("CF188_VOR_CSEL_ON", 0); assert(math.abs(param.CF188_VOR_CRS + math.rad(90)) < 1e-6)
     stock_hsi = ""; press_hsi("TCN"); run(0.5); expect("CF188_VOR_CSEL_ON", 1); expect("CF188_VOR_CSEL", "168°")
     -- Out of range of the ILS there is no line; unboxed no course at all.
-    pos = {19 * 1852, 3000, 0}; run(0.1); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_CSEL_ON", 1); pos = approach
-    pb4(186); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_CSEL_ON", 0); pb4(186); run(0.5); expect("CF188_VOR_LINE", 1)
+    pos = {19 * 1852, 3000, 0}; run(0.1); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_ILS_STATION", 0); expect("CF188_VOR_CSEL_ON", 1); pos = approach
+    pb4(186); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_ILS_STATION", 0); expect("CF188_VOR_CSEL_ON", 0); pb4(186); run(0.5); expect("CF188_VOR_LINE", 1)
     print("Cockpit device test without the steering circle passed.")
     return
 end
 
 -- Command steering: nothing before the course is typed (UFC page: CRS). The runway's is 180 grid,
 -- 168 magnetic. Then flown by a pilot who turns and climbs towards the circle.
-expect("CF188_ILS_CMD_SHOW", 0); expect("CF188_VOR_CSEL_ON", 0); expect("CF188_VOR_LINE", 0)
+expect("CF188_ILS_CMD_SHOW", 0); expect("CF188_VOR_CSEL_ON", 0); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_ILS_STATION", 0)
 local approach = pos
 expect("CF188_UFC_OPT3_S", "CRS"); expect("CF188_UFC_CUE3_S", ":"); expect("CF188_UFC_OPT4_S", "STRG"); expect("CF188_UFC_CUE4_S", ":")
 for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); expect("CF188_UFC_CUE3_S", "")
@@ -310,6 +313,7 @@ for _, k in ipairs({1, 1, 6, 9, 0}) do ufc("KbdSw" .. k) end
 ufc("KbdSwENT"); ufc("FuncSwOnOff"); run(2)
 expect("CF188_VOR_POWER", 1); expect("CF188_ILS_POWER", 0); expect("CF188_VOR_SHOW", 1)
 expect("CF188_VOR_LINE", 0); expect("CF188_VOR_HUD", 0) -- not boxed yet
+expect("CF188_VOR_STATION", 1); expect("CF188_VOR_ILS_STATION", 0)
 near("CF188_VOR_BRG", -math.rad(78)); near("CF188_VOR_DIST", 0.5)
 expect("CF188_VOR_TEXT1", "078°/ 20.1"); expect("CF188_VOR_TEXT3", "LAS")
 hsi[4] = "main"; run(0.5); expect("CF188_HSI_VOR_SHOWN", 1); pb1(183); assert(box == nil)

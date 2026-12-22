@@ -12,7 +12,7 @@ guide lists the differences. It holds everything built so far:
 - **Waypoint by number:** hold **WYPT** on the HSI DATA page and type it on the UFC.
 - **Steering circle** on the HUD, as in the F-16. The real Hornet doesn't have it, so it is optional: the installer
   asks if you want it.
-- **ILS course line** and `CSEL` on the HSI, as on the real jet, when you leave the steering circle out.
+- **ILS course line** and `CSEL` on the HSI, with a dot at the station, as on the real jet, when you leave the steering circle out.
 - **Installer** that checks your files first, and puts them back when you uninstall.
 
 Known limits:
@@ -24,7 +24,8 @@ Known limits:
 Changed since the last test build:
 
 - The steering circle is optional. Without it, the UFC doesn't ask for a course and options 3 and 4 are blank.
-- Without the steering circle, the ILS course line and `CSEL` are back on the HSI.
+- Without the steering circle, the ILS course line and `CSEL` are back on the HSI. A dot marks the ILS station, and the
+  line runs through it.
 - VOR and TACAN no longer switch each other off. `TCN`, `ILS` and `VOR` each have their own button on the HSI, which
   shows the data of the one you box.
 - This version itself hasn't been flown. The last one flown is 0.11.0.

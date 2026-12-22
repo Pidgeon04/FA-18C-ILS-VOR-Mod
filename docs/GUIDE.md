@@ -10,6 +10,7 @@ The mod is an avionics upgrade for the DCS F/A-18C, based on the CF-18. It isn't
 [The UFC page](#the-ufc-page) ·
 [Read the HUD](#read-the-hud) ·
 [Use VOR](#use-vor) ·
+[Set a course](#set-a-course-for-ils-vor-or-tacan) ·
 [Go to a waypoint by number](#go-to-a-waypoint-by-number) ·
 [Carrier ILS and TACAN](#carrier-ils-and-tacan) ·
 [If something doesn't work](#if-something-doesnt-work) ·
@@ -133,9 +134,11 @@ the ground. Wind is allowed for.
 
 ### Course line on the HSI
 
-As on the real jet, the HSI shows the course you set as `CSEL` at the lower right, and as a line through the ILS
-station. You see it while **ILS** is boxed. The line needs you to be within 18 NM. It isn't there if you installed the
-steering circle, which has its own course.
+As on the real jet, the HSI shows the course you set as `CSEL` at the lower right, and as a line with an arrow
+through the ILS station. A dot marks the station. You see them while **ILS** is boxed.
+
+- **The line and the dot** need you to receive the ILS, so be within 18 NM. The dot also has to be on the map scale.
+- **They aren't there with the steering circle installed,** which has its own course.
 
 - **Set it with the cockpit's course switch.** One press is 1°, and holding it turns faster.
 - **Or type it:** hold the course switch for one second. `CSEL` opens on the UFC. Type the course, such as `126`, and
@@ -168,6 +171,19 @@ If you didn't mean to be there, tune the ILS for the end you are landing on.
 
 - Range depends on your height: about 130 NM at 10,000 ft, and 200 NM at most.
 - Some stations send no distance. You then get the bearing and ident only.
+
+## Set a course for ILS, VOR or TACAN
+
+All three use the cockpit's course switch. It sets the course of the one you **boxed** on the HSI.
+
+| Boxed | Line runs through | `CSEL` is |
+|---|---|---|
+| `ILS` | The ILS station (a dot) | The mod's own, kept for the ILS. Not with the steering circle installed |
+| `VOR` | The VOR station (a hexagon) | The mod's own, kept for VOR |
+| `TCN` | The TACAN station | DCS's own, unchanged |
+
+With `ILS` and `TCN` both boxed there is one `CSEL`, DCS's own, and both lines follow it. For a separate ILS course,
+unbox `TCN`. `VOR` and `TCN` unbox each other.
 
 ## Go to a waypoint by number
 
@@ -227,7 +243,7 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | ILS button on the centre display and right DDI | Flown |
 | ILS button on the left DDI | Not checked |
 | ADI bars | Not checked |
-| ILS course line and `CSEL` on the HSI | Not checked |
+| ILS station dot, course line and `CSEL` on the HSI | Not checked |
 | Marker beacon cues | Not checked |
 | Flying a back course all the way in | Not checked |
 

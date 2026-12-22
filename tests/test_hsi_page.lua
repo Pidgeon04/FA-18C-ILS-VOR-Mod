@@ -59,4 +59,36 @@ for name, original in pairs({TACANTimeToGo = false, TACANMarkRootNTU = "Rose"}) 
 end
 assert(parent("MODE_1__id:7") == "HSI_Main_Root_PB_1_5" and parent("TCN_1__id:6") == "HSI_Main_Root_PB_1_5" and parent("TCN_1__id:9") == "POS_Menu" and not parent("TRCTime"))
 assert(by_name.TACANTimeToGo.init_pos[2] == 362 and by_name.TRCTime.init_pos[2] == 362 and by_name["TCN_1__id:6"].init_pos[2] == 307)
+
+-- Our own symbols: every parent exists and no name is used twice, drawn as on the AMPCD (twice).
+-- The ILS station's dot turns and moves with the station and hides by itself, in both rose layouts.
+local names = {}
+function Add(element)
+    local name = data[element].name
+    assert(not names[name], "name used twice: " .. name)
+    names[name] = true
+    stock_add(element)
+end
+local function drawing(name, parent_name, controllers)
+    local e = CreateElement()
+    e.name, e.parent_element, e.controllers = name, parent_name, controllers
+    Add(e)
+end
+function GetScale() return 1 end
+function addPlaceholder(name, _, parent_name, controllers) drawing(name, parent_name, controllers) end
+function addStrokeSymbol(name, _, _, _, parent_name) drawing(name, parent_name) end
+function addMeshOval(name, _, _, _, parent_name) drawing(name, parent_name) end
+function addStrokeCircle(name, _, _, parent_name) drawing(name, parent_name) end
+function addStrokeLine(name, _, _, _, parent_name) drawing(name, parent_name) end
+function addStrokeText(name, _, _, _, _, parent_name) drawing(name, parent_name) end
+function setSymbolCommonProperties(e, name, _, parent_name) e.name, e.parent_element = name, parent_name end
+STROKE_FNT_DFLT_120, stringdefs = 1, {{}}
+dofile("@/CF188/MPD/hsi_vor.lua")
+cf188_add_hsi_vor("_outline")
+cf188_add_hsi_vor("")
+for frame, param in pairs({TN_UP = "CF188_VOR_ILS_STATION", DCTR = "CF188_VOR_ILS_DCTR_STATION"}) do
+    local id = "CF188_VOR_" .. frame .. "_ILS_Station"
+    assert(parent(id .. "_Dot1") == id .. "_Move" and parent(id .. "_Move") == id .. "_Turn" and parent(id .. "_Turn") == id)
+    assert(by_name[id].element_params[1] == param and parent(id) == "CF188_VOR_" .. frame)
+end
 print("HSI page test passed.")
