@@ -25,7 +25,7 @@ has. It isn't an exact copy, so some pages and buttons
 | **ILS course line** | A dot on the HSI marks the ILS station, and the course you set is drawn as a line with an arrow through it |
 | **Courses for ILS, VOR and TACAN** | Box one on the HSI, then set its course with the cockpit's course switch. [How it works](docs/GUIDE.md#set-a-course-for-ils-vor-or-tacan) |
 | **Back course approaches** | `BC` on the HUD, and a needle you steer towards as usual |
-| **Waypoint by number** | Hold **WYPT**, type a number on the UFC, and the jet steps to that waypoint |
+| **Waypoint by number** | On the HSI DATA page, hold **WYPT** or a waypoint arrow, and type a number on the UFC. The mod presses the arrow for you until it gets there |
 | **Steering circle** (optional) | **Experimental and untested.** A circle on the HUD to fly into, as in the F-16. The real Hornet doesn't have it |
 
 The carrier ILS and TACAN still work. TACAN can stay on beside the VOR or the ILS, and the HSI shows both.
@@ -87,6 +87,15 @@ That sets the HSI's course line too, so skip step 4. Then fly the velocity vecto
 - The glideslope is always 3 degrees, because the DCS map data gives no angle.
 - Going to a waypoint steps through the ones in between, up to about 4 seconds. Mark points can't be typed.
 - Last flown with DCS 2.9.34.31370. A later DCS update may need a new version of the mod.
+
+## Help wanted: jump straight to a waypoint
+
+Waypoint by number works by pressing the HSI's waypoint arrow for you, about ten times a second, the shorter way round.
+The numbers in between flash by, and a long jump takes up to about 4 seconds.
+
+**Do you know a way to select a waypoint directly in the DCS F/A-18C from a cockpit Lua script?** For example a command
+or parameter that takes the waypoint's number. We only found commands that go one up or one down. If you know of one,
+please [open an issue](../../issues).
 
 ## More
 

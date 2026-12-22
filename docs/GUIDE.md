@@ -204,7 +204,8 @@ unbox `TCN`. `VOR` and `TCN` unbox each other.
 2. Hold **WYPT**, or one of the waypoint arrows, for one second. `WYPT` opens on the UFC.
 3. Type a number from 0 to 59 and press **ENT**.
 
-The page steps to that waypoint, which takes up to about 4 seconds. It also becomes the waypoint you steer to.
+The mod then presses the waypoint arrow for you, the shorter way round, until it reaches that number. You see the
+numbers in between go by, and a long jump takes up to about 4 seconds. It also becomes the waypoint you steer to.
 Pressing another button on that display stops it.
 
 - If a sequence is boxed, you can only reach the waypoints in it.
