@@ -33,7 +33,12 @@ function loadfile(path)
     return real_loadfile(own and scripts .. "/" .. own or path)
 end
 package.preload["i_18n"] = function() return {translate = function(s) return s end} end
-package.loadlib = function(_, f) return real_loadlib(core_path, f) end
+local core -- as the device loads it
+package.loadlib = function(_, f)
+    local open = assert(real_loadlib(core_path, f))
+    return function(...) core = open(...); return core end
+end
+local function core_course() return (core.ils_steering()) end
 local logged = {}
 log = {INFO = 1, write = function(_, _, text) logged[#logged + 1] = text end}
 function GetSelf() return {listen_command = function() end} end
@@ -119,7 +124,7 @@ function list_indication(i)
             .. "\n---\nCF188_UFC_root\n\nchildren are {\n---\nUFC_OptionDisplay1\nILS\n}\n}\n"
     end
     if hsi[i] == "main" then
-        return "---\n" .. (param.CF188_NAV_POWER == 1 and "CF188_HSI_ILS_On\n---\nCF188_HSI_VOR_On\n---\n" or "")
+        return "---\n" .. (param.CF188_NAV_POWER == 1 and "CF188_HSI_Nav_On\n---\n" or "")
             .. "_1__id:8\nSCL/40\n" .. stock_hsi
             .. "\n---\nCF188_HSI_ILS_Menu\n---\nTCN_1__id:6\nT\nC\nN\n" .. (box == "TCN" and "---\nTCN_1_box__id:7\n" or "")
             .. "---\nWYPT_1__id:13\n" .. wypt_label .. "\n" .. (box == "WYPT" and "---\nWYPT_1_box__id:14\n" or "")
@@ -147,7 +152,6 @@ local function pb4(arg, menu_after)
     run(0.15); buttons[arg] = 0; run(0.1)
 end
 -- Button 1, VOR: the stock main menu has nothing there.
-local function pb1(arg) buttons[arg] = 1; run(0.15); buttons[arg] = 0; run(1) end
 local function expect(name, want)
     local got = param[name]
     assert(got == want, string.format("%s: expected %s, got %s", name, tostring(want), tostring(got)))
@@ -230,10 +234,12 @@ end
 
 -- Command steering: nothing before the course is typed (UFC page: CRS). The runway's is 180 grid,
 -- 168 magnetic. Then flown by a pilot who turns and climbs towards the circle.
-expect("CF188_ILS_CMD_SHOW", 0); expect("CF188_VOR_CSEL_ON", 0); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_ILS_STATION", 0)
+expect("CF188_ILS_CMD_SHOW", 0); expect("CF188_VOR_CSEL_ON", 1); expect("CF188_VOR_LINE", 1); expect("CF188_VOR_ILS_STATION", 1)
 local approach = pos
 expect("CF188_UFC_OPT3_S", "CRS"); expect("CF188_UFC_CUE3_S", ":"); expect("CF188_UFC_OPT4_S", "STRG"); expect("CF188_UFC_CUE4_S", ":")
 for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); expect("CF188_UFC_CUE3_S", "")
+-- The HSI's course line and CSEL take the course typed here.
+run(0.1); expect("CF188_VOR_CSEL", "168°"); assert(math.abs(param.CF188_VOR_X - 200 / 1852 / 40) < 1e-6)
 local function fly(from, heading, seconds, watch)
     pos = {unpack(from)}
     local path, speed = 0, 75
@@ -264,6 +270,16 @@ assert(math.abs(param.CF188_ILS_CMD_Y) < 0.01)
 expect("CF188_UFC_ACTIVE", 0); ufc("FuncSwILS"); ufc("OptSw3"); ufc("KbdSw1"); ufc("KbdSw7"); ufc("KbdSw8"); ufc("KbdSwENT")
 fly({12000, 300, 0}, 180, 60); assert(math.abs(param.CF188_ILS_LOC) > 0.2, "a wrong course: " .. param.CF188_ILS_LOC)
 expect("CF188_UFC_ACTIVE", 0); ufc("FuncSwILS")
+-- The other way round: the course switch, and a course typed as CSEL, steer the circle as well.
+expect("CF188_VOR_CSEL", "178°"); buttons[313] = -1; run(0.1); buttons[313] = 0; run(0.1)
+expect("CF188_VOR_CSEL", "177°"); assert(core_course() == 177)
+buttons[313] = 1; run(1.2); expect("CF188_UFC_OPT5_S", "CSEL")
+for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); buttons[313] = 0; run(0.1)
+expect("CF188_VOR_CSEL", "168°"); assert(core_course() == 168)
+-- With TCN boxed the line follows the stock course, and the circle keeps the ILS one.
+press_hsi("TCN"); stock_hsi = "---\nCSELData\n090°\n"; run(0.5); expect("CF188_VOR_CSEL_ON", 0)
+buttons[313] = 1; run(0.3); buttons[313] = 0; run(0.1); assert(core_course() == 168)
+stock_hsi = ""; press_hsi("TCN"); run(0.5); expect("CF188_VOR_CSEL", "168°")
 -- STRG off, back course, unboxed: no circle.
 fly(approach, 180, 1); expect("CF188_ILS_CMD_SHOW", 1)
 ufc("OptSw4"); expect("CF188_ILS_CMD_SHOW", 0); expect("CF188_UFC_CUE4_S", ""); expect("CF188_ILS_HUD", 1); ufc("OptSw4")
@@ -316,7 +332,7 @@ expect("CF188_VOR_LINE", 0); expect("CF188_VOR_HUD", 0) -- not boxed yet
 expect("CF188_VOR_STATION", 1); expect("CF188_VOR_ILS_STATION", 0)
 near("CF188_VOR_BRG", -math.rad(78)); near("CF188_VOR_DIST", 0.5)
 expect("CF188_VOR_TEXT1", "078°/ 20.1"); expect("CF188_VOR_TEXT3", "LAS")
-hsi[4] = "main"; run(0.5); expect("CF188_HSI_VOR_SHOWN", 1); pb1(183); assert(box == nil)
+hsi[4] = "main"; run(0.5); expect("CF188_HSI_VOR_SHOWN", 1); pb4(186); run(1); assert(box == nil)
 expect("CF188_VOR_BOXED", 1); expect("CF188_ILS_BOXED", 0); expect("CF188_VOR_HUD", 1); expect("CF188_ILS_HUD", 0)
 expect("CF188_VOR_CSEL", "000°"); expect("CF188_VOR_CSEL_ON", 1); expect("CF188_VOR_HUD_TEXT", " 20.1 LAS")
 
@@ -372,17 +388,18 @@ stock_hsi = ""; run(0.5)
 -- TCN, WYPT and VOR: one box, the last press wins. Tuning and the VOR course stay.
 expect("CF188_VOR_BOXED", 1)
 press_hsi("WYPT"); run(0.5); expect("CF188_VOR_BOXED", 0); expect("CF188_VOR_HUD", 0); expect("CF188_VOR_SHOW", 1)
-pb1(183); expect("CF188_VOR_BOXED", 1); assert(box == nil, "WYPT off")
-pb1(183); expect("CF188_VOR_BOXED", 0); assert(box == nil)
-pb1(54); expect("CF188_VOR_BOXED", 1); expect("CF188_VOR_CSEL", "046°")
--- MODE menu: button 1 is SLEW there.
-hsi[2], hsi[4] = "none", "mode"; run(0.5); buttons[183] = 1; hsi[4] = "main"; run(0.15); buttons[183] = 0; run(1)
+pb4(186); run(1); expect("CF188_VOR_BOXED", 1); assert(box == nil, "WYPT off")
+pb4(186); run(1); expect("CF188_VOR_BOXED", 0); assert(box == nil)
+pb4(57); run(1); expect("CF188_VOR_BOXED", 1); expect("CF188_VOR_CSEL", "046°")
+-- MODE menu: button 4 is N UP there. Button 1 is ACL in DCS, and does nothing of ours.
+hsi[2], hsi[4] = "none", "mode"; run(0.5); buttons[186] = 1; hsi[4] = "main"; run(0.15); buttons[186] = 0; run(1)
 expect("CF188_VOR_BOXED", 1)
+buttons[183] = 1; run(0.15); buttons[183] = 0; run(1); expect("CF188_VOR_BOXED", 1); expect("CF188_VOR_POWER", 1)
 -- Boxed WYPT while the HSI is off the displays: settled when it is back.
 hsi[4] = "none"; run(0.5); press_hsi("WYPT"); hsi[4] = "main"; run(0.5); expect("CF188_VOR_BOXED", 0)
 -- If the stock box doesn't move, one try and no more.
 local real_press, tries = press_hsi, 0
-box = "TCN"; run(0.5); press_hsi = function() tries = tries + 1 end; pb1(183); run(5); assert(tries == 1, "tries " .. tries)
+box = "TCN"; run(0.5); press_hsi = function() tries = tries + 1 end; pb4(186); run(1); run(5); assert(tries == 1, "tries " .. tries)
 press_hsi = real_press; box = nil; run(0.5); expect("CF188_VOR_BOXED", 1)
 
 -- VOR and TACAN are on together. The HSI shows the data of the one boxed last.
@@ -390,17 +407,17 @@ ufc("FuncSwTCN"); assert(stock.page == "TCN"); ufc("FuncSwOnOff"); run(3); asser
 expect("CF188_VOR_POWER", 1); expect("CF188_VOR_BOXED", 1); expect("CF188_HSI_VOR_SHOWN", 1); expect("CF188_VOR_SHOW", 1)
 press_hsi("TCN"); run(1); assert(box == "TCN", "TCN stays boxed")
 expect("CF188_VOR_BOXED", 0); expect("CF188_HSI_VOR_SHOWN", 0); expect("CF188_VOR_SHOW", 0); expect("CF188_VOR_HUD", 0); expect("CF188_VOR_POWER", 1)
-pb1(183); assert(box == nil and stock.tacan); expect("CF188_VOR_BOXED", 1); expect("CF188_HSI_VOR_SHOWN", 1)
+pb4(186); run(1); assert(box == nil and stock.tacan); expect("CF188_VOR_BOXED", 1); expect("CF188_HSI_VOR_SHOWN", 1)
 press_hsi("TCN"); run(1); press_hsi("TCN"); run(1); expect("CF188_HSI_VOR_SHOWN", 0) -- unboxed, TACAN's data stays
 -- Switching VOR off and on leaves TACAN alone, and doesn't take the display while TCN is boxed.
 press_hsi("TCN"); run(1); ufc("FuncSwILS"); ufc("FuncSwOnOff"); run(3); expect("CF188_VOR_POWER", 0); expect("CF188_NAV_POWER", 0); assert(stock.tacan)
 ufc("FuncSwOnOff"); run(3); assert(stock.tacan and box == "TCN"); expect("CF188_VOR_POWER", 1); expect("CF188_HSI_VOR_SHOWN", 0)
 press_hsi("TCN"); run(1); ufc("FuncSwOnOff"); ufc("FuncSwOnOff"); run(3); expect("CF188_HSI_VOR_SHOWN", 1)
--- One receiver for VOR and ILS: the other's button on the HSI switches it over and boxes that.
-pb4(186); expect("CF188_ILS_POWER", 1); expect("CF188_ILS_BOXED", 1); expect("CF188_VOR_POWER", 0); expect("CF188_HSI_VOR_SHOWN", 0)
+-- One receiver for VOR and ILS: the UFC switches it over, and the button on the HSI is then the other's.
+ufc("OptSw2"); run(1); expect("CF188_ILS_BOXED", 0); expect("CF188_VOR_BOXED", 0); pb4(186); run(1); expect("CF188_ILS_POWER", 1); expect("CF188_ILS_BOXED", 1); expect("CF188_VOR_POWER", 0); expect("CF188_HSI_VOR_SHOWN", 0)
 expect("CF188_UFC_CUE2_S", ":"); expect("CF188_ILS_FREQ_MHZ", 110.3)
 press_hsi("TCN"); run(1); expect("CF188_ILS_BOXED", 1)
-pb1(183); expect("CF188_VOR_BOXED", 1); expect("CF188_ILS_POWER", 0); expect("CF188_HSI_VOR_SHOWN", 1); assert(box == nil and stock.tacan)
+ufc("OptSw1"); run(1); expect("CF188_ILS_BOXED", 0); assert(box == "TCN"); pb4(186); run(1); expect("CF188_VOR_BOXED", 1); expect("CF188_ILS_POWER", 0); expect("CF188_HSI_VOR_SHOWN", 1); assert(box == nil and stock.tacan)
 expect("CF188_UFC_CUE1_S", ":")
 -- The UFC does the same without the box.
 ufc("OptSw2"); ufc("OptSw1"); run(1); expect("CF188_VOR_POWER", 1); expect("CF188_VOR_BOXED", 0); assert(stock.tacan)
@@ -439,7 +456,7 @@ ufc("KbdSwCLR"); run(1); stock.page = nil; ufc("FuncSwILS"); run(20); ufc("OptSw
 run(3); expect("CF188_UFC_ACTIVE", 0); assert(stock.page == nil)
 expect("CF188_ILS_POWER", 1); expect("CF188_ILS_FREQ_MHZ", 110.3); ufc("FuncSwILS"); expect("CF188_UFC_ACTIVE", 1)
 -- ILS steering goes together with TCN.
-press_hsi("TCN"); run(0.5); pb4(186); run(1.5); expect("CF188_ILS_BOXED", 1); assert(box == "TCN")
+press_hsi("TCN"); run(0.5); pb4(186); run(1); run(1.5); expect("CF188_ILS_BOXED", 1); assert(box == "TCN")
 expect("CF188_HSI_VOR_SHOWN", 0)
 press_hsi("TCN"); run(0.5); press_hsi("TCN"); run(0.5); expect("CF188_ILS_BOXED", 1)
 

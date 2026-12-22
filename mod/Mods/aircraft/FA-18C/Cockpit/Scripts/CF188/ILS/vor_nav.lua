@@ -59,6 +59,7 @@ function CF188_VorNav(sensor_data, log)
     local using = "VOR" -- the one the switch turns
     local stock_course
     local held = 0
+    local turned = false -- the switch has changed the course
     local keep = false -- a typed course stays put until the switch is let go
     local function update_course(dt, stock_steers)
         if stock_course or stock_steers then
@@ -74,6 +75,7 @@ function CF188_VorNav(sensor_data, log)
         end
         if keep then return end
         local dir = v > 0 and 1 or -1
+        turned = held == 0 or held > 0.5
         if held == 0 then
             courses[using] = (math.floor(courses[using] + 0.5) + dir) % 360 -- one press, one degree
         elseif held > 0.5 then
@@ -83,9 +85,15 @@ function CF188_VorNav(sensor_data, log)
     end
 
     function self.stop_turning() keep = held > 0 end
-    function self.set_course(degrees)
-        courses[using] = degrees
+    function self.set_course(mode, degrees)
+        courses[mode] = degrees
         self.stop_turning()
+    end
+    -- The ILS course, if the switch has changed it since the last call.
+    function self.turned_ils_course()
+        local changed = turned and using == "ILS"
+        turned = false
+        return changed and math.floor(courses.ILS + 0.5) % 360 or nil
     end
     -- True while a boxed TCN or WYPT gives the HSI a stock course.
     function self.has_stock_course() return stock_course ~= nil end
@@ -172,7 +180,7 @@ function CF188_VorNav(sensor_data, log)
     end
 
     -- vor: output of core.update_vor; on: VOR powered and shown in TACAN's place; boxed: selected on the HSI
-    -- ils: nil unless ILS is boxed and the F-16 style steering circle, which has a course of its own, isn't installed: {out = output of core.update, received =, stock_steers = TCN or
+    -- ils: nil unless ILS is boxed: {out = output of core.update, received =, stock_steers = TCN or
     -- WYPT is boxed as well}. ILS has the selected course and its line through the localizer in
     -- common with VOR, and a dot at the localizer that the line runs through: its needles follow the localizer, whatever the course.
     function self.update(dt, x, z, vor, on, boxed, ils)

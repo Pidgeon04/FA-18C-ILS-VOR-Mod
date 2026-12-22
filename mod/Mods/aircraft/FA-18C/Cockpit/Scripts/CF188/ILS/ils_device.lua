@@ -428,16 +428,16 @@ local function set_power(on)
 end
 
 -------------------------------------------------------------------------------
--- HSI buttons (CF188/MPD/hsi_ils_button.lua draws them): ILS at 4, VOR at 1
+-- HSI button 4 (CF188/MPD/hsi_ils_button.lua draws it): ILS or VOR
 -------------------------------------------------------------------------------
 -- Watching the button's cockpit animation catches mouse clicks, key binds and MFD
 -- hardware alike, without rerouting anything. A press counts only if our button was
--- already on that display for two samples, so buttons 4 and 1 of the MODE menu (N UP, SLEW),
--- which return to the main menu, aren't mistaken for it.
-local DISPLAYS = { -- args: button 4, button 1
-    {name = "left DDI",  device = "MDI_LEFT",  args = {ILS = 57, VOR = 54},   indicator = 2, seen = 0, down = {}},
-    {name = "right DDI", device = "MDI_RIGHT", args = {ILS = 82, VOR = 79},   indicator = 3, seen = 0, down = {}},
-    {name = "AMPCD",     device = "AMPCD",     args = {ILS = 186, VOR = 183}, indicator = 4, seen = 0, down = {}},
+-- already on that display for two samples, so button 4 of the MODE menu (N UP),
+-- which returns to the main menu, isn't mistaken for it.
+local DISPLAYS = { -- arg: button 4
+    {name = "left DDI",  device = "MDI_LEFT",  arg = 57,  indicator = 2, seen = 0, down = false},
+    {name = "right DDI", device = "MDI_RIGHT", arg = 82,  indicator = 3, seen = 0, down = false},
+    {name = "AMPCD",     device = "AMPCD",     arg = 186, indicator = 4, seen = 0, down = false},
 }
 local can_read_buttons = type(get_cockpit_draw_argument_value) == "function"
     and type(list_indication) == "function"
@@ -485,25 +485,22 @@ local function watch_hsi_button()
     end
     button_held = false
     for _, d in ipairs(DISPLAYS) do
-        for label, arg in pairs(d.args) do
-            local down = (get_cockpit_draw_argument_value(arg) or 0) > 0.3
-            button_held = button_held or down
-            if down and not d.down[label] and powered and not steering.busy() then
-                if d.seen >= 2 then
-                    -- One receiver: the button of the other one sets it to that and boxes it.
-                    boxed = label ~= core.mode() or not boxed
-                    core.select_mode(label)
-                    if label == "VOR" then
-                        hsi_shows_vor = true
-                        watch_closely = 1.5
-                    end
-                    steering.vor_boxed(label == "VOR" and boxed)
+        local down = (get_cockpit_draw_argument_value(d.arg) or 0) > 0.3
+        button_held = button_held or down
+        if down and not d.down and powered and not steering.busy() then
+            local label = core.mode()
+            if d.seen >= 2 then
+                boxed = not boxed
+                if label == "VOR" then
+                    hsi_shows_vor = true
+                    watch_closely = 1.5
+                    steering.vor_boxed(boxed)
                 end
-                log(string.format("%s button on %s: %s, now %s", label, d.name,
-                    d.seen >= 2 and "shown" or "not shown", boxed and "boxed" or "not boxed"))
             end
-            d.down[label] = down
+            log(string.format("%s button on %s: %s, now %s", label, d.name,
+                d.seen >= 2 and "shown" or "not shown", boxed and "boxed" or "not boxed"))
         end
+        d.down = down
     end
 end
 
@@ -513,7 +510,7 @@ local function sample_displays()
     for i, d in ipairs(DISPLAYS) do
         local text = powered and list_indication(d.indicator) or ""
         texts[i] = text
-        d.seen = powered and text:find("CF188_HSI_ILS_On", 1, true) and math.min(d.seen + 1, 2) or 0
+        d.seen = powered and text:find("CF188_HSI_Nav_On", 1, true) and math.min(d.seen + 1, 2) or 0
     end
     if not powered then return end
     vor.read_displays(list_indication(1) or "", texts)
@@ -562,7 +559,8 @@ local function handle_ufc_request(r)
     elseif r.request == "tune" then
         tune(r.hz)
     elseif r.request == "course" then
-        if core.mode() == "VOR" or not steering_installed then vor.set_course(r.course) end
+        vor.set_course(core.mode(), r.course)
+        if core.mode() == "ILS" then core.set_ils_course(r.course) end
         log(string.format(core.mode() .. " course %03d typed", r.course))
     elseif r.request == "waypoint" then
         waypoint.go_to(r.waypoint)
@@ -645,8 +643,6 @@ end
 -- page; otherwise our page steps aside so the stock entry can be seen and typed into.
 local HOLD_FOR_UFC = 1.0 -- s
 local function ils_boxed() return powered and boxed and core.mode() == "ILS" end
--- The real jet's CSEL and course line. The steering circle has its own course, typed after the frequency.
-local function ils_has_course() return ils_boxed() and not steering_installed end
 local SET_SWITCHES = {
     {name = "CRS", arg = 313, held = 0},
     {name = "HDG", arg = 312, held = 0},
@@ -657,7 +653,7 @@ local function watch_set_switches(dt)
         local before = s.held
         s.held = math.abs(get_cockpit_draw_argument_value(s.arg) or 0) > 0.5 and before + dt or 0
         if before < HOLD_FOR_UFC and s.held >= HOLD_FOR_UFC then
-            local ours = vor_shown() or ils_has_course() and not steering.stock_steers()
+            local ours = vor_shown() or ils_boxed() and not steering.stock_steers()
             ours = s.name == "CRS" and ours and not vor.has_stock_course()
             log(string.format("%s switch held: %s; stock UFC option 1 [%s]", s.name,
                 ours and core.mode() .. " course entry" or "left to the stock UFC", icls.option1()))
@@ -711,8 +707,11 @@ function update()
     publish(out, tuned_hz, powered, boxed)
     publish_hud_data(out, ils_boxed(), vor.stock_hud_data())
     local vor_out = core.update_vor(x, y, z)
-    vor.update(UPDATE_DT, x, z, vor_out, vor_shown(), boxed, ils_has_course()
+    vor.update(UPDATE_DT, x, z, vor_out, vor_shown(), boxed, ils_boxed()
         and {out = out, received = ils_received(out), stock_steers = steering.stock_steers()} or nil)
+    -- One ILS course for the HSI and the steering circle, wherever it is set.
+    local turned = vor.turned_ils_course()
+    if turned then core.set_ils_course(turned) end
     update_ils_steering(out, y)
     P.CF188_HSI_VOR_SHOWN:set(vor_shown() and 1 or 0)
     watch_set_switches(UPDATE_DT)

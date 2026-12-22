@@ -15,8 +15,8 @@ Hornets had, fitted into the displays the DCS jet already has. Some pages and bu
 | Feature | In short |
 |---|---|
 | **Land ILS** | Needles on the HUD that lead you down to a runway |
-| **ILS course line** | A dot on the HSI marks the ILS station, and the course you set is drawn as a line with an arrow through it. Not with the steering circle installed |
-| **VOR** | Bearing, distance and a course line to a ground beacon, shown like TACAN. Its button is the one at the bottom of the HSI's left side |
+| **ILS course line** | A dot on the HSI marks the ILS station, and the course you set is drawn as a line with an arrow through it |
+| **VOR** | Bearing, distance and a course line to a ground beacon, shown like TACAN. The HSI's `ILS` button reads `VOR` while you use it |
 | **Courses for ILS, VOR and TACAN** | Box one on the HSI, then set its course with the cockpit's course switch. [How it works](docs/GUIDE.md#set-a-course-for-ils-vor-or-tacan) |
 | **Waypoint by number** | Hold **WYPT**, type a number on the UFC, and the jet steps to that waypoint |
 | **Steering circle** (optional) | A circle on the HUD to fly into, as in the F-16. The real Hornet doesn't have it |
@@ -31,10 +31,10 @@ You need DCS World for Windows with the F/A-18C module.
 2. Download `CF-188-Mod-<version>.zip` from [Releases](../../releases) and unzip it.
 3. Double-click **`Install.cmd`**. It asks "Add the steering circle?":
 
-| Your answer | On the HUD | On the HSI |
-|---|---|---|
-| **N**, closest to the real jet | ILS needles | ILS station dot, course line and `CSEL` |
-| **Y**, F-16 style | ILS needles, and a circle to fly into | No ILS course line. You type the course on the UFC |
+| Your answer | What you get |
+|---|---|
+| **N**, closest to the real jet | ILS needles on the HUD, and the ILS station dot, course line and `CSEL` on the HSI |
+| **Y**, F-16 style | All of that, and a circle on the HUD to fly into. The UFC asks for the course after the frequency |
 
 Pressing Enter keeps what you have. On a first install that is **N**.
 
@@ -43,10 +43,10 @@ import. Each one is the whole mod, so **enable only one**:
 
 | Archive | What it installs |
 |---|---|
-| `CF-188-Mod.zip` | Everything **without** the steering circle. The HSI shows the ILS course line, as on the real jet |
-| `CF-188-Mod-Steering-Circle.zip` | Everything **with** the F-16 style steering circle on the HUD |
+| `CF-188-Mod.zip` | The whole mod, **without** the steering circle. Closest to the real jet |
+| `CF-188-Mod-Steering-Circle.zip` | The same, **plus** the F-16 style steering circle on the HUD |
 
-[How to use them](docs/INSTALL.md#with-ovgme).
+Both show the ILS dot, course line and `CSEL` on the HSI. [How to use them](docs/INSTALL.md#with-ovgme).
 
 **Update, repair, or change your mind about the steering circle:** run `Install.cmd` again (with OvGME, see the link above). A DCS update can undo the mod's changes, and this puts them back.
 **Remove:** double-click **`Uninstall.cmd`**, or use Windows Settings > Apps. Your stock files are put back.
@@ -69,13 +69,13 @@ At Batumi (Caucasus), about 12 NM out for runway 13, at 2,500 ft:
 5. Fly towards the needles on the HUD. Where they cross is the way down to the runway.
 
 **With the optional steering circle**, the UFC asks for the runway course after step 2: type `126`, press **ENT**.
-Skip step 4, then fly the velocity vector into the circle.
+That sets the HSI's course line too, so skip step 4. Then fly the velocity vector into the circle.
 
 ![What the steering circle looks like in four situations](docs/images/hud-steering.svg)
 
 ## Known limits
 
-- Not checked in the jet yet: the VOR button, the ILS station dot and the ILS course line on the HSI, marker beacon cues, a full back course approach, the ADI bars, and the HSI's
+- Not checked in the jet yet: the VOR button on the HSI, the steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ADI bars, and the HSI's
   ILS button on the left DDI.
 - The glideslope is always 3 degrees, because the DCS map data gives no angle.
 - Going to a waypoint steps through the ones in between, up to about 4 seconds. Mark points can't be typed.

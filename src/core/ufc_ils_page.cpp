@@ -135,17 +135,6 @@ UfcPressResult UfcIlsPage::press_entry(UfcButton b) {
     return r;
 }
 
-void UfcIlsPage::select_mode(NavMode mode) {
-    if (mode == mode_) return;
-    mode_ = mode;
-    entering_ = false;
-    course_field_ = false;
-    if (entry_ == Entry::None) {
-        digits_.clear();
-        error_time_left_ = 0.0;
-    }
-}
-
 UfcPressResult UfcIlsPage::press(UfcButton b) {
     idle_ = 0.0;
     if (entry_ != Entry::None) {

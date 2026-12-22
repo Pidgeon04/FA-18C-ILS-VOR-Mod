@@ -22,8 +22,8 @@ map beacons.lua ──► ils_device.lua (avLuaDevice, cockpit Lua)
 - **Cockpit Lua** (`mod/`): the avLuaDevice that loads the DLL, feeds it the map's beacons and own-ship
   position, handles key binds and publishes the results.
 - **Steering** (`CF188/ILS/ils_steering.lua`): the circle and heading caret. Optional: the installer writes the
-  pilot's choice to `CF188/options.lua`, and without it the UFC page has no `CRS` and `STRG`, and `vor_nav.lua`
-  draws the ILS course line and `CSEL` on the HSI instead.
+  pilot's choice to `CF188/options.lua`, and without it the UFC page has no `CRS` and `STRG`. The ILS course
+  line and `CSEL` on the HSI (`vor_nav.lua`) are always there, and share one course with the circle.
 - **Carrier ILS** (`CF188/ILS/stock_icls.lua`): the device can't reach it directly, so it reads and
   presses the stock UFC behind our page. The carrier ILS coming on is noticed while its UFC page is open.
 - **TCN, WYPT and VOR** (`CF188/ILS/stock_steering.lua`): keeps only one of them boxed on the HSI. TACAN itself is

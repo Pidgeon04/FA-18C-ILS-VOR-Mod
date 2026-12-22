@@ -21,23 +21,6 @@ static void type(UfcIlsPage& p, const char* digits) {
 }
 
 int main() {
-    // VOR or ILS picked on the HSI: the page follows, and drops what was typed for the other.
-    {
-        UfcIlsPage p;
-        p.press(UfcButton::FuncILS);
-        p.press(UfcButton::Opt2);
-        type(p, "110");
-        p.select_mode(NavMode::Ils);
-        CHECK(p.digits() == "110");
-        p.select_mode(NavMode::Vor);
-        CHECK(p.mode() == NavMode::Vor && p.active() && p.digits().empty() && !p.entering_frequency());
-        CHECK(p.press(UfcButton::Enter).request == UfcRequest::None);
-        p.open_waypoint();
-        type(p, "2");
-        p.select_mode(NavMode::Ils);
-        CHECK(p.waypoint_open() && p.digits() == "2");
-    }
-
     // Closed page: everything passes through except ILS.
     {
         UfcIlsPage p;

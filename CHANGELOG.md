@@ -12,24 +12,24 @@ guide lists the differences. It holds everything built so far:
 - **Waypoint by number:** hold **WYPT** on the HSI DATA page and type it on the UFC.
 - **Steering circle** on the HUD, as in the F-16. The real Hornet doesn't have it, so it is optional: the installer
   asks if you want it.
-- **ILS course line** and `CSEL` on the HSI, with a dot at the station, as on the real jet, when you leave the steering circle out.
+- **ILS course line** and `CSEL` on the HSI, with a dot at the station, as on the real jet.
 - **Installer** that checks your files first, and puts them back when you uninstall.
 - **OvGME:** `Make-OvGME.cmd` makes two mod archives for it from your own DCS files, with and without the steering circle.
 
 Known limits:
 
-- The VOR button and the ILS course line on the HSI, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
+- The VOR button on the HSI, the steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
   checked in the jet.
 - Servers that require unmodified files won't let you in while it is installed.
 
 Changed since the last test build:
 
 - The steering circle is optional. Without it, the UFC doesn't ask for a course and options 3 and 4 are blank.
-- Without the steering circle, the ILS course line and `CSEL` are back on the HSI. A dot marks the ILS station, and the
-  line runs through it.
-- VOR and TACAN no longer switch each other off. `TCN`, `ILS` and `VOR` each have their own button on the HSI, which
-  shows the data of the one you box.
-- This version itself hasn't been flown. The last one flown is 0.11.0.
+- The ILS course line and `CSEL` are back on the HSI. A dot marks the ILS station, and the line runs through it. With the
+  steering circle, they share one course with it.
+- VOR and TACAN no longer switch each other off. The HSI shows the data of the one you box. The button under `TCN`
+  reads `ILS` or `VOR`, whichever the receiver is set to.
+- The ILS station dot, course line and `CSEL` have been flown, without the steering circle.
 
 ## Versions before the first release
 

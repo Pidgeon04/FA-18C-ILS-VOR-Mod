@@ -100,22 +100,22 @@ Each needle shows only while its signal is received:
 
 ### Steering circle (optional)
 
-The real Hornet doesn't have this. It is modelled on the F-16, and the installer asks if you want it. It replaces
-the ILS course line on the HSI. To add or
-remove it later, close DCS and run `Install.cmd` again.
+The real Hornet doesn't have this. It is modelled on the F-16, and the installer asks if you want it. The needles and
+the HSI's [course line](#course-line-on-the-hsi) stay as they are, and the circle comes on top. To add or remove it later, close DCS and run `Install.cmd` again.
 
 ![What the steering circle looks like in four situations](images/hud-steering.svg)
 
 *The colours are only for this picture: on the HUD everything is green.*
 
 The needles show where you are. The circle shows where to fly. It turns you onto the localizer at up to 45°,
-then rolls you out on the course you typed.
+then rolls you out on the course you set.
 
 It appears when **all** of these are true:
 
 - You chose it in the installer.
 - ILS is on, and boxed on the HSI.
-- You have typed a course. A new frequency clears the old course.
+- You have set a course: with `CRS` on the UFC, or as `CSEL` on the HSI. A new frequency stops the circle until you
+  set the course again.
 - `STRG` has a `:` beside it.
 - You receive the localizer, and you aren't on the back course.
 
@@ -123,7 +123,7 @@ A small caret under the heading scale shows where the course is, compared with t
 the ground. Wind is allowed for.
 
 > [!IMPORTANT]
-> The circle believes the course you type. A wrong course steers you wrong. The needles don't use it, so check
+> The circle believes the course you set. A wrong course steers you wrong. The needles don't use it, so check
 > one against the other.
 
 ### Distance and markers
@@ -138,13 +138,14 @@ As on the real jet, the HSI shows the course you set as `CSEL` at the lower righ
 through the ILS station. A dot marks the station. You see them while **ILS** is boxed.
 
 - **The line and the dot** need you to receive the ILS, so be within 18 NM. The dot also has to be on the map scale.
-- **They aren't there with the steering circle installed,** which has its own course.
-
+- **With the steering circle installed** there is one ILS course. `CRS` on the UFC and `CSEL` on the HSI both set it, for
+  the line and the circle.
 - **Set it with the cockpit's course switch.** One press is 1°, and holding it turns faster.
 - **Or type it:** hold the course switch for one second. `CSEL` opens on the UFC. Type the course, such as `126`, and
   press **ENT**.
 - **The needles don't use it.** They follow the ILS signal, even if the course is wrong.
-- **With TCN or WYPT boxed as well,** the switch sets their course, and the line follows that one.
+- **With TCN or WYPT boxed as well,** the switch sets their course, and the line follows that one. The steering circle
+  keeps the ILS course.
 
 ### Back course
 
@@ -160,7 +161,8 @@ If you didn't mean to be there, tune the ILS for the end you are landing on.
 1. On the UFC, press **ILS**, then option button 1, **VOR**. Type the frequency and press **ENT**.
 2. If `ON` isn't in the scratchpad, press **ON/OFF**. The HSI shows the station's bearing, distance, time to go
    and ident at the top left, with a `V`. A hexagon marks the station if it is on the map scale.
-3. On the HSI, press the button beside **VOR**, at the bottom of the left side. It gets a box, and the course line and
+3. On the HSI, press the button beside **VOR**, the second from the top on the left side. It is the button that reads
+   `ILS` while you use the ILS. It gets a box, and the course line and
    HUD arrow appear.
 4. Set the course with the cockpit's course switch. One press is 1°, and holding it turns faster.
 5. Turn towards the HUD arrow until it sits on the velocity vector. You are then on the course line. The dots
@@ -178,7 +180,7 @@ All three use the cockpit's course switch. It sets the course of the one you **b
 
 | Boxed | Line runs through | `CSEL` is |
 |---|---|---|
-| `ILS` | The ILS station (a dot) | The mod's own, kept for the ILS. Not with the steering circle installed |
+| `ILS` | The ILS station (a dot) | The mod's own, kept for the ILS. It also steers the circle, if that is installed |
 | `VOR` | The VOR station (a hexagon) | The mod's own, kept for VOR |
 | `TCN` | The TACAN station | DCS's own, unchanged |
 
@@ -238,17 +240,18 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | Land ILS, needles, course entry, steering circle | Flown on 0.11.0 |
 | Carrier ILS beside the land ILS | Flown |
 | VOR on the UFC, HSI and HUD | Flown |
-| VOR and TACAN on together, and the VOR button on the HSI | Not checked |
+| VOR and TACAN on together, and VOR on the HSI's `ILS` button | Not checked |
 | Waypoint by number | Flown |
 | ILS button on the centre display and right DDI | Flown |
 | ILS button on the left DDI | Not checked |
 | ADI bars | Not checked |
-| ILS station dot, course line and `CSEL` on the HSI | Not checked |
+| ILS station dot, course line and `CSEL` on the HSI | Flown on 0.12.0, without the steering circle |
+| The same, with the steering circle | Not checked |
 | Marker beacon cues | Not checked |
 | Flying a back course all the way in | Not checked |
 
-Version 0.12.0 makes the steering circle optional, and without it shows the ILS course line on the HSI. It also lets
-VOR and TACAN be on together. That version hasn't been flown yet.
+Version 0.12.0 makes the steering circle optional, and shows the ILS course line on the HSI. It also lets
+VOR and TACAN be on together.
 
 ## How it differs from the real CF-18
 
@@ -257,13 +260,12 @@ same use, not the same picture.
 
 | On the HSI | Real jet | This mod |
 |---|---|---|
-| Buttons down the left side | `TCN`, `VOR`, `ILS`, `DME` and `VEC`, all at the same time | `TCN`, `ILS` and `VOR` together while the VOR/ILS receiver is on, with DCS's `MODE` and `VEC` in between |
+| Buttons down the left side | `TCN`, `VOR`, `ILS`, `DME` and `VEC`, all at the same time | `TCN`, and one button that reads `ILS` or `VOR`, whichever the receiver is set to. The others are taken: DCS uses them for `MODE`, `VEC` and `ACL`, the carrier's automatic landing |
 | Distance | Turned on with `DME` | Shows by itself |
 | TACAN and VOR data | We don't know what shows when both are on | One at a time: the one boxed last, like the F-16's `TCN` and `NAV` modes |
 
 Other differences:
 
 - The optional steering circle, `CRS` and `STRG` come from the F-16. The real UFC page only has `VOR` and `ILS`.
-- With the steering circle installed, the HSI has no course line and `CSEL` for the ILS. The real HSI has both.
 - `ICLS` on option 5 is our addition, so one page reaches both the land and the carrier ILS.
 - How strongly the circle steers, the `OM` cue and the reversed back course needle are our own choices.

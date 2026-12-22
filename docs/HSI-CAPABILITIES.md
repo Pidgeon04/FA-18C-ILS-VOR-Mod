@@ -218,7 +218,7 @@ Our own symbols and buttons on the HSI. Works, flown.
 - **Readback:** Our elements are listed by list_indication
 - **If it can't:** Without our device the stock page shows as usual
 - **Tests:** `hsi_stock_page`, `cockpit_device`
-- **In the jet:** ILS button flown on the AMPCD. Still open: VOR at button 1, and the DDIs
+- **In the jet:** ILS button flown on the AMPCD, with its course line and dot. Still open: VOR at button 4, and the DDIs
 
 ## Interfaces
 
@@ -248,6 +248,7 @@ Our own symbols and buttons on the HSI. Works, flown.
 | `press.data_ufc` | guide | ED's Hornet guide for the steps, HSI_DATA_WYPT.lua for the button label |
 | `press.sequence_ufc` | flown, DCS 2.9.34.31370 | ED's Hornet guide p. 133 for the steps, HSI_DATA_WYPT.lua for the buttons. Flown by hand on 2026-12-22 02:47Z (core 0.9.7): the UFC showed GSPD, TGT, TOT, INS, DEL; INS, 27, ENT made the sequence "27" and left the selected waypoint at 1. Flown again at 04:03Z: with "27" as the sequence one press of the up arrow went from 1 to 27, further presses stayed on 27, and after changing to another sequence the arrows stepped on from 27. That button 15 boxed it follows from this, the box itself was not logged |
 | `draw.page_subset` | flown, DCS 2.9.34.31370 | Our ILS and VOR buttons in dcs.log of 2026-12-22 02:09Z (core 0.9.3, Nevada) |
+| `none.spare_button` | unavailable, DCS 2.9.34.31370 | dcs.log of 2026-12-22 13:21Z (core 0.12.0): a press on button 1 boxed ACL and switched the carrier ILS on. The label is in HSI_BACKUP_COMMON.lua, not in HSI_MAIN.lua |
 | `none.waypoint_setter` | unavailable, DCS 2.9.34.31370 | Core 0.9.1 listed MC1, MC2, DMC, MDI, AMPCD, UFC, MUX, MDL and INS (only SetCommand, listen_*, link and performClickableAction) and 421 parameters (only fuel changed with the waypoint). Also not in the 2.9.34 cockpit Lua or the default key bindings |
 | `none.arrow_hold` | unavailable, DCS 2.9.34.31370 | dcs.log of 2026-12-22 02:47Z (core 0.9.7): up arrow held for at least a second on DATA, DCS's UFC page stayed empty. ED forum topic 282345 says the same |
 | `none.waypoint_list` | unavailable, DCS 2.9.34.31370 | The DATA page has one waypoint page and its controllers take no waypoint number (HSI_DATA_WYPT.lua) |

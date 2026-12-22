@@ -332,9 +332,9 @@ function Move-UfcBinds($fromDev, $toDev) {
 # Each zip and the folder in it must have the same name. Both are the whole mod, so only one is enabled.
 $OvGMEArchives = @(
     @{ Name = 'CF-188-Mod'; Circle = 'Off'
-        About = 'Without the steering circle: the HSI shows the ILS course line, as on the real jet.' }
+        About = 'Without the steering circle. Closest to the real jet.' }
     @{ Name = 'CF-188-Mod-Steering-Circle'; Circle = 'On'
-        About = 'With the optional F-16 style steering circle on the HUD.' }
+        About = 'The same, plus the optional F-16 style steering circle on the HUD.' }
 )
 $OvGMENote = Join-Path $Aircraft 'Cockpit/Scripts/CF188/ovgme.txt' # only there while OvGME has it enabled
 
@@ -465,8 +465,8 @@ function Get-SteeringCircle {
     if ($DryRun -or [Console]::IsInputRedirected) { return $keep }
     Write-Host ''
     Write-Host '  Optional: a steering circle on the HUD that you fly into on an ILS approach, as in the F-16.'
-    Write-Host "  The real Hornet doesn't have it. It shows the runway's course line on the HSI, which you get with N."
-    Write-Host '  The ILS needles work either way.'
+    Write-Host "  The real Hornet doesn't have it."
+    Write-Host '  The ILS needles on the HUD and the course line on the HSI are there either way.'
     while ($true) {
         $answer = (Read-Host "  Add the steering circle? Y or N (Enter = $(if ($now) { 'Y' } else { 'N' }))").Trim()
         if (-not $answer) { return $keep }

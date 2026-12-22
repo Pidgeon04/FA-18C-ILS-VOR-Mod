@@ -88,6 +88,10 @@ return {interfaces = {
         source = "Our ILS and VOR buttons in " .. LOG, evidence = "flown", build = BUILD,
         check = {file = "Multipurpose_Display_Group/Common/indicator/Common_init.lua", names = {"PAGE_HSI_MAIN", "PAGE_HSI_MAIN_AMPCD"}}},
 
+    {id = "none.spare_button", what = "A button the stock HSI main menu leaves free. Button 1 only looks empty: it is ACL, whose label shows once it is used",
+        source = "dcs.log of 2026-12-22 13:21Z (core 0.12.0): a press on button 1 boxed ACL and switched the carrier ILS on. The label is in HSI_BACKUP_COMMON.lua, not in HSI_MAIN.lua",
+        evidence = "unavailable", build = BUILD},
+
     -- Not there ----------------------------------------------------------------------------------
     {id = "none.waypoint_setter", what = "A device function, command or cockpit parameter that holds or sets the waypoint number",
         source = "Core 0.9.1 listed MC1, MC2, DMC, MDI, AMPCD, UFC, MUX, MDL and INS (only SetCommand, listen_*, link and performClickableAction) and 421 parameters (only fuel changed with the waypoint). Also not in the 2.9.34 cockpit Lua or the default key bindings",

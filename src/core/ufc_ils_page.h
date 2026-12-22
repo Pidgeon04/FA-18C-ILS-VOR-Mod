@@ -75,17 +75,17 @@ public:
     void close();
 
     NavMode mode() const { return mode_; }
-    // VOR or ILS picked on the HSI instead of here. What was being typed for the other is dropped.
-    void select_mode(NavMode mode);
     bool active() const { return active_ || entry_ != Entry::None; }
     bool entering_frequency() const { return entering_ && !course_field_; }
     bool entering_ils_course() const { return entering_ && course_field_; }
 
-    // ILS command steering, as on the F-16's T-ILS page: the inbound course (-1 until typed; a
+    // ILS command steering, as on the F-16's T-ILS page: the inbound course (-1 until set; a
     // new frequency clears it) and the CMD STRG switch. Optional, as the real Hornet doesn't have
     // it: without it the page has no CRS and STRG, and doesn't ask for a course.
     void set_steering_installed(bool installed) { steering_installed_ = installed; }
     int ils_course() const { return ils_course_; }
+    // The same course set on the HSI, with the course switch or as CSEL.
+    void set_ils_course(int degrees) { ils_course_ = ((degrees % 360) + 360) % 360; }
     bool steering_on() const { return steering_installed_ && steering_; }
     const std::string& digits() const { return digits_; }
 
