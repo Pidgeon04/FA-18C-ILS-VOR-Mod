@@ -51,8 +51,9 @@ function CF188_VorNav(sensor_data, log)
 
     ---------------------------------------------------------------------------
     -- Selected course: our own, turned with the cockpit's course switch (watched through its
-    -- animation, like HSI button 4). While the HSI shows a stock CSEL the switch belongs to that,
-    -- and if VOR is boxed as well (TGT stays boxed) both follow the one number on the display.
+    -- animation, like HSI button 4). While the HSI shows a stock CSEL, DCS draws a course line of its
+    -- own and the switch belongs to that one. Ours is left out meanwhile, so there is only ever one:
+    -- with TCN or WYPT boxed beside ILS, and for the moment it takes to unbox them for VOR.
     ---------------------------------------------------------------------------
     local COURSE_SWITCH_ARG = 313 -- pnt_313 in clickabledata.lua: -1 = less, +1 = more
     local courses = {VOR = 0, ILS = 0}
@@ -192,10 +193,11 @@ function CF188_VorNav(sensor_data, log)
         if now ~= using then using, held, keep = now, 0, false end
         if on or ils then update_course(dt, ils and ils.stock_steers) end
 
-        local course = stock_course or courses[using]
+        local course = courses[using]
+        local ours = not stock_course -- the course line on display
         local show = on and vor and vor.valid
         P.SHOW:set(show and 1 or 0)
-        P.CSEL_ON:set((on and boxed or ils) and not stock_course and 1 or 0)
+        P.CSEL_ON:set((on and boxed or ils) and ours and 1 or 0)
         set_text("CSEL", string.format("%03d°", math.floor(course + 0.5) % 360))
         P.ILS_STATION:set(0)
         P.ILS_DCTR_STATION:set(0)
@@ -206,7 +208,7 @@ function CF188_VorNav(sensor_data, log)
             P.HUD_TEXT_ON:set(0)
             if ils and ils.received then
                 local bearing, dist = (ils.out.bearing_deg + variation) % 360, ils.out.ground_nm / scale
-                draw_line(bearing, course, dist, true)
+                draw_line(bearing, course, dist, ours)
                 local on_map, on_decentred = place_station(bearing, dist, true)
                 P.ILS_STATION:set(on_map and 1 or 0)
                 P.ILS_DCTR_STATION:set(on_decentred and 1 or 0)
@@ -217,7 +219,7 @@ function CF188_VorNav(sensor_data, log)
         local bearing = (vor.bearing_deg + variation) % 360
         -- Without DME the distance is unknown: the course line is drawn as if it were at the rose.
         local dist = vor.dme and vor.ground_nm / scale or 1
-        local deviation = draw_line(bearing, course, dist, boxed)
+        local deviation = draw_line(bearing, course, dist, boxed and ours)
         local on_map, on_decentred, from_track = place_station(bearing, dist, vor.dme)
         P.STATION:set(on_map and 1 or 0)
         P.DCTR_STATION:set(on_decentred and 1 or 0)
@@ -225,7 +227,7 @@ function CF188_VorNav(sensor_data, log)
         P.DCTR_BACK:set(math.abs(from_track) > math.rad(150) and 1 or 0)
 
         -- How far off the course line, as TACAN shows it.
-        P.OFFSET_ON:set(boxed and vor.dme and not stock_course and 1 or 0)
+        P.OFFSET_ON:set(boxed and vor.dme and ours and 1 or 0)
         set_text("OFFSET", string.format("%.1fC", math.abs(vor.ground_nm * math.sin(math.rad(bearing - course)))))
 
         local brg = math.floor(bearing + 0.5) % 360
@@ -249,7 +251,7 @@ function CF188_VorNav(sensor_data, log)
         P.FUEL:set(fuel or 0)
         P.FUEL_ON:set(fuel and 1 or 0)
 
-        P.HUD:set(boxed and 1 or 0)
+        P.HUD:set(boxed and ours and 1 or 0)
         P.DEV:set(math.max(-1, math.min(1, deviation / 8)))
         P.REL:set(-math.rad(wrap180(course - (track + variation))))
         set_text("HUD_TEXT", vor.dme and string.format("%5.1f %s", vor.slant_nm, vor.ident) or "      " .. vor.ident)

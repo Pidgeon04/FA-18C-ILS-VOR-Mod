@@ -113,7 +113,8 @@ left.
 
 The line and the dot need the station within 18 NM, and the dot also has to be on the map scale.
 
-ILS can be boxed together with **TCN** or **WYPT**. The line then follows DCS's own course.
+ILS can be boxed together with **TCN** or **WYPT**. If DCS shows a course line of its own then, the
+ILS line is left out, so there is only ever one.
 
 ## HSI: VOR boxed
 

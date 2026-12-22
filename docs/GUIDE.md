@@ -154,8 +154,8 @@ through the ILS station. A dot marks the station. You see them while **ILS** is 
 - **Or type it:** hold the course switch for one second. `CSEL` opens on the UFC. Type the course, such as `126`, and
   press **ENT**.
 - **The needles don't use it.** They follow the ILS signal, even if the course is wrong.
-- **With TCN or WYPT boxed as well,** the switch sets their course, and the line follows that one. The steering circle
-  keeps the ILS course.
+- **With TCN or WYPT boxed as well,** the switch sets their course, and the HSI shows only DCS's own line for it. The ILS
+  dot stays, and the ILS line comes back when you unbox them. The steering circle keeps the ILS course.
 
 ### Back course
 
@@ -201,8 +201,8 @@ All three use the cockpit's course switch. It sets the course of the one you **b
 | `VOR` | The VOR station (a hexagon) | The mod's own, kept for VOR |
 | `TCN` | The TACAN station | DCS's own, unchanged |
 
-With `ILS` and `TCN` both boxed there is one `CSEL`, DCS's own, and both lines follow it. For a separate ILS course,
-unbox `TCN`. `VOR` and `TCN` unbox each other.
+There is only ever one line. With `ILS` and `TCN` both boxed it is DCS's own, once `TCN` has a course. For the ILS
+line, unbox `TCN`. `VOR` and `TCN` unbox each other.
 
 ## Go to a waypoint by number
 

@@ -243,8 +243,9 @@ if not with_steering then
     assert(math.abs(param.CF188_ILS_LOC - hud_loc) < 1e-3, "the needles don't follow the course")
     -- With TCN boxed too, the switch and the number are the stock ones.
     press_hsi("TCN"); run(0.5); buttons[313] = 1; run(0.3); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "168°")
-    stock_hsi = "---\nCSELData\n090°\n"; run(0.5); expect("CF188_VOR_CSEL_ON", 0); assert(math.abs(param.CF188_VOR_CRS + math.rad(90)) < 1e-6)
-    stock_hsi = ""; press_hsi("TCN"); run(0.5); expect("CF188_VOR_CSEL_ON", 1); expect("CF188_VOR_CSEL", "168°")
+    stock_hsi = "---\nCSELData\n090°\n"; run(0.5); expect("CF188_VOR_CSEL_ON", 0)
+    expect("CF188_VOR_LINE", 0); expect("CF188_VOR_ILS_STATION", 1) -- DCS draws its line, so ours is left out
+    stock_hsi = ""; press_hsi("TCN"); run(0.5); expect("CF188_VOR_CSEL_ON", 1); expect("CF188_VOR_CSEL", "168°"); expect("CF188_VOR_LINE", 1)
     -- Out of range of the ILS there is no line; unboxed no course at all.
     pos = {19 * 1852, 3000, 0}; run(0.1); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_ILS_STATION", 0); expect("CF188_VOR_CSEL_ON", 1); pos = approach
     pb4(186); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_ILS_STATION", 0); expect("CF188_VOR_CSEL_ON", 0); pb4(186); run(0.5); expect("CF188_VOR_LINE", 1)
@@ -301,8 +302,8 @@ if param.CF188_UFC_ACTIVE == 1 then ufc("FuncSwILS") end; if stock.page ~= "TCN"
 buttons[313] = 1; run(1.2); for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); buttons[313] = 0
 expect("CF188_UFC_OPT5_S", "CSEL"); expect("CF188_UFC_ACTIVE", 1); run(1); expect("CF188_UFC_ACTIVE", 0); run(1); assert(stock.page == "TCN")
 ufc("FuncSwTCN"); run(0.5)
--- With TCN boxed the line follows the stock course, and the circle keeps the ILS one.
-press_hsi("TCN"); stock_hsi = "---\nCSELData\n090°\n"; run(0.5); expect("CF188_VOR_CSEL_ON", 0)
+-- With TCN boxed only DCS's line shows, and the circle keeps the ILS course.
+press_hsi("TCN"); stock_hsi = "---\nCSELData\n090°\n"; run(0.5); expect("CF188_VOR_CSEL_ON", 0); expect("CF188_VOR_LINE", 0)
 buttons[313] = 1; run(0.3); buttons[313] = 0; run(0.1); assert(core_course() == 168)
 stock_hsi = ""; press_hsi("TCN"); run(0.5); expect("CF188_VOR_CSEL", "168°")
 -- STRG off, back course, unboxed: no circle.
@@ -418,29 +419,33 @@ stock_hsi = ""; run(0.5); ufc("FuncSwILS"); expect("CF188_UFC_ACTIVE", 1)
 buttons[312] = -1; run(1.2); buttons[312] = 0; run(0.1); expect("CF188_UFC_ACTIVE", 0)
 ufc("FuncSwILS")
 
--- The stock CSEL wins while the HSI shows one. Course 068: the station is 10 degrees right
--- of it, so the course line is right of us by 20 NM * sin 10.
+-- While the HSI shows a stock CSEL, DCS draws a course line: ours and its HUD arrow are left out.
 stock_hsi = "---\nCSELData\n068°\n---\nTACANBearingAndRange\n078°/ 20.1\n"
 stock_hud = "---\nHUD_RangeAndIdentification\n 20.1 LSV\n"
 run(0.5)
 expect("CF188_VOR_CSEL_ON", 0); expect("CF188_VOR_HUD_TEXT_ON", 0)
-near("CF188_VOR_CRS", -math.rad(68)); near("CF188_VOR_X", 0.5 * math.sin(math.rad(10)))
-near("CF188_VOR_DEV", 1); expect("CF188_VOR_LINE", 1) -- 10 degrees: held at 8
-stock_hsi = stock_hsi:gsub("068", "258"); run(0.5) -- same line flown the other way
-near("CF188_VOR_X", 0)
+expect("CF188_VOR_LINE", 0); expect("CF188_VOR_HUD", 0); expect("CF188_VOR_OFFSET_ON", 0); expect("CF188_VOR_STATION", 1)
 stock_hsi, stock_hud = "", "---\nHUD_RangeAndIdentification\n\n---\n"; run(0.5)
 expect("CF188_VOR_CSEL_ON", 1); expect("CF188_VOR_CSEL", "046°") -- our own is still there
-expect("CF188_VOR_HUD_TEXT_ON", 1)
+expect("CF188_VOR_HUD_TEXT_ON", 1); expect("CF188_VOR_LINE", 1); expect("CF188_VOR_HUD", 1)
+local function type_course(digits)
+    buttons[313] = 1; run(1.2); for d in digits:gmatch("%d") do ufc("KbdSw" .. d) end
+    ufc("KbdSwENT"); buttons[313] = 0; run(2); expect("CF188_VOR_CSEL", digits .. "°")
+end
+-- Course 068: the station is 10 degrees right of it, so the line is right of us by 20 NM * sin 10.
+type_course("068"); near("CF188_VOR_CRS", -math.rad(68)); near("CF188_VOR_X", 0.5 * math.sin(math.rad(10)))
+near("CF188_VOR_DEV", 1) -- 10 degrees: held at 8
+type_course("258"); near("CF188_VOR_X", 0) -- the same line flown the other way
 
 -- Ground track: fly magnetic 078 (grid east) on course 078: arrow points straight up.
-stock_hsi = "---\nCSELData\n078°\n"; run(0.5)
+type_course("078")
 for _ = 1, 20 do pos[3] = pos[3] + 10; update() end
 near("CF188_VOR_REL", 0); near("CF188_VOR_DEV", 0); expect("CF188_VOR_TEXT2", "3:04")
 -- Like TACAN: fuel on arrival (184 s at 2 kg/s) and marks.
 near("CF188_VOR_FUEL", (4000 - 2 * 184.2) * 2.20462, 2); expect("CF188_VOR_FUEL_ON", 1)
 expect("CF188_VOR_STATION", 1); expect("CF188_VOR_DCTR_STATION", 1)
-expect("CF188_VOR_DCTR_FRONT", 1); expect("CF188_VOR_DCTR_BACK", 0); expect("CF188_VOR_OFFSET_ON", 0)
-stock_hsi = ""; run(0.5)
+expect("CF188_VOR_DCTR_FRONT", 1); expect("CF188_VOR_DCTR_BACK", 0)
+type_course("046")
 expect("CF188_VOR_OFFSET_ON", 1)
 assert(param.CF188_VOR_OFFSET:find("^%d+%.%dC$"), param.CF188_VOR_OFFSET)
 stock_hsi = ""; run(0.5)
@@ -468,6 +473,19 @@ expect("CF188_VOR_POWER", 1); expect("CF188_VOR_BOXED", 1); expect("CF188_VOR_SH
 press_hsi("TCN"); run(1); assert(box == "TCN", "TCN stays boxed")
 expect("CF188_VOR_BOXED", 0); expect("CF188_VOR_SHOW", 1); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_HUD", 0); expect("CF188_VOR_POWER", 1)
 pb4(186); run(1); assert(box == nil and stock.tacan); expect("CF188_VOR_BOXED", 1)
+-- From TCN with a course to VOR: the TACAN's course is never drawn on the VOR.
+press_hsi("TCN"); stock_hsi = "---\nCSELData\n005°\n"; run(1); expect("CF188_VOR_BOXED", 0)
+do
+    local waited = 0
+    buttons[186] = 1; run(0.04); buttons[186] = 0
+    for _ = 1, 50 do
+        run(0.04)
+        if box == nil then stock_hsi = "" end -- DCS takes its line away with the box
+        if param.CF188_VOR_LINE == 1 then near("CF188_VOR_CRS", -math.rad(46)) else waited = waited + 1 end
+        assert(stock_hsi == "" or param.CF188_VOR_LINE == 0 and param.CF188_VOR_HUD == 0 and param.CF188_VOR_CSEL_ON == 0, "two course lines")
+    end
+    expect("CF188_VOR_BOXED", 1); expect("CF188_VOR_LINE", 1); expect("CF188_VOR_CSEL", "046°"); assert(waited > 0 and waited < 25, waited)
+end
 press_hsi("TCN"); run(1); press_hsi("TCN"); run(1) -- unboxed, TACAN's data stays
 -- Switching VOR off and on leaves TACAN alone, and doesn't take the display while TCN is boxed.
 press_hsi("TCN"); run(1); ufc("FuncSwILS"); ufc("FuncSwOnOff"); run(3); expect("CF188_VOR_POWER", 0); expect("CF188_NAV_POWER", 0); assert(stock.tacan)

@@ -2,7 +2,7 @@
 
 What changed for the pilot in each version, newest first. How to use each feature: [pilot guide](docs/GUIDE.md).
 
-## [0.13.0] - 2026-12-22
+## [0.13.1] - 2026-12-22
 
 The first release, as the **F/A-18C Land Navigation Mod**: VOR and ILS for the DCS Hornet, based on the CF-18's receiver but
 not an exact copy of it. The pilot guide lists the differences.
@@ -28,6 +28,8 @@ Known limits:
 
 Changed since the last test build:
 
+- There is one course line on the HSI. With **ILS** and **TCN** both boxed, only DCS's own line shows, once `TCN` has a course.
+- Going from **TCN** to **VOR**, the TACAN's course no longer shows on the VOR for a moment.
 - The SARI's needles follow the land ILS, without boxing **ILS** on the HSI. The installer changes one more DCS file for this,
   `mainpanel_init.lua`. Uninstalling puts it back.
 - With the VOR/ILS page open on the UFC, just type the frequency. It goes to the receiver you selected, ILS or VOR, and
