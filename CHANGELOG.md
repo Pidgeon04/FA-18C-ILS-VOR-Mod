@@ -4,8 +4,10 @@ What changed for the pilot in each version, newest first. How to use each featur
 
 ## [0.12.0] - 2026-12-22
 
-The first release: an avionics upgrade for the DCS F/A-18C, based on the CF-18 but not an exact copy of it. The pilot
-guide lists the differences. It holds everything built so far:
+The first release, as the **F/A-18C Land Navigation Mod**: VOR and ILS for the DCS Hornet, based on the CF-18's receiver but
+not an exact copy of it. The pilot guide lists the differences.
+
+> **Breaks DCS's integrity check (IC).** Multiplayer servers that enforce it won't let you in while the mod is installed.
 
 - **Land ILS** on the UFC, HSI, HUD and ADI, using the map's own ILS stations.
 - **VOR** on the UFC, HSI and HUD, shown like TACAN. Both can be on and show on the HSI at the same time.
@@ -20,7 +22,6 @@ Known limits:
 
 - VOR and TACAN data together on the HSI, the steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
   checked in the jet.
-- Servers that require unmodified files won't let you in while it is installed.
 
 Changed since the last test build:
 
@@ -39,7 +40,7 @@ Changed since the last test build:
 
 ## Versions before the first release
 
-These were test builds.
+These were test builds, under the name CF-188 Mod.
 
 ### [0.11.1] - 2026-12-22
 

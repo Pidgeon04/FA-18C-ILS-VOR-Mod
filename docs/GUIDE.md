@@ -1,8 +1,8 @@
 # Pilot guide
 
-How to use the CF-188 mod in the cockpit. To install it, see [INSTALL.md](INSTALL.md).
+How to use the F/A-18C Land Navigation Mod in the cockpit. To install it, see [INSTALL.md](INSTALL.md).
 
-The mod is an avionics upgrade for the DCS F/A-18C, based on the CF-18. It isn't an exact copy:
+The mod adds VOR and ILS to the DCS F/A-18C, based on the CF-18's receiver. It isn't an exact copy:
 [how it differs](#how-it-differs-from-the-real-cf-18).
 
 **Contents:** [Words used here](#words-used-here) ·
@@ -76,7 +76,7 @@ at 2,500 ft.
   stays on and tuned.
 - **VOR and ILS share one receiver**, so only one works at a time. Each remembers its frequency until the
   mission ends.
-- **Key bind:** `ILS Power Toggle`, under the category `CF-188 ILS` in the DCS controls, does the same as **ON/OFF**.
+- **Key bind:** `ILS Power Toggle`, under the category `Land Navigation` in the DCS controls, does the same as **ON/OFF**.
 
 ## Read the HUD
 
@@ -242,7 +242,7 @@ Pressing another button on that display stops it.
 | No VOR data on the HSI | VOR is on and tuned, and you are high and close enough |
 | No carrier ILS needles | The mission's carrier has "Activate ICLS" set, and you are on its channel |
 | UFC **ILS** opens the stock page | A DCS update may have undone the mod. Close DCS and run `Install.cmd` again |
-| A server won't let you in | It requires unmodified files. Uninstall the mod first |
+| A multiplayer server won't let you in | The mod breaks the integrity check (IC). Uninstall it, or disable it in OvGME, first |
 
 Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Logs\dcs.log` and search for
 `CF188_ILS`. The press writes a `receiver:` line with the station, distance and signals.

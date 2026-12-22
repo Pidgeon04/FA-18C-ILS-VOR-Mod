@@ -7,7 +7,7 @@ version=$(sed -n 's/.*kVersion = "CF188_Core \([0-9.]*\)".*/\1/p' src/lua/cf188_
 notes=$(awk -v head="## [$version]" 'index($0, "## ") == 1 { on = index($0, head) == 1; next } on' CHANGELOG.md)
 [ -n "$version" ] && [ -n "${notes//[[:space:]]/}" ] || { echo "CHANGELOG.md has no section for version '$version'" >&2; exit 1; }
 cat <<EOF
-**Install:** close DCS, download \`CF-188-Mod-$version.zip\` below, unzip it and double-click \`Install.cmd\`.
+**Install:** close DCS, download \`FA-18C-Land-Navigation-$version.zip\` below, unzip it and double-click \`Install.cmd\`.
 **How to use it:** the pilot guide is \`docs/GUIDE.md\`, in the zip and in the repository.
 $notes
 EOF

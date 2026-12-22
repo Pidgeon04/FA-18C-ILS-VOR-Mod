@@ -1,12 +1,14 @@
-# Installing the CF-188 mod
+# Installing the F/A-18C Land Navigation Mod
 
-An avionics upgrade for the DCS F/A-18C. One package holds everything. How to use it in the cockpit: [GUIDE.md](GUIDE.md).
+VOR and ILS for the DCS F/A-18C. One package holds everything. How to use it in the cockpit: [GUIDE.md](GUIDE.md).
 
 All paths below are inside your DCS install, for example
 `C:\Program Files (x86)\Steam\steamapps\common\DCSWorld\`.
 
-> The mod edits stock cockpit files, so it fails the multiplayer integrity check on servers that
-> enforce it. Uninstall it before joining one.
+> [!WARNING]
+> **This mod breaks DCS's integrity check (IC).** It changes the F/A-18C's own cockpit files, so multiplayer servers that
+> enforce the check won't let you in. Uninstall it, or disable it in OvGME, before you join one. Single player and
+> servers without the check aren't affected.
 
 ## Install, update, remove
 
@@ -16,9 +18,9 @@ Exit DCS first, then:
 |---|---|
 | **Install** | Unzip the package and double-click **`Install.cmd`** |
 | **Update**, or repair after a DCS update | The same. It replaces its own files and lines |
-| **Remove** | Double-click **`Uninstall.cmd`**, or Windows Settings > Apps > **CF-188 Mod for DCS F/A-18C** > Uninstall |
+| **Remove** | Double-click **`Uninstall.cmd`**, or Windows Settings > Apps > **Land Navigation Mod for DCS F/A-18C** > Uninstall |
 
-The package is `CF-188-Mod-<version>.zip` on the repository's Releases page. To build it yourself, see
+The package is `FA-18C-Land-Navigation-<version>.zip` on the repository's Releases page. To build it yourself, see
 [DEVELOPMENT.md](DEVELOPMENT.md).
 
 - Windows may warn about an unknown publisher, because the files aren't signed. Choose **More info**, then
@@ -39,7 +41,7 @@ Options: `-NoKeybinds` skips the optional key binds, `-DryRun` shows what would 
 
 **UFC buttons on HOTAS, keyboard or a WinWing UFC.** Bound UFC buttons normally go straight to the
 stock UFC and would skip the ILS page. The installer points the UFC function, option and keypad
-binds at the CF-188 device instead, and renames your existing binds in
+binds at the mod's device instead, and renames your existing binds in
 `Saved Games\DCS\Config\Input\FA-18C_hornet\*\*.diff.lua` so they keep working (a
 `.cf188-backup` of each file is kept). Uninstall moves them back. Use `-NoBindMigration` to leave
 Saved Games alone, or `-SavedGamesPath` if yours is somewhere unusual.
@@ -51,8 +53,8 @@ Use this instead of `Install.cmd`, not on top of it. OvGME needs its own archive
 1. If the mod is installed, run `Uninstall.cmd`.
 2. Unzip the package and double-click **`Make-OvGME.cmd`**. It writes two archives next to itself, and
    changes nothing in the DCS folder. Each is the whole mod:
-   - **`CF-188-Mod.zip`**: without the steering circle. Closest to the real jet.
-   - **`CF-188-Mod-Steering-Circle.zip`**: the same, plus the F-16 style steering circle on the HUD (experimental, untested).
+   - **`FA-18C-Land-Navigation.zip`**: without the steering circle. Closest to the real jet.
+   - **`FA-18C-Land-Navigation-Steering-Circle.zip`**: the same, plus the F-16 style steering circle on the HUD (experimental, untested).
 
    Both show the ILS dot, course line and `CSEL` on the HSI.
 3. In OvGME, choose a configuration whose root folder is your DCS World **install** folder, not Saved Games.
@@ -70,7 +72,7 @@ Use this instead of `Install.cmd`, not on top of it. OvGME needs its own archive
 archives therefore hold copies of your own DCS files with those lines in. They fit your DCS version, and they belong to
 Eagle Dynamics, so please don't share the archives.
 
-- **Don't import the downloaded package itself** (`CF-188-Mod-<version>.zip`). OvGME may accept it, but the lines are missing, so
+- **Don't import the downloaded package itself** (`FA-18C-Land-Navigation-<version>.zip`). OvGME may accept it, but the lines are missing, so
   the mod won't do anything.
 - **Other mods that change the same files:** enable them first, then make the archives, and enable ours last. Disable
   it first.
@@ -139,7 +141,7 @@ Paste this just above the final `return res`:
 
 ```lua
 join(res.keyCommands, {
-    {down = 10001, cockpit_device_id = devices.CF188_ILS, value_down = 1.0, name = _('ILS Power Toggle'),      category = _('CF-188 ILS')},
+    {down = 10001, cockpit_device_id = devices.CF188_ILS, value_down = 1.0, name = _('ILS Power Toggle'),      category = _('Land Navigation')},
 })
 ```
 

@@ -1,9 +1,15 @@
-# CF-188 Mod: upgraded avionics for the DCS F/A-18C
+# F/A-18C Land Navigation Mod: VOR and ILS for the DCS Hornet
 
-Adds a land ILS and a VOR receiver to the DCS World F/A-18C. The stock jet only has the carrier ILS (ICLS).
+Find an airfield with **VOR**, and land on its runway with **ILS**. The stock DCS F/A-18C can do neither: it only has TACAN
+and the carrier ILS (ICLS).
 
-**This is an avionics upgrade, not an exact copy of the CF-18.** It is based on the equipment Canadian and Australian
-Hornets had, fitted into the displays the DCS jet already has. Some pages and buttons
+> [!WARNING]
+> **This mod breaks DCS's integrity check (IC).** It changes the F/A-18C's own cockpit files, so multiplayer servers that
+> enforce the check won't let you in. Uninstall it, or disable it in OvGME, before you join one. Single player and
+> servers without the check aren't affected.
+
+It is based on the VOR/ILS receiver that Canadian and Australian Hornets had, fitted into the displays the DCS jet already
+has. It isn't an exact copy, so some pages and buttons
 [differ from the real jet](docs/GUIDE.md#how-it-differs-from-the-real-cf-18).
 
 **New here? Read the [pilot guide](docs/GUIDE.md).** It explains every button, from tuning to landing.
@@ -14,10 +20,11 @@ Hornets had, fitted into the displays the DCS jet already has. Some pages and bu
 
 | Feature | In short |
 |---|---|
+| **VOR** | Bearing, distance and a course line to a ground beacon, shown like TACAN. The HSI's `ILS` button reads `VOR` while you use it |
 | **Land ILS** | Needles on the HUD that lead you down to a runway |
 | **ILS course line** | A dot on the HSI marks the ILS station, and the course you set is drawn as a line with an arrow through it |
-| **VOR** | Bearing, distance and a course line to a ground beacon, shown like TACAN. The HSI's `ILS` button reads `VOR` while you use it |
 | **Courses for ILS, VOR and TACAN** | Box one on the HSI, then set its course with the cockpit's course switch. [How it works](docs/GUIDE.md#set-a-course-for-ils-vor-or-tacan) |
+| **Back course approaches** | `BC` on the HUD, and a needle you steer towards as usual |
 | **Waypoint by number** | Hold **WYPT**, type a number on the UFC, and the jet steps to that waypoint |
 | **Steering circle** (optional) | **Experimental and untested.** A circle on the HUD to fly into, as in the F-16. The real Hornet doesn't have it |
 
@@ -28,7 +35,7 @@ The carrier ILS and TACAN still work. TACAN can stay on beside the VOR or the IL
 You need DCS World for Windows with the F/A-18C module.
 
 1. Close DCS.
-2. Download `CF-188-Mod-<version>.zip` from [Releases](../../releases) and unzip it.
+2. Download `FA-18C-Land-Navigation-<version>.zip` from [Releases](../../releases) and unzip it.
 3. Double-click **`Install.cmd`**. It asks "Add the steering circle?":
 
 | Your answer | What you get |
@@ -47,8 +54,8 @@ import. Each one is the whole mod, so **enable only one**:
 
 | Archive | What it installs |
 |---|---|
-| `CF-188-Mod.zip` | The whole mod, **without** the steering circle. Closest to the real jet |
-| `CF-188-Mod-Steering-Circle.zip` | The same, **plus** the F-16 style steering circle on the HUD |
+| `FA-18C-Land-Navigation.zip` | The whole mod, **without** the steering circle. Closest to the real jet |
+| `FA-18C-Land-Navigation-Steering-Circle.zip` | The same, **plus** the F-16 style steering circle on the HUD |
 
 Both show the ILS dot, course line and `CSEL` on the HSI. [How to use them](docs/INSTALL.md#with-ovgme).
 
@@ -56,10 +63,6 @@ Both show the ILS dot, course line and `CSEL` on the HSI. [How to use them](docs
 **Remove:** double-click **`Uninstall.cmd`**, or use Windows Settings > Apps. Your stock files are put back.
 
 More detail: [docs/INSTALL.md](docs/INSTALL.md).
-
-> [!WARNING]
-> The mod changes stock cockpit files, so servers that require unmodified files won't let you in.
-> Uninstall it before you join one.
 
 ## First approach in two minutes
 

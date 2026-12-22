@@ -66,13 +66,17 @@ jobs:
         run: |
           version=$(tr -d '\r\n' < package/version.txt)
           tag="v$version"
-          name="CF-188-Mod-$version"
+          name="FA-18C-Land-Navigation-$version"
+          title="F/A-18C Land Navigation Mod $version"
           bash tools/release-notes.sh > notes.md
           mv package "$name" && zip -qr "$name.zip" "$name"
           draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null || echo none)
           case "$draft" in
-            none) gh release create "$tag" "$name.zip" --draft --target "$GITHUB_SHA" --title "CF-188 Mod $version" --notes-file notes.md ;;
-            true) gh release edit "$tag" --draft --target "$GITHUB_SHA" --notes-file notes.md
-                  gh release upload "$tag" "$name.zip" --clobber ;;
+            none) gh release create "$tag" "$name.zip" --draft --target "$GITHUB_SHA" --title "$title" --notes-file notes.md ;;
+            true) gh release edit "$tag" --draft --target "$GITHUB_SHA" --title "$title" --notes-file notes.md
+                  gh release upload "$tag" "$name.zip" --clobber
+                  # A zip left from before a rename.
+                  gh release view "$tag" --json assets --jq ".assets[].name" | { grep -vxF "$name.zip" || true; } |
+                      while read -r old; do gh release delete-asset "$tag" "$old" --yes; done ;;
             *) echo "$tag is already published. Raise kVersion to make a new release." ;;
           esac
