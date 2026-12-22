@@ -1,0 +1,461 @@
+-- Runs ILS/ils_device.lua against a small stand-in for DCS: a stock UFC with an ICLS page,
+-- three displays, and the button and switch animations. No ED files needed.
+-- usage: lua5.1 test_device.lua <CF188_Core module> <CF188 script folder>
+local core_path, scripts = arg[1], arg[2]
+
+local real_dofile, real_loadlib = dofile, package.loadlib
+LockOn_Options = {script_path = "@/"}
+UFC_commands = nil
+function dofile(path)
+    local own = path:match("CF188/(.*)")
+    if own then return real_dofile(scripts .. "/" .. own) end
+    if path:find("devices.lua", 1, true) then devices = {UFC = 25, MDI_LEFT = 35, MDI_RIGHT = 36, AMPCD = 37, CF188_ILS = 73} end
+    if path:find("command_defs", 1, true) then
+        MDI_commands = {MDI_PB_5 = 3105, MDI_PB_11 = 3111, MDI_PB_12 = 3112, MDI_PB_13 = 3113}
+        AMPCD_commands = {AMPCD_PB_5 = 3205, AMPCD_PB_11 = 3211, AMPCD_PB_12 = 3212, AMPCD_PB_13 = 3213}
+        UFC_commands = {}
+        for i, n in ipairs({"FuncSwAP", "FuncSwIFF", "FuncSwTCN", "FuncSwILS", "FuncSwDL", "FuncSwBCN", "FuncSwOnOff",
+            "OptSw1", "OptSw2", "OptSw3", "OptSw4", "OptSw5", "KbdSw0", "KbdSw1", "KbdSw2", "KbdSw3", "KbdSw4",
+            "KbdSw5", "KbdSw6", "KbdSw7", "KbdSw8", "KbdSw9", "KbdSwCLR", "KbdSwENT"}) do UFC_commands[n] = 3000 + i end
+    end
+end
+local real_loadfile = loadfile
+function loadfile(path)
+    local own = path:match("CF188/(.*)")
+    if own == "CAP/config.lua" then -- off as shipped; on here, to see that it doesn't get in the way
+        return function() local c = real_dofile(scripts .. "/" .. own); c.enabled = true; return c end
+    end
+    return real_loadfile(own and scripts .. "/" .. own or path)
+end
+package.preload["i_18n"] = function() return {translate = function(s) return s end} end
+package.loadlib = function(_, f) return real_loadlib(core_path, f) end
+local logged = {}
+log = {INFO = 1, write = function(_, _, text) logged[#logged + 1] = text end}
+function GetSelf() return {listen_command = function() end} end
+function make_default_activity() end
+local pos = {12000, 10 + 14500 * math.tan(math.rad(3.2)), 200}
+local grid_heading, variation = 90, -12 -- degrees; getHeading() counts counter-clockwise here
+function get_base_data()
+    return {
+        getSelfCoordinates = function() return unpack(pos) end,
+        getHeading = function() return math.rad(360 - grid_heading) end,
+        getTotalFuelWeight = function() return 4000 end,
+        getEngineLeftFuelConsumption = function() return 1 end,
+        getEngineRightFuelConsumption = function() return 1 end,
+        getMagneticHeading = function() return math.rad((grid_heading + variation) % 360) end,
+    }
+end
+local param = {}
+function get_param_handle(n) return {set = function(_, v) param[n] = v end} end
+BEACON_TYPE_ILS_LOCALIZER, BEACON_TYPE_ILS_GLIDESLOPE, BEACON_TYPE_VORTAC, BEACON_TYPE_VOR = 1, 2, 3, 4
+BEACON_TYPE_ILS_FAR_HOMER, BEACON_TYPE_AIRPORT_HOMER_WITH_MARKER, BEACON_TYPE_DME = 5, 6, 7
+local beacon_file = os.tmpname()
+local f = io.open(beacon_file, "w")
+f:write([[beacons = {
+  {type = 1, frequency = 110300000, callsign = "ILU", display_name = "Batumi", position = {0, 10, 0}, direction = 0},
+  {type = 2, frequency = 110300000, position = {-2500, 10, 120}},
+  {type = 5, frequency = 443000, callsign = "AP", position = {7000, 10, 0}},
+  {type = 6, frequency = 215000, callsign = "P", position = {4000, 10, 0}},
+  {type = 3, frequency = 116900000, callsign = "LAS", position = {0, 10, 37040}},
+  {type = 4, frequency = 112300000, callsign = "BLD", position = {0, 10, 37040}}}]])
+f:close()
+function get_terrain_related_data(k) return k == "beacons" and beacon_file or "Test" end
+
+-- Stock UFC: ILS opens/closes the ICLS page, ON/OFF switches the ICLS while it is open.
+local stock = {page = nil, icls = false, unreadable = false, tacan = false, clears = 0, clears_needed = 1}
+local hsi = {[2] = "none", [3] = "none", [4] = "main"} -- display -> HSI menu
+-- Stock HSI: TCN and WYPT share one box, and pressing the boxed one clears it.
+local box, wypt_label = nil, "W\nY\nP\nT"
+local function press_hsi(name) box = box ~= name and name or nil end
+-- Waypoint page of HSI DATA: the arrows walk `ring`. With one_per_frame, DCS would take only
+-- the first of several presses sent in one go.
+local ring, at, one_per_frame, taken, arrow_presses = {}, 1, false, false, 0
+for i = 0, 59 do ring[#ring + 1] = tostring(i) end
+for i = 1, 9 do ring[#ring + 1] = "M" .. i end
+local hold_ticks, pressed_at, tick = 0, nil, 0 -- how long DCS must see a press before it counts
+local function press_arrow(step, value)
+    if hold_ticks > 0 then -- counts on release
+        if value == 1 then pressed_at = tick return end
+        if not pressed_at or tick - pressed_at < hold_ticks then return end
+    elseif value ~= 1 then return end
+    arrow_presses = arrow_presses + 1
+    if one_per_frame and taken then return end
+    taken = true
+    at = (at - 1 + step) % #ring + 1
+end
+function GetDevice(id)
+    return {performClickableAction = function(_, command, value)
+        if id >= 35 and id <= 37 and hsi[id - 33] == "data" then
+            return press_arrow((command % 100 == 12 and 1) or (command % 100 == 13 and -1), value)
+        end
+        if value ~= 1 then return end
+        if id >= 35 and id <= 37 then
+            local first = id == 37 and 3200 or 3100
+            assert(hsi[id - 33] == "main", "pressed on a display without the HSI")
+            return press_hsi(command == first + 5 and "TCN" or command == first + 11 and "WYPT")
+        end
+        assert(id == 25, "press on device " .. tostring(id))
+        if command == UFC_commands.FuncSwILS then stock.page = stock.page ~= "ICLS" and "ICLS" or nil
+        elseif command == UFC_commands.FuncSwTCN then stock.page = stock.page ~= "TCN" and "TCN" or nil
+        elseif command == UFC_commands.KbdSwCLR then stock.clears = stock.clears + 1; if stock.clears >= stock.clears_needed then stock.page = nil end
+        elseif command == UFC_commands.FuncSwOnOff and stock.page == "ICLS" then stock.icls = not stock.icls
+        elseif command == UFC_commands.FuncSwOnOff and stock.page == "TCN" then stock.tacan = not stock.tacan end
+    end}
+end
+local stock_hsi, stock_hud = "", "" -- extra stock text on the HSI and HUD
+function list_indication(i)
+    if i == 6 then
+        local tacan = stock.page == "TCN" and stock.tacan
+        local ils = stock.page == "ICLS" and not (stock.unreadable and param.CF188_UFC_ACTIVE == 1)
+        return "---\nUFC_MainDummy\n\nchildren are {\n---\nUFC_OptionDisplay1\n" .. (ils and "CHNL" or stock.page == "TCN" and "T/R" or stock.page or "")
+            .. "\n---\nUFC_ScratchPadString1Display\n" .. ((ils and stock.icls or tacan) and "O" or "")
+            .. "\n---\nUFC_ScratchPadString2Display\n" .. ((ils and stock.icls or tacan) and "N" or "")
+            -- Stock text first, then ours with the same names.
+            .. "\n---\nCF188_UFC_root\n\nchildren are {\n---\nUFC_OptionDisplay1\nILS\n}\n}\n"
+    end
+    if hsi[i] == "main" then
+        return "---\n" .. (param.CF188_ILS_POWER == 1 and "CF188_HSI_ILS_On\n---\n" or "")
+            .. (param.CF188_HSI_VOR_BUTTON == 1 and "CF188_HSI_VOR_On\n---\n" or "")
+            .. "_1__id:8\nSCL/40\n" .. stock_hsi
+            .. "\n---\nCF188_HSI_ILS_Menu\n---\nTCN_1__id:6\nT\nC\nN\n" .. (box == "TCN" and "---\nTCN_1_box__id:7\n" or "")
+            .. "---\nWYPT_1__id:13\n" .. wypt_label .. "\n" .. (box == "WYPT" and "---\nWYPT_1_box__id:14\n" or "")
+    end
+    if hsi[i] == "data" then
+        return "-----\nWYPT_Page_Number\n" .. ring[at] .. "\n-----\nWYPT_Grid_label\nGRID\n"
+    end
+    if i == 1 then return stock_hud end
+    return ""
+end
+local buttons = {}
+function get_cockpit_draw_argument_value(a) return buttons[a] or 0 end
+
+real_dofile(scripts .. "/ILS/ils_device.lua")
+post_initialize()
+os.remove(beacon_file)
+
+local function run(seconds) for _ = 1, math.floor(seconds / 0.05 + 0.5) do taken = false; tick = tick + 1; update() end end
+local function ufc(name)
+    SetCommand(UFC_commands[name], 1); run(0.1); SetCommand(UFC_commands[name], 0); run(0.1)
+end
+local function pb4(arg, menu_after)
+    buttons[arg] = 1
+    if menu_after then hsi[4] = menu_after end
+    run(0.15); buttons[arg] = 0; run(0.1)
+end
+-- Button 5: the stock HSI always takes it as TCN.
+local function pb5(arg)
+    buttons[arg] = 1; press_hsi("TCN"); run(0.15); buttons[arg] = 0; run(1)
+end
+local function expect(name, want)
+    local got = param[name]
+    assert(got == want, string.format("%s: expected %s, got %s", name, tostring(want), tostring(got)))
+end
+
+run(1)
+expect("CF188_ILS_POWER", 0) -- off at start
+
+-- Carrier ILS as in stock: option 5 opens its page, ON/OFF switches it, and going back
+-- through our page never closes it. The colon marks what is in use.
+ufc("FuncSwILS"); expect("CF188_UFC_CUE2_S", ""); expect("CF188_UFC_CUE5_S", "")
+ufc("OptSw5"); assert(stock.page == "ICLS"); expect("CF188_UFC_ACTIVE", 0)
+ufc("FuncSwOnOff"); run(0.5); assert(stock.icls, "carrier ILS on")
+ufc("FuncSwILS"); expect("CF188_UFC_CUE5_S", ":"); expect("CF188_UFC_CUE2_S", "")
+ufc("OptSw5"); assert(stock.page == "ICLS" and stock.icls, "page still open, still on")
+
+-- Land ILS on switches it off, also if the stock text can't be read behind our page.
+for _, unreadable in ipairs({false, true}) do
+    stock.icls, stock.unreadable = true, unreadable
+    run(0.5); ufc("FuncSwILS"); ufc("FuncSwOnOff"); run(4)
+    assert(not stock.icls, "carrier ILS switched off, unreadable=" .. tostring(unreadable))
+    expect("CF188_ILS_POWER", 1); expect("CF188_UFC_ACTIVE", 1)
+    expect("CF188_UFC_CUE2_S", ":"); expect("CF188_UFC_CUE5_S", "")
+    ufc("FuncSwOnOff"); run(4); expect("CF188_ILS_POWER", 0); expect("CF188_UFC_CUE2_S", "")
+    ufc("FuncSwILS"); stock.unreadable = false; stock.page = "ICLS"
+end
+pb4(186); expect("CF188_ILS_BOXED", 0)
+
+-- Tune, and switch on with ON/OFF while the carrier ILS is on behind the TCN page.
+stock.icls, stock.page = true, "TCN"
+ufc("FuncSwILS"); expect("CF188_UFC_ACTIVE", 1); expect("CF188_UFC_OPT2_S", "ILS"); expect("CF188_UFC_OPT1_S", "VOR")
+ufc("OptSw2"); expect("CF188_UFC_SPNUM_S", "   .  ")
+for _, k in ipairs({1, 1, 0, 3, 0}) do ufc("KbdSw" .. k) end
+ufc("KbdSwENT")
+ufc("FuncSwOnOff"); run(2)
+expect("CF188_ILS_POWER", 1); expect("CF188_UFC_ACTIVE", 1)
+assert(not stock.icls and stock.page ~= "ICLS", "carrier ILS switched off and its page closed again")
+
+-- Needles only while boxed.
+expect("CF188_ILS_LOC_VALID", 1); expect("CF188_ILS_GS_VALID", 1); expect("CF188_ILS_HUD", 0)
+expect("CF188_ILS_HUD_TEXT_ON", 0)
+pb4(186); expect("CF188_ILS_BOXED", 1); expect("CF188_ILS_HUD", 1)
+expect("CF188_ILS_HUD_TEXT_ON", 1); expect("CF188_ILS_HUD_TEXT", "  7.8 ILU"); expect("CF188_ILS_MARKER_ON", 0)
+
+-- Command steering: nothing before the course is typed (UFC page: CRS). The runway's is 180 grid,
+-- 168 magnetic. Then flown by a pilot who turns and climbs towards the circle.
+expect("CF188_ILS_CMD_SHOW", 0); expect("CF188_VOR_CSEL_ON", 0); expect("CF188_VOR_LINE", 0)
+local approach = pos
+expect("CF188_UFC_OPT3_S", "CRS"); expect("CF188_UFC_CUE3_S", ":"); expect("CF188_UFC_OPT4_S", "STRG"); expect("CF188_UFC_CUE4_S", ":")
+for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); expect("CF188_UFC_CUE3_S", "")
+local function fly(from, heading, seconds, watch)
+    pos = {unpack(from)}
+    local path, speed = 0, 75
+    for i = 1, seconds / 0.05 do
+        local h, g = math.rad(heading), math.rad(path)
+        pos[1], pos[3] = pos[1] + speed * 0.05 * math.cos(h) * math.cos(g), pos[3] + speed * 0.05 * math.sin(h) * math.cos(g)
+        pos[2] = pos[2] + speed * 0.05 * math.sin(g)
+        update()
+        if i > 5 and param.CF188_ILS_CMD_SHOW == 1 then
+            heading = heading + 3 * param.CF188_ILS_CMD_X * 0.05
+            path = path + (param.CF188_ILS_CMD_TICK == 1 and 1.5 * param.CF188_ILS_CMD_Y or 0) * 0.05
+        end
+        if watch then watch(i, heading) end
+    end
+    return heading, path
+end
+local most = 0
+local h, path = fly({18000, 610, 1500}, 180, 160, function(_, now) most = math.max(most, math.abs(now - 180)) end)
+assert(most > 15 and most < 46, "intercept angle " .. most)
+assert(math.abs(h - 180) < 1 and math.abs(pos[3]) < 15, string.format("on the localizer: heading %.1f, %.0f m off", h, pos[3]))
+expect("CF188_ILS_CMD_TICK", 1); expect("CF188_ILS_CMD_CROSS", 0)
+assert(math.abs(path + 3) < 0.3 and math.abs(param.CF188_ILS_GS) < 0.15, string.format("on the glideslope: path %.1f, %.2f", path, param.CF188_ILS_GS))
+assert(math.abs(param.CF188_ILS_CMD_CARET) < 1 and math.abs(param.CF188_ILS_CMD_X) < 0.1)
+-- Glideslope lost: an X, and only left and right steering.
+fly({pos[1], pos[2] + 1500, pos[3]}, 180, 3); expect("CF188_ILS_CMD_CROSS", 1); expect("CF188_ILS_CMD_TICK", 1)
+assert(math.abs(param.CF188_ILS_CMD_Y) < 0.01)
+-- A wrong course steers wrong, the needles stay right.
+expect("CF188_UFC_ACTIVE", 0); ufc("FuncSwILS"); ufc("OptSw3"); ufc("KbdSw1"); ufc("KbdSw7"); ufc("KbdSw8"); ufc("KbdSwENT")
+fly({12000, 300, 0}, 180, 60); assert(math.abs(param.CF188_ILS_LOC) > 0.2, "a wrong course: " .. param.CF188_ILS_LOC)
+expect("CF188_UFC_ACTIVE", 0); ufc("FuncSwILS")
+-- STRG off, back course, unboxed: no circle.
+fly(approach, 180, 1); expect("CF188_ILS_CMD_SHOW", 1)
+ufc("OptSw4"); expect("CF188_ILS_CMD_SHOW", 0); expect("CF188_UFC_CUE4_S", ""); expect("CF188_ILS_HUD", 1); ufc("OptSw4")
+fly(approach, 180, 1); expect("CF188_ILS_CMD_SHOW", 1); pb4(186); expect("CF188_ILS_CMD_SHOW", 0); pb4(186)
+fly({-9000, 600, 0}, 180, 1); expect("CF188_ILS_CMD_SHOW", 0)
+pos = {7000, 300, 0}; run(0.1); expect("CF188_ILS_MARKER_ON", 1); expect("CF188_ILS_MARKER", "OM")
+pos = {4000, 90, 0}; run(0.1); expect("CF188_ILS_MARKER", "MM")
+pos = {-9000, 600, 0}; run(0.1); expect("CF188_ILS_MARKER_ON", 0) -- back course: localizer only
+expect("CF188_ILS_LOC_VALID", 1); expect("CF188_ILS_GS_VALID", 0)
+pos = approach; stock_hud = "---\nHUD_RangeAndIdentification\n 20.1 LSV\n"; run(0.5); expect("CF188_ILS_HUD_TEXT_ON", 0)
+stock_hud = ""; run(3)
+pb4(186); expect("CF188_ILS_HUD", 0); expect("CF188_ILS_HUD_TEXT_ON", 0)
+pb4(57); expect("CF188_ILS_BOXED", 0) -- HSI isn't on the left DDI
+pb4(186); expect("CF188_ILS_HUD", 1)
+
+-- MODE menu: button 4 is N UP there and returns to the main menu.
+hsi[4] = "mode"; run(0.5)
+pb4(186, "main"); run(0.5); expect("CF188_ILS_BOXED", 1)
+
+-- HSI off every display keeps the selection; the HSI can come back on a DDI.
+hsi[4] = "none"; run(0.5); expect("CF188_ILS_HUD", 1)
+hsi[2] = "main"; run(0.5); pb4(57); expect("CF188_ILS_HUD", 0); pb4(57); expect("CF188_ILS_HUD", 1)
+
+-- Carrier ILS on: land ILS goes off and the box clears; the frequency stays.
+ufc("OptSw5"); assert(stock.page == "ICLS"); expect("CF188_ILS_POWER", 1)
+ufc("FuncSwOnOff"); run(0.5)
+assert(stock.icls, "carrier ILS on")
+expect("CF188_ILS_POWER", 0); expect("CF188_ILS_BOXED", 0); expect("CF188_ILS_HUD", 0)
+expect("CF188_ILS_FREQ_MHZ", 110.3)
+
+-- Land ILS on again; a pilot press during the switch-over arrives afterwards.
+ufc("FuncSwILS"); ufc("FuncSwOnOff"); ufc("FuncSwTCN"); run(2)
+assert(not stock.icls and stock.page == "TCN", "switch-over done, then TCN: " .. tostring(stock.page))
+expect("CF188_ILS_POWER", 1); expect("CF188_ILS_BOXED", 0)
+
+-- Off with ON/OFF.
+ufc("FuncSwILS"); expect("CF188_UFC_SP1_S", "O"); ufc("FuncSwOnOff"); run(1); expect("CF188_ILS_POWER", 0)
+assert(not stock.icls, "land ILS off leaves the carrier ILS off")
+
+-- VOR: option 1, 116.90 (typed), on, boxed. The station is 20 NM grid east = 078 magnetic.
+local function near(name, want, tol)
+    assert(math.abs(param[name] - want) <= (tol or 1e-3), string.format("%s: expected %s, got %s", name, want, tostring(param[name])))
+end
+pos = {0, 3000, 0}
+ufc("OptSw1"); expect("CF188_UFC_CUE1_S", ":"); expect("CF188_UFC_CUE2_S", "")
+for _, k in ipairs({1, 1, 6, 9, 0}) do ufc("KbdSw" .. k) end
+ufc("KbdSwENT"); ufc("FuncSwOnOff"); run(2)
+expect("CF188_VOR_POWER", 1); expect("CF188_ILS_POWER", 0); expect("CF188_VOR_SHOW", 1)
+expect("CF188_VOR_LINE", 0); expect("CF188_VOR_HUD", 0) -- not boxed yet
+near("CF188_VOR_BRG", -math.rad(78)); near("CF188_VOR_DIST", 0.5)
+expect("CF188_VOR_TEXT1", "078°/ 20.1"); expect("CF188_VOR_TEXT3", "LAS")
+hsi[4] = "main"; run(0.5); expect("CF188_HSI_VOR_BUTTON", 1); pb5(187); assert(box == nil, "TCN box taken off again")
+expect("CF188_VOR_BOXED", 1); expect("CF188_ILS_BOXED", 0); expect("CF188_VOR_HUD", 1); expect("CF188_ILS_HUD", 0)
+expect("CF188_VOR_CSEL", "000°"); expect("CF188_VOR_CSEL_ON", 1); expect("CF188_VOR_HUD_TEXT", " 20.1 LAS")
+
+-- Course switch: a press is one degree, holding it runs.
+buttons[313] = 1; run(0.1); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "001°")
+buttons[313] = -1; run(0.1); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "000°")
+buttons[313] = 1; run(2); buttons[313] = 0; run(0.1)
+assert(tonumber(param.CF188_VOR_CSEL:match("%d+")) > 20, "holding the switch runs the course")
+
+-- Holding it also opens course entry; typing stops the course running, ENT sets it.
+local function shown(base) -- what the UFC page draws for a text
+    return param[base .. "_M"] == 0 and param[base .. "_S"]
+        or string.format(CF188_TEXT_FORMATS[param[base .. "_M"]], param[base .. "_N"])
+end
+expect("CF188_UFC_ACTIVE", 1); expect("CF188_UFC_OPT5_S", "CSEL"); expect("CF188_UFC_CUE5_S", "")
+expect("CF188_UFC_OPT1_S", ""); assert(shown("CF188_UFC_SPNUM") == "")
+buttons[313] = 1; run(1.2); ufc("KbdSw0"); ufc("KbdSw4"); assert(shown("CF188_UFC_SPNUM") == "04")
+ufc("KbdSw5"); assert(shown("CF188_UFC_SPNUM") == "045")
+ufc("KbdSwENT"); run(1); expect("CF188_VOR_CSEL", "045°"); expect("CF188_UFC_OPT1_S", "VOR")
+buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "045°")
+buttons[313] = 1; run(0.1); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "046°")
+
+-- With a stock course on the HSI, or for the heading switch, our page makes way instead.
+stock_hsi = "---\nCSELData\n068°\n"; run(0.5); expect("CF188_UFC_ACTIVE", 1)
+buttons[313] = 1; run(1.2); buttons[313] = 0; run(0.1); expect("CF188_UFC_ACTIVE", 0)
+stock_hsi = ""; run(0.5); ufc("FuncSwILS"); expect("CF188_UFC_ACTIVE", 1)
+buttons[312] = -1; run(1.2); buttons[312] = 0; run(0.1); expect("CF188_UFC_ACTIVE", 0)
+ufc("FuncSwILS")
+
+-- The stock CSEL wins while the HSI shows one. Course 068: the station is 10 degrees right
+-- of it, so the course line is right of us by 20 NM * sin 10.
+stock_hsi = "---\nCSELData\n068°\n---\nTACANBearingAndRange\n078°/ 20.1\n"
+stock_hud = "---\nHUD_RangeAndIdentification\n 20.1 LSV\n"
+run(0.5)
+expect("CF188_VOR_CSEL_ON", 0); expect("CF188_VOR_HUD_TEXT_ON", 0)
+near("CF188_VOR_CRS", -math.rad(68)); near("CF188_VOR_X", 0.5 * math.sin(math.rad(10)))
+near("CF188_VOR_DEV", 1); expect("CF188_VOR_LINE", 1) -- 10 degrees: held at 8
+stock_hsi = stock_hsi:gsub("068", "258"); run(0.5) -- same line flown the other way
+near("CF188_VOR_X", 0)
+stock_hsi, stock_hud = "", "---\nHUD_RangeAndIdentification\n\n---\n"; run(0.5)
+expect("CF188_VOR_CSEL_ON", 1); expect("CF188_VOR_CSEL", "046°") -- our own is still there
+expect("CF188_VOR_HUD_TEXT_ON", 1)
+
+-- Ground track: fly magnetic 078 (grid east) on course 078: arrow points straight up.
+stock_hsi = "---\nCSELData\n078°\n"; run(0.5)
+for _ = 1, 20 do pos[3] = pos[3] + 10; update() end
+near("CF188_VOR_REL", 0); near("CF188_VOR_DEV", 0); expect("CF188_VOR_TEXT2", "3:04")
+-- Like TACAN: fuel on arrival (184 s at 2 kg/s) and marks.
+near("CF188_VOR_FUEL", (4000 - 2 * 184.2) * 2.20462, 2); expect("CF188_VOR_FUEL_ON", 1)
+expect("CF188_VOR_STATION", 1); expect("CF188_VOR_DCTR_STATION", 1)
+expect("CF188_VOR_DCTR_FRONT", 1); expect("CF188_VOR_DCTR_BACK", 0); expect("CF188_VOR_OFFSET_ON", 0)
+stock_hsi = ""; run(0.5)
+expect("CF188_VOR_OFFSET_ON", 1)
+assert(param.CF188_VOR_OFFSET:find("^%d+%.%dC$"), param.CF188_VOR_OFFSET)
+stock_hsi = ""; run(0.5)
+
+-- TCN, WYPT and VOR: one box, the last press wins. Tuning and the VOR course stay.
+expect("CF188_VOR_BOXED", 1)
+press_hsi("WYPT"); run(0.5); expect("CF188_VOR_BOXED", 0); expect("CF188_VOR_HUD", 0); expect("CF188_VOR_SHOW", 1)
+pb5(187); run(1); expect("CF188_VOR_BOXED", 1); assert(box == nil, "WYPT and TCN off")
+pb5(187); expect("CF188_VOR_BOXED", 0); assert(box == nil)
+pb5(58); expect("CF188_VOR_BOXED", 1); pb4(186); expect("CF188_VOR_BOXED", 1); expect("CF188_ILS_BOXED", 0)
+expect("CF188_VOR_CSEL", "046°")
+-- MODE menu: button 5 is T UP there.
+hsi[2], hsi[4] = "none", "mode"; run(0.5); buttons[187] = 1; hsi[4] = "main"; run(0.15); buttons[187] = 0; run(1)
+expect("CF188_VOR_BOXED", 1)
+-- Boxed WYPT while the HSI is off the displays: settled when it is back.
+hsi[4] = "none"; run(0.5); press_hsi("WYPT"); hsi[4] = "main"; run(0.5); expect("CF188_VOR_BOXED", 0)
+-- If the stock box doesn't move, one try and no more.
+local real_press, tries = press_hsi, 0
+box = "TCN"; press_hsi = function() tries = tries + 1 end; run(5); assert(tries == 1, "tries " .. tries)
+press_hsi = real_press; box = nil; run(0.5)
+
+-- VOR and TACAN: one on switches the other off.
+pb5(187); expect("CF188_VOR_BOXED", 1); ufc("FuncSwTCN"); assert(stock.page == "TCN")
+ufc("FuncSwOnOff"); run(1); assert(stock.tacan)
+expect("CF188_VOR_POWER", 0); expect("CF188_HSI_VOR_BUTTON", 0); expect("CF188_VOR_BOXED", 0); expect("CF188_VOR_SHOW", 0)
+press_hsi("TCN"); run(1); assert(box == "TCN", "TCN is the stock one again")
+ufc("FuncSwILS"); expect("CF188_UFC_CUE1_S", ""); ufc("FuncSwOnOff"); run(4)
+assert(not stock.tacan, "TACAN switched off"); expect("CF188_VOR_POWER", 1); expect("CF188_HSI_VOR_BUTTON", 1); assert(box == nil)
+ufc("FuncSwTCN"); assert(stock.page == "TCN"); run(0.5); expect("CF188_VOR_POWER", 1) -- looking at the page changes nothing
+-- TACAN goes together with the ILS; selecting VOR then switches it off.
+ufc("FuncSwILS"); ufc("OptSw2"); ufc("FuncSwTCN"); ufc("FuncSwOnOff"); run(1); assert(stock.tacan); expect("CF188_ILS_POWER", 1)
+ufc("FuncSwILS"); ufc("OptSw1"); run(3); assert(not stock.tacan); expect("CF188_VOR_POWER", 1)
+
+-- CLR: first what was typed, then the page. The UFC is blank then, whatever was open before,
+-- and that stock page never comes into view.
+ufc("FuncSwILS"); run(1); expect("CF188_UFC_ACTIVE", 0)
+for needed = 1, 2 do
+    stock.page, stock.clears, stock.clears_needed = "TCN", 0, needed
+    ufc("FuncSwILS"); ufc("OptSw1"); ufc("KbdSw1"); ufc("KbdSwCLR"); expect("CF188_UFC_ACTIVE", 1); assert(stock.page == "TCN")
+    SetCommand(UFC_commands.KbdSwCLR, 1); SetCommand(UFC_commands.KbdSwCLR, 0)
+    for _ = 1, 60 do update(); assert(param.CF188_UFC_ACTIVE == 1 or stock.page == nil, "stock page in view") end
+    expect("CF188_UFC_ACTIVE", 0); assert(stock.page == nil and stock.clears == needed)
+end
+stock.clears_needed = 1
+stock.page = "TCN"; ufc("FuncSwILS"); expect("CF188_UFC_ACTIVE", 1); ufc("FuncSwILS"); run(2)
+expect("CF188_UFC_ACTIVE", 0); assert(stock.page == nil, "ILS closes our page the same way")
+ufc("FuncSwILS"); ufc("KbdSwCLR"); ufc("FuncSwTCN"); run(2); assert(stock.page == "TCN", "a press meanwhile arrives afterwards")
+ufc("FuncSwILS"); ufc("FuncSwTCN"); run(1); assert(stock.page == "TCN"); expect("CF188_UFC_ACTIVE", 0)
+ufc("FuncSwILS")
+
+-- A VOR without DME: bearing only, symbol at the rose.
+ufc("OptSw1"); for _, k in ipairs({1, 1, 2, 3, 0}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); run(0.2)
+expect("CF188_VOR_TEXT1", "078°"); expect("CF188_VOR_STATION", 0); expect("CF188_VOR_FUEL_ON", 0); expect("CF188_VOR_HUD_TEXT", "      BLD")
+
+-- Back to ILS: the box clears, and the ILS keeps its frequency.
+ufc("OptSw2"); run(0.2)
+expect("CF188_ILS_BOXED", 0); expect("CF188_ILS_POWER", 1); expect("CF188_VOR_SHOW", 0); expect("CF188_VOR_HUD", 0)
+ufc("OptSw2"); expect("CF188_ILS_FREQ_MHZ", 110.3)
+-- Picking VOR or ILS shows its last frequency; typing replaces it.
+ufc("OptSw1"); assert(shown("CF188_UFC_SPNUM") == "112.30", shown("CF188_UFC_SPNUM"))
+ufc("OptSw2"); assert(shown("CF188_UFC_SPNUM") == "110.30"); ufc("KbdSw1"); assert(shown("CF188_UFC_SPNUM") == "   . 1"); ufc("KbdSwCLR")
+assert(shown("CF188_UFC_SPNUM") == "110.30"); expect("CF188_ILS_POWER", 1)
+-- No press for 30 s: the page closes, the receiver stays as it is, and the stock UFC is blank.
+ufc("KbdSwCLR"); run(1); stock.page = nil; ufc("FuncSwILS"); run(20); ufc("OptSw2"); run(29); expect("CF188_UFC_ACTIVE", 1); stock.page = "TCN"
+run(3); expect("CF188_UFC_ACTIVE", 0); assert(stock.page == nil)
+expect("CF188_ILS_POWER", 1); expect("CF188_ILS_FREQ_MHZ", 110.3); ufc("FuncSwILS"); expect("CF188_UFC_ACTIVE", 1)
+-- ILS steering goes together with TCN.
+press_hsi("TCN"); run(0.5); pb4(186); run(1.5); expect("CF188_ILS_BOXED", 1); assert(box == "TCN")
+expect("CF188_HSI_VOR_BUTTON", 0)
+press_hsi("TCN"); run(0.5); press_hsi("TCN"); run(0.5); expect("CF188_ILS_BOXED", 1)
+
+-- Waypoint entry: hold WYPT on the HSI DATA page, type a number, ENT. Works with VOR/ILS off.
+ufc("FuncSwILS"); run(1); if param.CF188_UFC_ACTIVE == 0 then ufc("FuncSwILS") end
+ufc("FuncSwOnOff"); run(1); ufc("FuncSwILS"); run(1)
+expect("CF188_ILS_POWER", 0); expect("CF188_UFC_ACTIVE", 0)
+local function hold(arg, seconds) buttons[arg] = 1; run(seconds); buttons[arg] = 0; run(0.1) end
+local function go(...)
+    hold(189, 1.2); expect("CF188_UFC_OPT5_S", "WYPT"); expect("CF188_UFC_ACTIVE", 1)
+    for _, k in ipairs({...}) do ufc("KbdSw" .. k) end
+    ufc("KbdSwENT"); expect("CF188_UFC_ACTIVE", 0)
+end
+hold(189, 1.2); expect("CF188_UFC_ACTIVE", 0) -- not on the DATA page
+hsi[4] = "data"
+hold(189, 0.5); expect("CF188_UFC_ACTIVE", 0) -- too short
+go(2, 5); run(1.6); assert(ring[at] == "25" and arrow_presses == 25, "one per tick: " .. ring[at])
+run(1); go(5, 9); run(3); assert(ring[at] == "59")
+arrow_presses = 0; go(0, 3); run(2); assert(ring[at] == "3" and arrow_presses == 13, "short way round")
+go(3); run(1); assert(arrow_presses == 13 and ring[at] == "3", "already there")
+hold(189, 1.2); ufc("KbdSw6"); ufc("KbdSw0"); ufc("KbdSwENT"); assert(shown("CF188_UFC_SPNUM") == "ERROR")
+ufc("KbdSwCLR"); expect("CF188_UFC_ACTIVE", 0); run(1); assert(ring[at] == "3")
+hold(194, 1.2); expect("CF188_UFC_OPT5_S", "WYPT"); ufc("KbdSwCLR") -- holding an arrow opens it as well
+hsi[4], hsi[3] = "none", "data"; hold(85, 1.2); ufc("KbdSw7"); ufc("KbdSwENT"); run(1); assert(ring[at] == "7", "right DDI")
+hsi[4], hsi[3] = "data", "none"
+
+-- With SEQ boxed the arrows stay in the sequence: a waypoint outside it leaves us where we were.
+local full = ring
+ring, at = {"1", "2", "3", "4", "5"}, 2
+go(4); run(3); assert(ring[at] == "4", "inside the sequence")
+go(3, 0); run(8); assert(ring[at] == "4", "outside: back at 4, not " .. ring[at])
+
+-- Past the mark points in one run, and from a mark point.
+ring, at = full, 16
+arrow_presses = 0; go(5, 9); run(3); assert(ring[at] == "59" and arrow_presses == 25, "past the marks: " .. ring[at])
+at = 62; go(4); run(3); assert(ring[at] == "4", "from a mark: " .. ring[at])
+
+-- DCS losing presses: the next slower way takes over, and is remembered.
+local logged_from = #logged
+local function log_has(text)
+    local found = table.concat(logged, "\n", logged_from + 1):find(text, 1, true) ~= nil
+    logged_from = #logged
+    return found
+end
+ring, at, one_per_frame = full, 1, true
+go(2, 5); run(3); assert(ring[at] == "25" and not log_has("alternate"), "one per tick: " .. ring[at])
+hold_ticks = 1; go(0, 5); run(4); assert(ring[at] == "5" and log_has("alternate"), "alternate ticks: " .. ring[at])
+go(2, 5); run(4); assert(ring[at] == "25" and not log_has("one per tick"), "straight to the way that worked: " .. ring[at])
+hold_ticks = 2; go(3, 0); run(4); assert(ring[at] == "30", "one by one: " .. ring[at])
+
+-- Another button, or leaving the page, stops it.
+go(4, 0, 0); run(0.5); hold(183, 0.1); local stopped = ring[at]; run(3)
+assert(ring[at] == stopped and stopped ~= "40", "stopped by the pilot")
+go(1, 0); run(0.5); hsi[4] = "none"; run(1); hsi[4] = "data"; stopped = ring[at]; run(2)
+assert(ring[at] == stopped and stopped ~= "10", "page left")
+
+-- The HSI capabilities (CF188/CAP) ran along all the time and pressed nothing of their own.
+local all = table.concat(logged, "\n")
+assert(all:find("CAP ready", 1, true) and all:find("hsi.page.ampcd", 1, true), "capabilities running")
+assert(not all:find("CAP stopped", 1, true) and not all:find("CAP command", 1, true), "capabilities stopped or sent something")
+print("Cockpit device test passed.")

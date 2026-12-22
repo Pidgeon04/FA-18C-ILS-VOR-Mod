@@ -1,0 +1,219 @@
+-- CF-188: VOR side of the VOR/ILS receiver: magnetic variation, selected course, and the
+-- numbers the HSI and HUD drawings need (MPD/hsi_vor.lua, HUD/cf188_hud_vor.lua).
+--
+-- dofile'd by ils_device.lua; defines the global CF188_VorNav.
+
+local function wrap180(d) return (d + 180) % 360 - 180 end
+
+local PARAMS = {
+    "SHOW", "BRG", "DIST", "LINE", "CRS", "X", "HALF", "TEXT1", "TEXT2", "TEXT3", "CSEL", "CSEL_ON",
+    "HUD", "DEV", "REL", "HUD_TEXT", "HUD_TEXT_ON", "STATION", "DCTR_STATION", "DCTR_FRONT",
+    "DCTR_BACK", "FUEL", "FUEL_ON", "OFFSET", "OFFSET_ON",
+}
+local TEXTS = {TEXT1 = true, TEXT2 = true, TEXT3 = true, CSEL = true, HUD_TEXT = true, OFFSET = true}
+
+function CF188_VorNav(sensor_data, log)
+    local self = {}
+    local P = {}
+    for _, n in ipairs(PARAMS) do
+        P[n] = get_param_handle("CF188_VOR_" .. n)
+        P[n]:set(TEXTS[n] and "" or 0)
+    end
+
+    -- A numeric-looking string would become a number and crash the text drawing.
+    local function set_text(name, text)
+        if tonumber(text) then text = text .. "_" end -- "_" is blank or a dash in the DCS fonts
+        P[name]:set(text)
+    end
+
+    ---------------------------------------------------------------------------
+    -- Magnetic variation: magnetic minus grid heading. Whether getHeading() counts
+    -- clockwise differs between accounts of the API, so both are tried and the one that
+    -- gives a believable (small) variation is kept, once the heading tells them apart.
+    ---------------------------------------------------------------------------
+    local sign
+    local variation = 0
+    local logged = false
+    local function update_variation()
+        if type(sensor_data.getHeading) ~= "function" or type(sensor_data.getMagneticHeading) ~= "function" then return end
+        local raw = math.deg(sensor_data.getHeading())
+        local mag = math.deg(sensor_data.getMagneticHeading())
+        local cw, ccw = wrap180(mag - raw), wrap180(mag + raw)
+        local use = sign or (math.abs(cw) <= math.abs(ccw) and 1 or -1)
+        if not sign and math.abs(wrap180(2 * raw)) > 60 then sign = use end
+        variation = use == 1 and cw or ccw
+        if sign and not logged then
+            logged = true
+            log(string.format("headings: getHeading %.1f, magnetic %.1f, counts %s, variation %+.1f",
+                raw % 360, mag % 360, sign == 1 and "clockwise" or "counter-clockwise", variation))
+        end
+    end
+
+    ---------------------------------------------------------------------------
+    -- Selected course: our own, turned with the cockpit's course switch (watched through its
+    -- animation, like HSI button 4). While the HSI shows a stock CSEL the switch belongs to that,
+    -- and if VOR is boxed as well (TGT stays boxed) both follow the one number on the display.
+    ---------------------------------------------------------------------------
+    local COURSE_SWITCH_ARG = 313 -- pnt_313 in clickabledata.lua: -1 = less, +1 = more
+    local course = 0
+    local stock_course
+    local held = 0
+    local keep = false -- a typed course stays put until the switch is let go
+    local function update_course(dt)
+        if stock_course then
+            held = 0 -- the switch turns that one
+            return
+        end
+        if type(get_cockpit_draw_argument_value) ~= "function" then return end
+        local v = get_cockpit_draw_argument_value(COURSE_SWITCH_ARG) or 0
+        if math.abs(v) < 0.5 then
+            held = 0
+            keep = false
+            return
+        end
+        if keep then return end
+        local dir = v > 0 and 1 or -1
+        if held == 0 then
+            course = (math.floor(course + 0.5) + dir) % 360 -- one press, one degree
+        elseif held > 0.5 then
+            course = (course + dir * dt * (held > 2 and 60 or 20)) % 360
+        end
+        held = held + dt
+    end
+
+    function self.stop_turning() keep = held > 0 end
+    function self.set_course(degrees)
+        course = degrees
+        self.stop_turning()
+    end
+    -- True while a boxed TCN or WYPT gives the HSI a stock course.
+    function self.has_stock_course() return stock_course ~= nil end
+
+    ---------------------------------------------------------------------------
+    -- What the stock pages show: map scale, course, and whether the HUD has data of its own.
+    ---------------------------------------------------------------------------
+    local scale = 40
+    local hud_data_shown = false
+    function self.read_displays(hud, displays)
+        stock_course = nil
+        for _, text in ipairs(displays) do
+            scale = tonumber(text:match("SCL/(%d+)")) or scale
+            stock_course = tonumber(text:match("CSELData\n%s*(%d+)")) or stock_course
+        end
+        hud_data_shown = (hud:match("HUD_RangeAndIdentification\n([^\n]*)") or ""):find("%w") ~= nil
+    end
+
+    ---------------------------------------------------------------------------
+    -- True while the stock HUD shows a distance and ident of its own.
+    function self.stock_hud_data() return hud_data_shown end
+
+    local last_x, last_z
+    local track, speed = 0, 0 -- grid track (degrees) and ground speed (m/s)
+    local function update_track(dt, x, z)
+        if last_x then
+            local vx, vz = (x - last_x) / dt, (z - last_z) / dt
+            speed = math.sqrt(vx * vx + vz * vz)
+            if speed > 5 then track = math.deg(math.atan2(vz, vx)) end
+        end
+        last_x, last_z = x, z
+    end
+
+    -- Ground track (magnetic, degrees) and ground speed (m/s).
+    function self.motion() return (track + variation) % 360, speed end
+
+    -- Fuel left on reaching the station at the present speed and fuel flow, lb (nil = unknown).
+    local LB_PER_KG = 2.20462
+    local fuel_logged = false
+    local function fuel_at_station(seconds)
+        if type(sensor_data.getTotalFuelWeight) ~= "function"
+            or type(sensor_data.getEngineLeftFuelConsumption) ~= "function"
+            or type(sensor_data.getEngineRightFuelConsumption) ~= "function" then return nil end
+        local total = tonumber(sensor_data.getTotalFuelWeight())
+        local left = tonumber(sensor_data.getEngineLeftFuelConsumption())
+        local right = tonumber(sensor_data.getEngineRightFuelConsumption())
+        if not (total and left and right) then return nil end
+        local pounds = math.max(0, (total - (left + right) * seconds) * LB_PER_KG)
+        if not fuel_logged then
+            fuel_logged = true
+            log(string.format("fuel: %.0f lb, flow %.0f lb/h, at VOR %.0f lb", total * LB_PER_KG,
+                (left + right) * 3600 * LB_PER_KG, pounds))
+        end
+        return pounds
+    end
+
+    -- Geometry on its own, for the tests. bearing/course magnetic, distance in map radii.
+    -- Returns offset of the course line (+ = right), and angular deviation in degrees.
+    function self.geometry(bearing, crs, dist)
+        local off = math.sin(math.rad(bearing - crs))
+        return off * dist, math.deg(math.asin(math.max(-1, math.min(1, off))))
+    end
+
+    -- vor: output of core.update_vor; on: VOR powered and in TACAN's place; boxed: selected on the HSI
+    function self.update(dt, x, z, vor, on, boxed)
+        update_track(dt, x, z)
+        update_variation()
+        if on then update_course(dt) end
+
+        local course = stock_course or course
+        local show = on and vor and vor.valid
+        P.SHOW:set(show and 1 or 0)
+        P.CSEL_ON:set(on and boxed and not stock_course and 1 or 0)
+        set_text("CSEL", string.format("%03d°", math.floor(course + 0.5) % 360))
+        if not show then
+            for _, n in ipairs({"STATION", "DCTR_STATION", "DCTR_FRONT", "DCTR_BACK", "FUEL_ON", "OFFSET_ON"}) do P[n]:set(0) end
+            P.LINE:set(0)
+            P.HUD:set(0)
+            P.HUD_TEXT_ON:set(0)
+            return
+        end
+
+        local bearing = (vor.bearing_deg + variation) % 360
+        -- Without DME the distance is unknown: the course line is drawn as if it were at the rose.
+        local dist = vor.dme and vor.ground_nm / scale or 1
+        local offset, deviation = self.geometry(bearing, course, dist)
+        P.BRG:set(-math.rad(bearing))
+        P.DIST:set(math.min(1, dist))
+        local on_map = vor.dme and dist <= 1
+        P.STATION:set(on_map and 1 or 0)
+        -- Decentred, much of the rose is off the display. The stock page masks that part, which
+        -- a separate drawing file can't, so leave out what would fall outside.
+        local from_track = math.rad(wrap180(bearing - (track + variation)))
+        P.DCTR_STATION:set(on_map and dist * math.cos(from_track) > -0.1 and 1 or 0)
+        P.DCTR_FRONT:set(math.abs(from_track) < math.rad(30) and 1 or 0)
+        P.DCTR_BACK:set(math.abs(from_track) > math.rad(150) and 1 or 0)
+        P.CRS:set(-math.rad(course))
+        local crosses = math.abs(offset) < 1
+        P.LINE:set(boxed and crosses and 1 or 0)
+        P.X:set(crosses and offset or 0)
+        P.HALF:set(crosses and math.sqrt(1 - offset * offset) or 0)
+
+        -- How far off the course line, as TACAN shows it.
+        P.OFFSET_ON:set(boxed and vor.dme and not stock_course and 1 or 0)
+        set_text("OFFSET", string.format("%.1fC", math.abs(vor.ground_nm * math.sin(math.rad(bearing - course)))))
+
+        local brg = math.floor(bearing + 0.5) % 360
+        local fuel
+        if vor.dme then
+            set_text("TEXT1", string.format("%03d°/%5.1f", brg, vor.slant_nm))
+            local s = speed > 5 and vor.ground_nm * 1852 / speed or 0
+            set_text("TEXT2", s > 0 and s < 6000 and string.format("%d:%02d", math.floor(s / 60), math.floor(s % 60)) or "")
+            fuel = boxed and s > 0 and s < 6000 and fuel_at_station(s)
+        else
+            set_text("TEXT1", string.format("%03d°", brg))
+            set_text("TEXT2", "")
+        end
+        set_text("TEXT3", vor.ident)
+        P.FUEL:set(fuel or 0)
+        P.FUEL_ON:set(fuel and 1 or 0)
+
+        P.HUD:set(boxed and 1 or 0)
+        P.DEV:set(math.max(-1, math.min(1, deviation / 8)))
+        P.REL:set(-math.rad(wrap180(course - (track + variation))))
+        set_text("HUD_TEXT", vor.dme and string.format("%5.1f %s", vor.slant_nm, vor.ident) or "      " .. vor.ident)
+        P.HUD_TEXT_ON:set(boxed and not hud_data_shown and 1 or 0)
+        self.readout = string.format("%s VOR %03d° %s CRS %03d DEV %+.1f", vor.ident, brg,
+            vor.dme and string.format("%.1f NM", vor.slant_nm) or "no DME", math.floor(course + 0.5) % 360, deviation)
+    end
+
+    return self
+end

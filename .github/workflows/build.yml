@@ -1,0 +1,78 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, test and package (same script as Build.cmd)
+        shell: powershell
+        run: ./installer/build.ps1 -NoInstall
+      - name: Installer round trip (Windows PowerShell)
+        shell: bash
+        run: PS="powershell -ExecutionPolicy Bypass" bash tests/test_installer.sh
+      - name: Collect the debug symbols
+        shell: pwsh
+        run: Copy-Item "$env:LOCALAPPDATA/CF188/build/Release/CF188_Core.pdb" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CF188-Mod
+          path: package/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CF188_Core-pdb
+          path: CF188_Core.pdb
+
+  linux-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.1
+        run: sudo apt-get update && sudo apt-get install -y liblua5.1-0-dev lua5.1
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build -j
+      - name: Tests (core + Lua binding)
+        run: ctest --test-dir build --output-on-failure
+      - name: Installer round trip (pwsh)
+        run: bash tests/test_installer.sh
+      - name: The changelog has notes for this version
+        run: bash tools/release-notes.sh
+
+  # Prepares a draft release from main. Somebody has to press Publish; until then only people who
+  # can write to the repository see it. A version that is already published is left alone.
+  draft-release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [windows, linux-tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: draft-release
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: CF188-Mod
+          path: package
+      - name: Create or refresh the draft
+        run: |
+          version=$(tr -d '\r\n' < package/version.txt)
+          tag="v$version"
+          name="CF-188-Mod-$version"
+          bash tools/release-notes.sh > notes.md
+          mv package "$name" && zip -qr "$name.zip" "$name"
+          draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null || echo none)
+          case "$draft" in
+            none) gh release create "$tag" "$name.zip" --draft --target "$GITHUB_SHA" --title "CF-188 Mod $version" --notes-file notes.md ;;
+            true) gh release edit "$tag" --draft --target "$GITHUB_SHA" --notes-file notes.md
+                  gh release upload "$tag" "$name.zip" --clobber ;;
+            *) echo "$tag is already published. Raise kVersion to make a new release." ;;
+          esac
