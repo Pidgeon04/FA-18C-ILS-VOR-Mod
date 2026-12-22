@@ -13,10 +13,12 @@
 --   CF188_VOR_CRS    -selected course, radians
 --   CF188_VOR_X      course line's offset from the aircraft, -1..1, + = right of it
 --   CF188_VOR_HALF   half the course line's length, 0..1
+--   CF188_VOR_TOP, _BELOW   1 = the data is at the top left, or below TACAN's data there
 --   CF188_VOR_TEXT1..3, CF188_VOR_CSEL   texts (CF188_VOR_CSEL_ON shows the last one)
 --   CF188_VOR_FUEL   fuel at the station, lb (number); CF188_VOR_FUEL_ON shows it
 --   CF188_VOR_OFFSET distance off the course line ("5.6C"); CF188_VOR_OFFSET_ON shows it
--- The data takes the place of the TACAN data, which hsi_stock.lua moves away.
+-- TACAN's data and symbols stay on the page. To tell the two apart, a hexagon marks the VOR's
+-- bearing as well as its station, with a small circle on the opposite side.
 --
 -- Everything on the rose hangs under stock rose controllers, which turn it with the rose in
 -- T UP, N UP and DCTR. Each step (turn, move) has its own placeholder, so the order is fixed.
@@ -59,23 +61,25 @@ local function add_rose_symbols(id, frame, radius, mark_radius, shows)
     local line_material = default_material
     default_material = cf188_vor_mark_material or default_material
 
-    -- Bearing marks: arrow towards the station, bar on the opposite side.
+    -- from corner i to the next one (angles clockwise from up, line rotation counter-clockwise)
+    local function hexagon(name, side, y, parent)
+        for i = 0, 5 do
+            local a = math.rad(i * 60)
+            addStrokeLine(name .. i, side, {side * math.sin(a), y + side * math.cos(a)}, -(i * 60 + 120), parent)
+        end
+    end
+
+    -- Bearing marks: towards the station, and opposite.
     local marks = shown(id .. "Marks", frame, "CF188_VOR_SHOW")
     marks = node(id .. "Marks_Turn", marks, "CF188_VOR_BRG", {"rotate_using_parameter", 0, 1})
-    addStrokeSymbol(id .. "Mark_Front", {"stroke_symbols_MDI_AMPCD", "TACAN-mark-front"}, "FromSet", {0, mark_radius},
-        shown(id .. "Mark_Front_On", marks, shows.front))
-    addMeshOval(id .. "Mark_Back", 15, 5, {0, -mark_radius}, shown(id .. "Mark_Back_On", marks, shows.back))
+    hexagon(id .. "Mark_Front", 12, mark_radius, shown(id .. "Mark_Front_On", marks, shows.front))
+    addStrokeCircle(id .. "Mark_Back", 6, {0, -mark_radius}, shown(id .. "Mark_Back_On", marks, shows.back))
 
     -- Station: a hexagon with a dot.
     local station = shown(id .. "Station", frame, shows.station)
     station = node(id .. "Station_Turn", station, "CF188_VOR_BRG", {"rotate_using_parameter", 0, 1})
     station = node(id .. "Station_Move", station, "CF188_VOR_DIST", {"move_up_down_using_parameter", 0, gain})
-    local side = 14
-    for i = 0, 5 do
-        local a = math.rad(i * 60)
-        -- from corner i to the next one (angles clockwise from up, line rotation counter-clockwise)
-        addStrokeLine(id .. "Station_Side" .. i, side, {side * math.sin(a), side * math.cos(a)}, -(i * 60 + 120), station)
-    end
+    hexagon(id .. "Station_Side", 14, 0, station)
     addStrokeCircle(id .. "Station_Dot", 2, {0, 0}, station)
 
     -- ILS station: a dot. DCS strokes can't be filled, so it
@@ -125,11 +129,17 @@ function cf188_add_hsi_vor(suffix)
 
     local data = shown(id .. "Data", nil, "CF188_VOR_SHOW")
     -- rows 38 units apart, as hsi_stock.lua spaces the TACAN data
-    text(id .. "Text1", "CF188_VOR_TEXT1", "LeftCenter", {-450, 400}, data)
-    text(id .. "Text2", "CF188_VOR_TEXT2", "LeftCenter", {-420, 362}, data)
-    text(id .. "Text3", "CF188_VOR_TEXT3", "LeftCenter", {-420, 324}, data)
-    addStrokeText(id .. "V", "V", STROKE_FNT_DFLT_120, "LeftCenter", {-450, 324}, data)
-    text(id .. "Fuel", "CF188_VOR_FUEL", "LeftCenter", {-450, 286}, shown(id .. "Fuel_On", data, "CF188_VOR_FUEL_ON"), "%.0f")
+    local top = shown(id .. "Top", data, "CF188_VOR_TOP")
+    text(id .. "Text1", "CF188_VOR_TEXT1", "LeftCenter", {-450, 400}, top)
+    text(id .. "Text2", "CF188_VOR_TEXT2", "LeftCenter", {-420, 362}, top)
+    text(id .. "Text3", "CF188_VOR_TEXT3", "LeftCenter", {-420, 324}, top)
+    addStrokeText(id .. "V", "V", STROKE_FNT_DFLT_120, "LeftCenter", {-450, 324}, top)
+    text(id .. "Fuel", "CF188_VOR_FUEL", "LeftCenter", {-450, 286}, shown(id .. "Fuel_On", top, "CF188_VOR_FUEL_ON"), "%.0f")
+    -- TACAN has up to five rows, down to 248. Further left than those, to stay off the rose.
+    local below = shown(id .. "Below", data, "CF188_VOR_BELOW")
+    for row = 1, 3 do
+        text(id .. "Below_Text" .. row, "CF188_VOR_TEXT" .. row, "LeftCenter", {-465, 248 - 38 * row}, below)
+    end
 
     local csel = shown(id .. "CSEL", nil, "CF188_VOR_CSEL_ON")
     text(id .. "CSEL_Text", "CF188_VOR_CSEL", "RightTop", {480, -453}, csel)

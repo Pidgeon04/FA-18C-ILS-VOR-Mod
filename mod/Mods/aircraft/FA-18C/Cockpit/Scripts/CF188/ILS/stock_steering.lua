@@ -46,8 +46,6 @@ function CF188_StockSteering(press, log)
     -- VOR was boxed or unboxed by the pilot.
     function self.vor_boxed(boxed) clear = boxed and (state.TCN and "TCN" or state.WYPT and "WYPT") or nil end
 
-    function self.tcn_boxed() return state.TCN or false end
-
     -- True while we are working a button, which looks the same as the pilot doing it.
     function self.busy() return clearing ~= nil end
 

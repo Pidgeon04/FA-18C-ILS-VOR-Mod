@@ -26,8 +26,8 @@ map beacons.lua ──► ils_device.lua (avLuaDevice, cockpit Lua)
   line and `CSEL` on the HSI (`vor_nav.lua`) are always there, and share one course with the circle.
 - **Carrier ILS** (`CF188/ILS/stock_icls.lua`): the device can't reach it directly, so it reads and
   presses the stock UFC behind our page. The carrier ILS coming on is noticed while its UFC page is open.
-- **TCN, WYPT and VOR** (`CF188/ILS/stock_steering.lua`): keeps only one of them boxed on the HSI. TACAN itself is
-  left alone.
+- **TCN, WYPT and VOR** (`CF188/ILS/stock_steering.lua`): keeps only one of them boxed on the HSI, so there is one
+  course line. TACAN itself is left alone, and its data and the VOR's show together.
 - Full needle travel is `FULL_SCALE_DI` in `CF188/HUD/cf188_hud_ils.lua`.
 
 In the jet, the mod only uses public interfaces: the Lua C API, cockpit parameters and the map's beacon data.

@@ -1,27 +1,21 @@
--- CF-188: loads the HSI files that are installed (ED's or a display mod's) so that the VOR data
--- can take the place of TACAN's, and the data at the top gets some room. Works like UFC/cf188_ufc_stock_page.lua:
--- the installed file runs as it is, and a few of its elements are adjusted on the way.
--- While CF188_HSI_VOR_SHOWN is 1, the TACAN data and the TACAN symbols on the rose step aside for
--- VOR's. The TCN button stays. Without our device it is 0 and the page shows TACAN as usual.
+-- CF-188: loads the HSI files that are installed (ED's or a display mod's) so that the data at
+-- the top gets some room. Works like UFC/cf188_ufc_stock_page.lua: the installed file runs as it
+-- is, and a few of its elements are adjusted on the way.
 --
 -- MPD/stock/*.lua call cf188_run_stock_hsi with the name of the file they stand in for.
 
-local PARAM = "CF188_HSI_VOR_SHOWN"
-local OUT_OF_SIGHT_M = 1000
 local ROW = 8 -- added to the 30 units between rows: at 30, one row's black outline covers the next
 
 -- name -> row below the first one
-local TACAN_ROWS = {TACANBearingAndRange = 0, TACANTimeToGo = 1, TACANStationIdentification = 2,
-    TACAN_FuelRemaining = 3, TACAN_DistToDescent = 4}
--- Placeholders that carry the TACAN symbols, bearing marks and course line.
-local TACAN_SYMBOLS = {TACANMarkRootNTU = true, TACANMarkRootBackup = true, TACANMarkRootDecentered = true,
-    PH_ForTACANStationSymbol = true, TACANCourseLineRoot = true, TACANCourseLineRoot_DCTR = true}
-local WAYPOINT_ROWS = {TRCTime = 1, TRCInfo = 2, WPT_FuelRemaining = 2, WPT_DistToDescent = 3}
+local ROWS = {
+    TACANTimeToGo = 1, TACANStationIdentification = 2, TACAN_FuelRemaining = 3, TACAN_DistToDescent = 4,
+    TRCTime = 1, TRCInfo = 2, WPT_FuelRemaining = 2, WPT_DistToDescent = 3,
+}
 
 function cf188_run_stock_hsi(file)
     local create, add = CreateElement, Add
     -- DCS elements can be written but not read back, so remember every field that is set.
-    local fields_of, element_of, roots = {}, {}, {}
+    local fields_of, element_of = {}, {}
 
     function CreateElement(kind)
         local element, fields, proxy = create(kind), {}, {}
@@ -35,34 +29,13 @@ function cf188_run_stock_hsi(file)
         })
     end
 
-    -- A placeholder under parent that moves away while VOR has TACAN's place.
-    local function aside(parent)
-        local name = "CF188_aside_" .. (parent or "page")
-        if not roots[name] then
-            roots[name] = true
-            local root = create "ceSimple"
-            root.name = name
-            root.init_pos = {0, 0, 0}
-            if parent then root.parent_element = parent end
-            root.element_params = {PARAM}
-            root.controllers = {{"move_up_down_using_parameter", 0, -OUT_OF_SIGHT_M}}
-            add(root)
-        end
-        return name
-    end
-
     function Add(proxy)
         local element, fields = element_of[proxy], fields_of[proxy]
         if not element then return add(proxy) end
-        local name = type(fields.name) == "string" and fields.name or ""
-        local row = TACAN_ROWS[name] or WAYPOINT_ROWS[name]
+        local row = ROWS[fields.name]
         if row then
             local pos = fields.init_pos
             element.init_pos = {pos[1], pos[2] - row * ROW, pos[3] or 0}
-        end
-        local parent = fields.parent_element
-        if TACAN_ROWS[name] or TACAN_SYMBOLS[name] then
-            element.parent_element = aside(parent)
         end
         return add(element)
     end

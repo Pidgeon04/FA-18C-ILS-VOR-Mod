@@ -20,7 +20,7 @@ Made from `CF188/CAP/registry` by `lua5.1 tools/registry.lua doc`. Don't edit it
 | [Bring the HSI up on a display](#hsishow) | Not built | script |
 | [Set the map scale to a given range](#hsiscale) | Not built | script |
 | [Know what is boxed: TCN, WYPT, carrier ILS, land ILS, VOR; and the selected course](#hsiread_boxes) | Built, passes the tests, not flown | script |
-| [Keep only one of TCN, WYPT and VOR boxed](#hsione_steering_box) | Built, passes the tests, not flown | flown |
+| [Keep only one of TCN, WYPT and VOR boxed](#hsione_steering_box) | Works, flown | flown |
 | [Our own symbols and buttons on the HSI](#hsiown_drawing) | Works, flown | flown |
 
 ## hsi.select_waypoint
@@ -195,7 +195,7 @@ Know what is boxed: TCN, WYPT, carrier ILS, land ILS, VOR; and the selected cour
 
 ## hsi.one_steering_box
 
-Keep only one of TCN, WYPT and VOR boxed. Built, passes the tests, not flown.
+Keep only one of TCN, WYPT and VOR boxed. Works, flown.
 
 - **Stands on:**
   - Verified `read.ampcd`: list_indication(4): the text of the AMPCD's page
@@ -205,7 +205,7 @@ Keep only one of TCN, WYPT and VOR boxed. Built, passes the tests, not flown.
 - **Readback:** The stock box is gone from the page
 - **If it can't:** One try, then it is left alone until the box is seen off
 - **Tests:** `cockpit_device`
-- **In the jet:** Box TCN, then VOR: the TCN box goes. The same with WYPT, and on the DDIs
+- **In the jet:** TCN and VOR flown on the AMPCD: each unboxes the other and both stay on. Still open: WYPT, and the DDIs
 
 ## hsi.own_drawing
 
@@ -218,7 +218,7 @@ Our own symbols and buttons on the HSI. Works, flown.
 - **Readback:** Our elements are listed by list_indication
 - **If it can't:** Without our device the stock page shows as usual
 - **Tests:** `hsi_stock_page`, `cockpit_device`
-- **In the jet:** ILS button flown on the AMPCD, with its course line and dot. Still open: VOR at button 4, and the DDIs
+- **In the jet:** ILS button flown on the AMPCD, with its course line and dot. VOR at button 4 flown too. Still open: the VOR data beside TACAN's, and the DDIs
 
 ## Interfaces
 

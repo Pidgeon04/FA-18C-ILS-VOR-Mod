@@ -81,7 +81,7 @@ local P = {}
 for _, name in ipairs({
     "CF188_ILS_POWER", "CF188_ILS_FOUND", "CF188_ILS_LOC_VALID", "CF188_ILS_GS_VALID",
     "CF188_ILS_LOC", "CF188_ILS_GS", "CF188_ILS_COURSE", "CF188_ILS_DIST_NM",
-    "CF188_ILS_FREQ_MHZ", "CF188_ILS_IDENT", "CF188_ILS_HUD", "CF188_ILS_BOXED", "CF188_VOR_POWER", "CF188_VOR_BOXED", "CF188_HSI_VOR_SHOWN", "CF188_NAV_POWER",
+    "CF188_ILS_FREQ_MHZ", "CF188_ILS_IDENT", "CF188_ILS_HUD", "CF188_ILS_BOXED", "CF188_VOR_POWER", "CF188_VOR_BOXED", "CF188_NAV_POWER",
     "CF188_ILS_HUD_TEXT", "CF188_ILS_HUD_TEXT_ON", "CF188_ILS_MARKER", "CF188_ILS_MARKER_ON",
 }) do
     P[name] = get_param_handle(name)
@@ -329,8 +329,6 @@ end
 local tuned_hz = 0
 local powered = false -- off at start, like the stock carrier ILS
 local boxed = false   -- ILS or VOR selected (boxed) on the HSI
-local hsi_shows_vor = false -- VOR data on the HSI, not TACAN's: the one picked last
-local prefer_vor            -- function, see the HSI buttons
 
 local vor = CF188_VorNav(sensor_data, log)
 local ils_steering = CF188_IlsSteering()
@@ -423,7 +421,6 @@ local function set_power(on)
     boxed = false
     if core then core.set_power(on) end
     if on then icls.switch_off() end
-    prefer_vor()
     log((core and core.mode() == "VOR" and "VOR " or "land ILS ") .. (on and "on" or "off"))
 end
 
@@ -469,12 +466,9 @@ if can_read_buttons and type(CF188_CapHost) == "function" then
     if ok then capabilities = host else log("CAP not loaded: " .. tostring(host)) end
 end
 
--- TACAN and VOR can be on together, but the HSI has room for the data and symbols of one. As with
--- the F-16's TCN and NAV modes the pilot picks which: the one boxed last. Tuning VOR or switching
--- it on also brings it up, unless TCN is boxed.
+-- TACAN and VOR can be on together, and the HSI shows the data of both. Boxing one unboxes the
+-- other (see stock_steering.lua), so there is only ever one course line.
 local function vor_on() return powered and core and core.mode() == "VOR" end
-local function vor_shown() return vor_on() and hsi_shows_vor end
-prefer_vor = function() if vor_on() and not steering.tcn_boxed() then hsi_shows_vor = true end end
 
 local button_held = false
 local watch_closely = 0 -- s left of reading the displays every frame, after a press on VOR
@@ -492,7 +486,6 @@ local function watch_hsi_button()
             if d.seen >= 2 then
                 boxed = not boxed
                 if label == "VOR" then
-                    hsi_shows_vor = true
                     watch_closely = 1.5
                     steering.vor_boxed(boxed)
                 end
@@ -526,7 +519,6 @@ local function sample_displays()
     if not powered then return end
     vor.read_displays(list_indication(1) or "", texts)
     local stock_boxed = steering.sample(texts)
-    if stock_boxed == "TCN" then hsi_shows_vor = false end
     if stock_boxed and boxed and core.mode() == "VOR" then
         boxed = false
         log(stock_boxed .. " boxed: VOR unboxed")
@@ -566,7 +558,6 @@ local function handle_ufc_request(r)
         set_power(not powered)
     elseif r.request == "mode" then
         boxed = false -- steering stays off until the new one is boxed on the HSI
-        prefer_vor()
         log(core.mode() .. " selected")
     elseif r.request == "tune" then
         tune(r.hz)
@@ -665,7 +656,7 @@ local function watch_set_switches(dt)
         local before = s.held
         s.held = math.abs(get_cockpit_draw_argument_value(s.arg) or 0) > 0.5 and before + dt or 0
         if before < HOLD_FOR_UFC and s.held >= HOLD_FOR_UFC then
-            local ours = vor_shown() or ils_boxed() and not steering.stock_steers()
+            local ours = vor_on() or ils_boxed() and not steering.stock_steers()
             ours = s.name == "CRS" and ours and not vor.has_stock_course()
             log(string.format("%s switch held: %s; stock UFC option 1 [%s]", s.name,
                 ours and core.mode() .. " course entry" or "left to the stock UFC", icls.option1()))
@@ -719,13 +710,12 @@ function update()
     publish(out, tuned_hz, powered, boxed)
     publish_hud_data(out, ils_boxed(), vor.stock_hud_data())
     local vor_out = core.update_vor(x, y, z)
-    vor.update(UPDATE_DT, x, z, vor_out, vor_shown(), boxed, ils_boxed()
+    vor.update(UPDATE_DT, x, z, vor_out, vor_on(), boxed, ils_boxed()
         and {out = out, received = ils_received(out), stock_steers = steering.stock_steers()} or nil)
     -- One ILS course for the HSI and the steering circle, wherever it is set.
     local turned = vor.turned_ils_course()
     if turned then core.set_ils_course(turned) end
     update_ils_steering(out, y)
-    P.CF188_HSI_VOR_SHOWN:set(vor_shown() and 1 or 0)
     watch_set_switches(UPDATE_DT)
     if waypoint then waypoint.update(UPDATE_DT) end
     if capabilities then capabilities.update(UPDATE_DT) end

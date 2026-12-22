@@ -8,7 +8,7 @@ local function wrap180(d) return (d + 180) % 360 - 180 end
 local PARAMS = {
     "SHOW", "BRG", "DIST", "LINE", "CRS", "X", "HALF", "TEXT1", "TEXT2", "TEXT3", "CSEL", "CSEL_ON",
     "HUD", "DEV", "REL", "HUD_TEXT", "HUD_TEXT_ON", "STATION", "DCTR_STATION", "DCTR_FRONT",
-    "DCTR_BACK", "ILS_STATION", "ILS_DCTR_STATION", "FUEL", "FUEL_ON", "OFFSET", "OFFSET_ON",
+    "DCTR_BACK", "ILS_STATION", "ILS_DCTR_STATION", "FUEL", "FUEL_ON", "TOP", "BELOW", "OFFSET", "OFFSET_ON",
 }
 local TEXTS = {TEXT1 = true, TEXT2 = true, TEXT3 = true, CSEL = true, HUD_TEXT = true, OFFSET = true}
 
@@ -103,11 +103,13 @@ function CF188_VorNav(sensor_data, log)
     ---------------------------------------------------------------------------
     local scale = 40
     local hud_data_shown = false
+    local tacan_shown = false -- its data has the top left corner
     function self.read_displays(hud, displays)
-        stock_course = nil
+        stock_course, tacan_shown = nil, false
         for _, text in ipairs(displays) do
             scale = tonumber(text:match("SCL/(%d+)")) or scale
             stock_course = tonumber(text:match("CSELData\n%s*(%d+)")) or stock_course
+            tacan_shown = tacan_shown or text:find("TACANBearingAndRange\n[^\n]*%d") ~= nil
         end
         hud_data_shown = (hud:match("HUD_RangeAndIdentification\n([^\n]*)") or ""):find("%w") ~= nil
     end
@@ -228,7 +230,13 @@ function CF188_VorNav(sensor_data, log)
 
         local brg = math.floor(bearing + 0.5) % 360
         local fuel
-        if vor.dme then
+        P.TOP:set(tacan_shown and 0 or 1)
+        P.BELOW:set(tacan_shown and 1 or 0)
+        if tacan_shown then
+            -- Beside TACAN there is only a narrow strip left of the rose.
+            set_text("TEXT1", string.format("V%03d°", brg))
+            set_text("TEXT2", vor.dme and string.format(vor.slant_nm < 99.95 and "/%.1f" or "/%.0f", vor.slant_nm) or "")
+        elseif vor.dme then
             set_text("TEXT1", string.format("%03d°/%5.1f", brg, vor.slant_nm))
             local s = speed > 5 and vor.ground_nm * 1852 / speed or 0
             set_text("TEXT2", s > 0 and s < 6000 and string.format("%d:%02d", math.floor(s / 60), math.floor(s % 60)) or "")

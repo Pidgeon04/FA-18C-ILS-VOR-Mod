@@ -21,7 +21,7 @@ Hornets had, fitted into the displays the DCS jet already has. Some pages and bu
 | **Waypoint by number** | Hold **WYPT**, type a number on the UFC, and the jet steps to that waypoint |
 | **Steering circle** (optional) | A circle on the HUD to fly into, as in the F-16. The real Hornet doesn't have it |
 
-The carrier ILS and TACAN still work. TACAN can stay on and tuned beside the VOR or the ILS.
+The carrier ILS and TACAN still work. TACAN can stay on beside the VOR or the ILS, and the HSI shows both.
 
 ## Install
 

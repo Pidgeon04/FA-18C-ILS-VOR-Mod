@@ -16,6 +16,9 @@ static_assert(sizeof(kNames) / sizeof(kNames[0]) == static_cast<int>(UfcButton::
               "button name table out of sync");
 
 constexpr double kErrorDisplaySeconds = 1.5;
+// ENT blinks the number once, as on the stock pages. How long DCS does it isn't known.
+constexpr double kBlinkSeconds = 0.25;
+constexpr double kConfirmSeconds = 0.75;  // with the blink; then the page goes on, e.g. to CRS
 constexpr double kTimeoutSeconds = 30.0;  // the UFC's own timer, NATOPS (Sept 2008) 24.1.3.15
 constexpr std::size_t kMaxDigits = 5;
 constexpr std::size_t kCourseDigits = 3;
@@ -32,6 +35,18 @@ bool is_key(UfcButton b, int& digit) {
         return true;
     }
     return false;
+}
+
+std::string frequency_text(double hz) {
+    char buf[16];
+    std::snprintf(buf, sizeof(buf), "%.2f", hz / 1e6);
+    return buf;
+}
+
+std::string course_text(int degrees) {
+    char buf[16];
+    std::snprintf(buf, sizeof(buf), "%03d", degrees);
+    return buf;
 }
 
 UfcPressResult forward(UfcButton b) {
@@ -88,6 +103,11 @@ void UfcIlsPage::show_error() {
     digits_.clear();
 }
 
+void UfcIlsPage::confirm(const std::string& value) {
+    confirmed_ = value;
+    confirm_time_left_ = kConfirmSeconds;
+}
+
 void UfcIlsPage::open_entry(Entry entry) {
     entry_ = entry;
     idle_ = 0.0;
@@ -137,6 +157,7 @@ UfcPressResult UfcIlsPage::press_entry(UfcButton b) {
 
 UfcPressResult UfcIlsPage::press(UfcButton b) {
     idle_ = 0.0;
+    confirm_time_left_ = 0.0;
     if (entry_ != Entry::None) {
         if (b == UfcButton::FuncILS) {  // back to the VOR/ILS page
             close();
@@ -226,6 +247,7 @@ UfcPressResult UfcIlsPage::press(UfcButton b) {
                     r.course_deg = ils_course_;
                     entering_ = false;
                     digits_.clear();
+                    confirm(course_text(ils_course_));
                 } else {
                     show_error();
                 }
@@ -241,6 +263,7 @@ UfcPressResult UfcIlsPage::press(UfcButton b) {
                         ils_course_ = -1;
                     }
                     digits_.clear();
+                    confirm(frequency_text(hz));
                 } else {
                     show_error();
                 }
@@ -259,6 +282,7 @@ UfcPressResult UfcIlsPage::press(UfcButton b) {
 void UfcIlsPage::tick(double dt) {
     idle_ = active() ? idle_ + dt : 0.0;
     if (idle_ >= kTimeoutSeconds) close();
+    if (confirm_time_left_ > 0.0) confirm_time_left_ -= dt;
     if (error_time_left_ > 0.0) {
         error_time_left_ -= dt;
         if (error_time_left_ < 0.0) error_time_left_ = 0.0;
@@ -294,10 +318,12 @@ UfcDisplay UfcIlsPage::display(const UfcReceiverStatus& s) const {
         d.scratch_left1 = "O";
         d.scratch_left2 = "N";
     }
+    if (confirm_time_left_ > 0.0) {
+        d.scratch_number = confirm_time_left_ > kConfirmSeconds - kBlinkSeconds ? "" : confirmed_;
+        return d;
+    }
     if (entering_ils_course()) {
-        char buf[16];
-        std::snprintf(buf, sizeof(buf), "%03d", ils_course_);
-        d.scratch_number = !digits_.empty() ? digits_ : ils_course_ >= 0 ? buf : "";
+        d.scratch_number = !digits_.empty() ? digits_ : ils_course_ >= 0 ? course_text(ils_course_) : "";
         return d;
     }
     if (entering_ && (!digits_.empty() || s.tuned_hz <= 0.0)) {
@@ -305,9 +331,7 @@ UfcDisplay UfcIlsPage::display(const UfcReceiverStatus& s) const {
         return d;
     }
     if (s.tuned_hz > 0.0) {
-        char buf[16];
-        std::snprintf(buf, sizeof(buf), "%.2f", s.tuned_hz / 1e6);
-        d.scratch_number = buf;
+        d.scratch_number = frequency_text(s.tuned_hz);
     }
     return d;
 }

@@ -101,6 +101,7 @@ private:
     void close_entry();
     UfcPressResult press_entry(UfcButton button);
     void show_error();
+    void confirm(const std::string& value);
 
     NavMode mode_ = NavMode::Ils;
     bool active_ = false;
@@ -113,6 +114,8 @@ private:
     Entry entry_ = Entry::None;
     std::string digits_;
     double error_time_left_ = 0.0;
+    std::string confirmed_;        // the number ENT took: blinks, then shows for a moment
+    double confirm_time_left_ = 0.0;
     double idle_ = 0.0;  // s since the last press
 };
 

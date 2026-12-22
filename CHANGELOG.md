@@ -8,7 +8,7 @@ The first release: an avionics upgrade for the DCS F/A-18C, based on the CF-18 b
 guide lists the differences. It holds everything built so far:
 
 - **Land ILS** on the UFC, HSI, HUD and ADI, using the map's own ILS stations.
-- **VOR** on the UFC, HSI and HUD, shown like TACAN. Both can be on and tuned at the same time.
+- **VOR** on the UFC, HSI and HUD, shown like TACAN. Both can be on and show on the HSI at the same time.
 - **Waypoint by number:** hold **WYPT** on the HSI DATA page and type it on the UFC.
 - **Steering circle** on the HUD, as in the F-16. The real Hornet doesn't have it, so it is optional: the installer
   asks if you want it.
@@ -18,7 +18,7 @@ guide lists the differences. It holds everything built so far:
 
 Known limits:
 
-- The VOR button on the HSI, the steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
+- VOR and TACAN data together on the HSI, the steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
   checked in the jet.
 - Servers that require unmodified files won't let you in while it is installed.
 
@@ -27,10 +27,11 @@ Changed since the last test build:
 - The steering circle is optional. Without it, the UFC doesn't ask for a course and options 3 and 4 are blank.
 - The ILS course line and `CSEL` are back on the HSI. A dot marks the ILS station, and the line runs through it. With the
   steering circle, they share one course with it.
-- VOR and TACAN no longer switch each other off. The HSI shows the data of the one you box. The button under `TCN`
+- VOR and TACAN no longer switch each other off. The HSI shows both, with one course line for the one you box. The button under `TCN`
   reads `ILS` or `VOR`, whichever the receiver is set to.
 - The carrier ILS coming on with `ACL` on the HSI switches the land ILS or VOR off, so the two are no longer drawn on
   top of each other.
+- The number blinks when you press **ENT** on the ILS and VOR pages, so you can see it was taken.
 - The ILS station dot, course line and `CSEL` have been flown, without the steering circle.
 
 ## Versions before the first release

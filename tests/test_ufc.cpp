@@ -236,6 +236,24 @@ int main() {
         CHECK(p.digits() == "11030");
     }
 
+    // ENT blinks the accepted number, VOR too. The next key ends it.
+    {
+        UfcIlsPage p;
+        UfcReceiverStatus s;
+        s.tuned_hz = 116900000.0;
+        p.press(UfcButton::FuncILS);
+        p.press(UfcButton::Opt1);
+        type(p, "11690");
+        CHECK(p.press(UfcButton::Enter).request == UfcRequest::Tune && p.display(s).scratch_number.empty());
+        p.tick(0.3);
+        CHECK(p.display(s).scratch_number == "116.90");
+        p.press(UfcButton::Opt1);
+        type(p, "11690");
+        p.press(UfcButton::Enter);
+        p.press(UfcButton::Opt1);
+        CHECK(p.display(s).scratch_number == "116.90");
+    }
+
     // ILS course and command steering: the course follows the frequency, and goes with it.
     {
         UfcIlsPage p;
@@ -248,11 +266,19 @@ int main() {
         type(p, "11030");
         CHECK(p.press(UfcButton::Enter).request == UfcRequest::Tune && p.entering_ils_course());
         auto d = p.display(s);
-        CHECK(d.cue[1] && d.cue[2] && !d.entering && d.scratch_number.empty());
+        CHECK(d.cue[1] && d.cue[2] && !d.entering && d.scratch_number.empty());  // blinks
+        p.tick(0.3);
+        CHECK(p.display(s).scratch_number == "110.30");
+        p.tick(0.6);
+        CHECK(p.display(s).scratch_number.empty() && p.entering_ils_course());  // ready for the course
         type(p, "1261");
         CHECK(p.display(s).scratch_number == "126");
         auto r = p.press(UfcButton::Enter);
         CHECK(r.request == UfcRequest::SetCourse && r.course_deg == 126 && p.ils_course() == 126);
+        CHECK(p.display(s).scratch_number.empty());
+        p.tick(0.3);
+        CHECK(p.display(s).scratch_number == "126");
+        p.tick(0.6);
         d = p.display(s);
         CHECK(!p.entering_ils_course() && !d.cue[2] && d.scratch_number == "110.30");
         p.press(UfcButton::Opt3);  // shows it until something is typed; a bad one changes nothing

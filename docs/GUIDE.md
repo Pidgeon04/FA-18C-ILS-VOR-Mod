@@ -210,8 +210,10 @@ Pressing another button on that display stops it.
 
 - **Land ILS or carrier ILS:** turning one on turns the other off. `ACL` on the HSI, the button at the bottom of the left
   side, turns the carrier ILS on as well, so leave it alone while you use the land ILS or VOR.
-- **VOR and TACAN** can both be on and tuned. The HSI shows the data and symbols of one of them: the one you boxed
-  last. Press **TCN** or **VOR** on the HSI to change over.
+- **VOR and TACAN** can both be on, and the HSI shows both. TACAN's data is at the top left, with the VOR's below it
+  (`V` and the bearing, the distance, the ident). Around the rose, TACAN has its arrow and the VOR a hexagon.
+- **One course line:** it belongs to the one you box. Boxing **TCN** unboxes **VOR** and the other way round, but both
+  stay on and tuned.
 - **VOR and ILS** share one receiver and one button on the HSI, which names the one in use. Pick it on the UFC with
   option button 1 or 2, then box it.
 - **Steering:** only one of TCN, WYPT and VOR can be boxed. The last one you press wins. ILS can be boxed together
@@ -226,7 +228,7 @@ Pressing another button on that display stops it.
 | Needle all the way to one side, no circle | You may have tuned the ILS of the other runway end |
 | Vertical needle only | You are outside the glideslope's area, or the runway has no glideslope |
 | No **ILS** button on the HSI | The receiver is on, and the HSI shows its main menu, not a sub-menu |
-| No VOR data on the HSI | VOR is on, **VOR** is boxed on the HSI, and you are high and close enough |
+| No VOR data on the HSI | VOR is on and tuned, and you are high and close enough |
 | No carrier ILS needles | The mission's carrier has "Activate ICLS" set, and you are on its channel |
 | UFC **ILS** opens the stock page | A DCS update may have undone the mod. Close DCS and run `Install.cmd` again |
 | A server won't let you in | It requires unmodified files. Uninstall the mod first |
@@ -241,7 +243,9 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | Land ILS, needles, course entry, steering circle | Flown on 0.11.0 |
 | Carrier ILS beside the land ILS | Flown |
 | VOR on the UFC, HSI and HUD | Flown |
-| VOR and TACAN on together, and VOR on the HSI's `ILS` button | Not checked |
+| VOR on the HSI's `ILS` button, and TACAN staying on beside it | Flown on 0.12.0 |
+| VOR and TACAN data on the HSI at the same time | Not checked |
+| Number blinking after **ENT** on the ILS and VOR pages | Not checked |
 | Waypoint by number | Flown |
 | ILS button on the centre display and right DDI | Flown |
 | ILS button on the left DDI | Not checked |
@@ -263,7 +267,7 @@ same use, not the same picture.
 |---|---|---|
 | Buttons down the left side | `TCN`, `VOR`, `ILS`, `DME` and `VEC`, all at the same time | `TCN`, and one button that reads `ILS` or `VOR`, whichever the receiver is set to. The others are taken: DCS uses them for `MODE`, `VEC` and `ACL`, the carrier's automatic landing |
 | Distance | Turned on with `DME` | Shows by itself |
-| TACAN and VOR data | We don't know what shows when both are on | One at a time: the one boxed last, like the F-16's `TCN` and `NAV` modes |
+| TACAN and VOR data | We don't know what shows when both are on | Both, with one course line for the one you box |
 
 Other differences:
 
