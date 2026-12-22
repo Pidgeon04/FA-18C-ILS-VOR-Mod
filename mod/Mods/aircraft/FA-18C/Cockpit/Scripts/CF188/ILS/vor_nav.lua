@@ -129,8 +129,8 @@ function CF188_VorNav(sensor_data, log)
         last_x, last_z = x, z
     end
 
-    -- Ground track (magnetic, degrees) and ground speed (m/s).
-    function self.motion() return (track + variation) % 360, speed end
+    -- Ground track (magnetic, degrees), ground speed (m/s), and the track on the map's grid.
+    function self.motion() return (track + variation) % 360, speed, track end
 
     -- Fuel left on reaching the station at the present speed and fuel flow, lb (nil = unknown).
     local LB_PER_KG = 2.20462

@@ -32,6 +32,8 @@ Changed since the last test build:
 - The carrier ILS coming on with `ACL` on the HSI switches the land ILS or VOR off, so the two are no longer drawn on
   top of each other.
 - The number blinks when you press **ENT** on the ILS and VOR pages, so you can see it was taken.
+- Back course approaches: `BC` on the HUD, a needle you steer towards as usual, and left and right steering from the
+  circle, if it is installed.
 - The ILS station dot, course line and `CSEL` have been flown, without the steering circle.
 
 ## Versions before the first release

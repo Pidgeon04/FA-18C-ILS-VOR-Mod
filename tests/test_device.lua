@@ -289,6 +289,24 @@ pos = {7000, 300, 0}; run(0.1); expect("CF188_ILS_MARKER_ON", 1); expect("CF188_
 pos = {4000, 90, 0}; run(0.1); expect("CF188_ILS_MARKER", "MM")
 pos = {-9000, 600, 0}; run(0.1); expect("CF188_ILS_MARKER_ON", 0) -- back course: localizer only
 expect("CF188_ILS_LOC_VALID", 1); expect("CF188_ILS_GS_VALID", 0)
+-- Back course (localizer at the origin, front course 180 grid, so flown in on 0 from the south).
+-- Flying in, the needle is corrected and BC shows; the circle takes either course and flies it.
+for _, typed in ipairs({"168", "348"}) do
+    if param.CF188_UFC_ACTIVE == 0 then ufc("FuncSwILS") end
+    ufc("OptSw3"); for k in typed:gmatch("%d") do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); assert(core_course() == tonumber(typed))
+    fly({-16000, 600, 600}, 0, 1); expect("CF188_ILS_MARKER_ON", 1); expect("CF188_ILS_MARKER", "BC"); expect("CF188_ILS_CMD_SHOW", 1)
+    -- East of the centreline flying north is right of it: needle and circle to the left.
+    assert(param.CF188_ILS_LOC > 0.2, "corrected: " .. param.CF188_ILS_LOC); assert(param.CF188_ILS_CMD_X < 0)
+    local heading, climb = fly({-16000, 600, 600}, 0, 150)
+    assert(math.abs(heading) < 1.5 and math.abs(pos[3]) < 25, string.format("back course: heading %.1f, %.0f m off", heading, pos[3]))
+    assert(climb == 0); expect("CF188_ILS_CMD_TICK", 0); expect("CF188_ILS_CMD_CROSS", 0); expect("CF188_ILS_GS_VALID", 0)
+    assert(math.abs(param.CF188_ILS_CMD_CARET) < 2)
+end
+-- Flying out on that side the needle was right already. No cue, no circle.
+fly({-9000, 600, -400}, 180, 1); expect("CF188_ILS_MARKER_ON", 0); expect("CF188_ILS_CMD_SHOW", 0); assert(param.CF188_ILS_LOC > 0.2)
+-- Unboxed: no cue.
+fly({-9000, 600, 0}, 0, 1); expect("CF188_ILS_MARKER_ON", 1); pb4(186); run(0.1); expect("CF188_ILS_MARKER_ON", 0); pb4(186)
+if param.CF188_UFC_ACTIVE == 0 then ufc("FuncSwILS") end; ufc("OptSw3"); for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT")
 pos = approach; stock_hud = "---\nHUD_RangeAndIdentification\n 20.1 LSV\n"; run(0.5); expect("CF188_ILS_HUD_TEXT_ON", 0)
 stock_hud = ""; run(3)
 pb4(186); expect("CF188_ILS_HUD", 0); expect("CF188_ILS_HUD_TEXT_ON", 0)

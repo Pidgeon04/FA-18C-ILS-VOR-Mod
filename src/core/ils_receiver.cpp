@@ -104,7 +104,7 @@ ReceiverOutput IlsReceiver::evaluate(const IlsStation& s, const Vec3& ac,
 
     // The antenna radiates the same pattern backwards. Which side is "right" stays that of the
     // front course, so flying the back course inbound the needle reads the wrong way round, as
-    // it does on a receiver without a back course setting.
+    // it does on a receiver without a back course setting. ILS/ils_device.lua corrects that.
     o.back_course = along_out < 0.0;
     const double loc_angle = rad2deg(std::atan2(cross_right, std::fabs(along_out)));  // -90..90
     o.loc_angle_deg = loc_angle;

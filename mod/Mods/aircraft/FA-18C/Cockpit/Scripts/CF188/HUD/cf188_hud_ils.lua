@@ -5,8 +5,9 @@
 -- velocity vector. Ours are driven by CF188/ILS/ils_device.lua:
 --   CF188_ILS_HUD        1 = needles wanted (land ILS on and boxed on the HSI)
 --   CF188_ILS_LOC_VALID  1 = localizer usable,  CF188_ILS_LOC  -1..+1, + = right of course
+--                        (on the back course: right of the way in, see ils_device.lua)
 --   CF188_ILS_GS_VALID   1 = glideslope usable, CF188_ILS_GS   -1..+1, + = above glide path
---   CF188_ILS_HUD_TEXT  " 2.1 ILU", CF188_ILS_MARKER  "OM"/"MM", each shown by its _ON parameter
+--   CF188_ILS_HUD_TEXT  " 2.1 ILU", CF188_ILS_MARKER  "OM"/"MM"/"BC", each shown by its _ON parameter
 -- Fly to the needles: right of course puts the vertical needle left of the velocity
 -- vector, above the glide path puts the horizontal needle below it.
 

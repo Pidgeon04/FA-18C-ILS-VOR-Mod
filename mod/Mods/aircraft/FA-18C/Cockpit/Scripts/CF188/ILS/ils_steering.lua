@@ -6,6 +6,8 @@
 --           glideslope has been met; until then it stays level with the velocity vector.
 --   tick    on top of the circle: up and down steering is on. An X over it: glideslope lost.
 --   caret   under the heading scale: ground track to the typed course, so wind is allowed for.
+-- Flying in on the back course (out.back_inbound) it steers left and right only. The course may be
+-- the runway's ILS course or the one flown in on.
 -- As in the F-16 all of it follows the course the pilot typed, right or wrong. The needles don't.
 -- How strongly the circle steers is our own choice; the F-16's numbers aren't published.
 --
@@ -39,19 +41,25 @@ function CF188_IlsSteering()
         local right = out.ground_nm * 1852 * math.sin(math.rad(out.loc_deg))
         local intercept = limit(math.deg(math.atan(right / (speed * LOC_TIME))), INTERCEPT_MAX)
         local above = out.gs_nm * 1852 * math.sin(math.rad(out.gs_deg))
+        if out.back_inbound then return wrap180(course - intercept - track), 0 end
         local down = out.glide_deg + math.deg(math.atan(above / (speed * GS_TIME)))
         return wrap180(course - intercept - track), -math.max(0, math.min(STEEPEST, down)) - path
     end
 
     -- on: ILS boxed and STRG on; course: as typed, nil until then
     function self.update(dt, on, out, course, track, path, speed)
-        local show = on and course and out and out.loc_valid and not out.back_course and speed > 5
+        local show = on and course and out and out.loc_valid and (out.back_inbound or not out.back_course) and speed > 5
         P.SHOW:set(show and 1 or 0)
         if not show then
             shown, met = false, false
             P.TICK:set(0)
             P.CROSS:set(0)
             return
+        end
+        if out.back_inbound then
+            met = false
+            -- out.course_deg is on the map's grid, close enough to magnetic to tell the two ends apart.
+            if math.abs(wrap180(course - out.course_deg)) < 90 then course = wrap180(course + 180) end
         end
         if out.gs_valid and math.abs(out.gs) <= CAPTURE then met = true end
         local turn, climb = self.solve(out, course, track, path, speed)

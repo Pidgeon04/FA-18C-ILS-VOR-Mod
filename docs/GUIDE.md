@@ -24,7 +24,7 @@ The mod is an avionics upgrade for the DCS F/A-18C, based on the CF-18. It isn't
 | **ILS** | Radio signals from a runway that show you the way down to it |
 | **Localizer** | The left/right part of the ILS |
 | **Glideslope** | The up/down part of the ILS |
-| **Back course** | The localizer's signal at the far end of the runway. It has no glideslope |
+| **Back course** | The localizer's signal at the far end of the runway. It has no usable glideslope |
 | **VOR** | A radio beacon on the ground. It gives you a bearing and a course to fly |
 | **UFC** | The keypad below the HUD |
 | **Scratchpad** | The top line of the UFC, where your typing appears |
@@ -117,7 +117,7 @@ It appears when **all** of these are true:
 - You have set a course: with `CRS` on the UFC, or as `CSEL` on the HSI. A new frequency stops the circle until you
   set the course again.
 - `STRG` has a `:` beside it.
-- You receive the localizer, and you aren't on the back course.
+- You receive the localizer. On the back course you must be flying in, and the circle then steers left and right only.
 
 A small caret under the heading scale shows where the course is, compared with the direction you are moving over
 the ground. Wind is allowed for.
@@ -151,8 +151,15 @@ through the ILS station. A dot marks the station. You see them while **ILS** is 
 
 If you fly towards the runway from the wrong end, you are on the back course:
 
-- There is no glideslope and no steering circle.
-- The vertical needle is reversed. Steer **away** from it.
+- `BC` shows at the lower right of the HUD, below the distance and ident.
+- **Steer towards the vertical needle, as usual.** The mod corrects it while you fly in. Real jets such as the Navy's
+  T-45A leave it reversed.
+- There is no glideslope. Descend by altitude and distance.
+- The needle is more sensitive than usual, because the antenna stands at your end of the runway. The correction ends
+  as you pass the antenna, just before the runway, so look outside by then.
+- For the line on the HSI, set the runway's normal ILS course. On a runway with ILS course 126 you fly in on 306, and set
+  126. If you set 306, the line is in the same place, with its arrow the other way.
+- The steering circle, if you installed it, takes either of the two courses. It steers left and right only.
 
 If you didn't mean to be there, tune the ILS for the end you are landing on.
 
@@ -224,7 +231,7 @@ Pressing another button on that display stops it.
 | Problem | Check |
 |---|---|
 | No needles | `ON` is in the scratchpad, the frequency is right, **ILS** is boxed on the HSI, and you are in range |
-| Needles, but no circle | You chose it in the installer (the UFC then shows `CRS` and `STRG`), you typed a course, `STRG` has a `:`, and you aren't on the back course |
+| Needles, but no circle | You chose it in the installer (the UFC then shows `CRS` and `STRG`), you typed a course, and `STRG` has a `:` |
 | Needle all the way to one side, no circle | You may have tuned the ILS of the other runway end |
 | Vertical needle only | You are outside the glideslope's area, or the runway has no glideslope |
 | No **ILS** button on the HSI | The receiver is on, and the HSI shows its main menu, not a sub-menu |
@@ -253,7 +260,7 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | ILS station dot, course line and `CSEL` on the HSI | Flown on 0.12.0, without the steering circle |
 | The same, with the steering circle | Not checked |
 | Marker beacon cues | Not checked |
-| Flying a back course all the way in | Not checked |
+| Flying a back course all the way in, with `BC` and the corrected needle | Not checked |
 
 Version 0.12.0 makes the steering circle optional, and shows the ILS course line on the HSI. It also lets
 VOR and TACAN be on together.
@@ -273,4 +280,5 @@ Other differences:
 
 - The optional steering circle, `CRS` and `STRG` come from the F-16. The real UFC page only has `VOR` and `ILS`.
 - `ICLS` on option 5 is our addition, so one page reaches both the land and the carrier ILS.
-- How strongly the circle steers, the `OM` cue and the reversed back course needle are our own choices.
+- How strongly the circle steers, and the `OM` cue, are our own choices.
+- `BC` and the corrected back course needle are our additions, to make it easier to fly.

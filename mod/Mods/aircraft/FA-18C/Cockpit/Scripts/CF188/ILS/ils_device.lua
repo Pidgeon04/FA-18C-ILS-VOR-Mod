@@ -99,8 +99,9 @@ local function publish_hud_data(out, steering, stock_data_shown)
     P.CF188_ILS_HUD_TEXT:set(received and string.format("%5.1f %s", out.dme_nm, out.ident) or "-")
     P.CF188_ILS_HUD_TEXT_ON:set(received and not stock_data_shown and 1 or 0)
     local marker = steering and out and out.marker or ""
-    P.CF188_ILS_MARKER:set(marker ~= "" and marker or "-")
-    P.CF188_ILS_MARKER_ON:set(marker ~= "" and 1 or 0)
+    local cue = marker ~= "" and marker or steering and out and out.back_inbound and "BC" or ""
+    P.CF188_ILS_MARKER:set(cue ~= "" and cue or "-")
+    P.CF188_ILS_MARKER_ON:set(cue ~= "" and 1 or 0)
     if marker ~= last_marker and marker ~= "" then
         log(string.format("%s marker, %.1f NM from %s", MARKER_NAMES[marker], out.dme_nm, out.found and out.ident or "no station"))
     end
@@ -681,6 +682,25 @@ end
 local sample_timer = 0
 local last_y
 
+-- Back course flown in towards the runway: left and right are those of the front course, so the
+-- needle would read reversed. The user wants it corrected, with BC on the HUD (the Navy's T-45A
+-- leaves it reversed). Flying out on that side the needle is right as it is.
+local back_inbound = false
+local function correct_back_course(out)
+    local _, speed, track = vor.motion()
+    local was = back_inbound
+    back_inbound = false
+    if out and out.loc_valid and out.back_course and speed > 5 then
+        local off = math.abs((track - out.course_deg) % 360 - 180) -- 0 = straight in on the back course
+        back_inbound = off < (was and 100 or 80) -- so that it can't flicker when flying across
+    end
+    if out then
+        out.back_inbound = back_inbound
+        if back_inbound then out.loc, out.loc_deg = -out.loc, -out.loc_deg end
+    end
+    if back_inbound ~= was then log(back_inbound and "back course inbound: needle corrected" or "back course left") end
+end
+
 local function update_ils_steering(out, y)
     local track, speed = vor.motion()
     local path = last_y and speed > 5 and math.deg(math.atan((y - last_y) / UPDATE_DT / speed)) or 0
@@ -693,6 +713,7 @@ function update()
     if not core then return end
     local x, y, z = sensor_data.getSelfCoordinates()
     local out = core.update(UPDATE_DT, x, y, z)
+    correct_back_course(out)
     last_out = out
     icls.update(UPDATE_DT)
     watch_hsi_button() -- before sampling, so a press is judged on what was on screen before it
