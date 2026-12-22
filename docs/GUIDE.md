@@ -157,7 +157,7 @@ If you didn't mean to be there, tune the ILS for the end you are landing on.
 1. On the UFC, press **ILS**, then option button 1, **VOR**. Type the frequency and press **ENT**.
 2. If `ON` isn't in the scratchpad, press **ON/OFF**. The HSI shows the station's bearing, distance, time to go
    and ident at the top left, with a `V`. A hexagon marks the station if it is on the map scale.
-3. On the HSI, press the button beside **VOR**, where **TCN** normally is. It gets a box, and the course line and
+3. On the HSI, press the button beside **VOR**, at the bottom of the left side. It gets a box, and the course line and
    HUD arrow appear.
 4. Set the course with the cockpit's course switch. One press is 1°, and holding it turns faster.
 5. Turn towards the HUD arrow until it sits on the velocity vector. You are then on the course line. The dots
@@ -191,7 +191,10 @@ Pressing another button on that display stops it.
 | Show the needles | Box **ILS** on the HSI | Box **ILS** on the HSI |
 
 - **Land ILS or carrier ILS:** turning one on turns the other off. Always switch the carrier ILS from its own UFC page.
-- **VOR or TACAN:** turning one on turns the other off. Both keep their frequency or channel.
+- **VOR and TACAN** can both be on and tuned. The HSI shows the data and symbols of one of them: the one you boxed
+  last. Press **TCN** or **VOR** on the HSI to change over.
+- **VOR and ILS** share one receiver. Both buttons are on the HSI while it is on. Pressing the other one switches the
+  receiver over and boxes it.
 - **Steering:** only one of TCN, WYPT and VOR can be boxed. The last one you press wins. ILS can be boxed together
   with TCN or WYPT.
 
@@ -204,7 +207,7 @@ Pressing another button on that display stops it.
 | Needle all the way to one side, no circle | You may have tuned the ILS of the other runway end |
 | Vertical needle only | You are outside the glideslope's area, or the runway has no glideslope |
 | No **ILS** button on the HSI | The receiver is on, and the HSI shows its main menu, not a sub-menu |
-| No VOR data on the HSI | VOR is selected and on, and you are high and close enough. Turning TACAN on turns VOR off |
+| No VOR data on the HSI | VOR is on, **VOR** is boxed on the HSI, and you are high and close enough |
 | No carrier ILS needles | The mission's carrier has "Activate ICLS" set, and you are on its channel |
 | UFC **ILS** opens the stock page | A DCS update may have undone the mod. Close DCS and run `Install.cmd` again |
 | A server won't let you in | It requires unmodified files. Uninstall the mod first |
@@ -219,7 +222,7 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | Land ILS, needles, course entry, steering circle | Flown on 0.11.0 |
 | Carrier ILS beside the land ILS | Flown |
 | VOR on the UFC, HSI and HUD | Flown |
-| VOR and TACAN switching each other off | Flown |
+| VOR and TACAN on together, and the VOR button on the HSI | Not checked |
 | Waypoint by number | Flown |
 | ILS button on the centre display and right DDI | Flown |
 | ILS button on the left DDI | Not checked |
@@ -228,8 +231,8 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | Marker beacon cues | Not checked |
 | Flying a back course all the way in | Not checked |
 
-Version 0.12.0 makes the steering circle optional, and without it shows the ILS course line on the HSI. That
-version hasn't been flown yet.
+Version 0.12.0 makes the steering circle optional, and without it shows the ILS course line on the HSI. It also lets
+VOR and TACAN be on together. That version hasn't been flown yet.
 
 ## How it differs from the real CF-18
 
@@ -238,9 +241,9 @@ same use, not the same picture.
 
 | On the HSI | Real jet | This mod |
 |---|---|---|
-| Buttons down the left side | `TCN`, `VOR`, `ILS`, `DME` and `VEC`, all at the same time | `TCN` and `VOR` share one button: `VOR` takes it while the VOR is on. `ILS` appears while it is on |
+| Buttons down the left side | `TCN`, `VOR`, `ILS`, `DME` and `VEC`, all at the same time | `TCN`, `ILS` and `VOR` together while the VOR/ILS receiver is on, with DCS's `MODE` and `VEC` in between |
 | Distance | Turned on with `DME` | Shows by itself |
-| `VEC` | Has a button | Not in the mod |
+| TACAN and VOR data | We don't know what shows when both are on | One at a time: the one boxed last, like the F-16's `TCN` and `NAV` modes |
 
 Other differences:
 

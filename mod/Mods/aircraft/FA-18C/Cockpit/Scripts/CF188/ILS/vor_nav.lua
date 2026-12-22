@@ -160,7 +160,7 @@ function CF188_VorNav(sensor_data, log)
         return deviation
     end
 
-    -- vor: output of core.update_vor; on: VOR powered and in TACAN's place; boxed: selected on the HSI
+    -- vor: output of core.update_vor; on: VOR powered and shown in TACAN's place; boxed: selected on the HSI
     -- ils: nil unless ILS is boxed and the F-16 style steering circle, which has a course of its own, isn't installed: {out = output of core.update, received =, stock_steers = TCN or
     -- WYPT is boxed as well}. ILS has the selected course and its line through the localizer in
     -- common with VOR, and nothing else: its needles follow the localizer, whatever the course.

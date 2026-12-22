@@ -75,6 +75,8 @@ public:
     void close();
 
     NavMode mode() const { return mode_; }
+    // VOR or ILS picked on the HSI instead of here. What was being typed for the other is dropped.
+    void select_mode(NavMode mode);
     bool active() const { return active_ || entry_ != Entry::None; }
     bool entering_frequency() const { return entering_ && !course_field_; }
     bool entering_ils_course() const { return entering_ && course_field_; }

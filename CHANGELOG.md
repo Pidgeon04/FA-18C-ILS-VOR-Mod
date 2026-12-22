@@ -8,7 +8,7 @@ The first release: an avionics upgrade for the DCS F/A-18C, based on the CF-18 b
 guide lists the differences. It holds everything built so far:
 
 - **Land ILS** on the UFC, HSI, HUD and ADI, using the map's own ILS stations.
-- **VOR** on the UFC, HSI and HUD, shown like TACAN.
+- **VOR** on the UFC, HSI and HUD, shown like TACAN. Both can be on and tuned at the same time.
 - **Waypoint by number:** hold **WYPT** on the HSI DATA page and type it on the UFC.
 - **Steering circle** on the HUD, as in the F-16. The real Hornet doesn't have it, so it is optional: the installer
   asks if you want it.
@@ -17,7 +17,7 @@ guide lists the differences. It holds everything built so far:
 
 Known limits:
 
-- The ILS course line, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
+- The VOR button and the ILS course line on the HSI, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
   checked in the jet.
 - Servers that require unmodified files won't let you in while it is installed.
 
@@ -25,6 +25,8 @@ Changed since the last test build:
 
 - The steering circle is optional. Without it, the UFC doesn't ask for a course and options 3 and 4 are blank.
 - Without the steering circle, the ILS course line and `CSEL` are back on the HSI.
+- VOR and TACAN no longer switch each other off. `TCN`, `ILS` and `VOR` each have their own button on the HSI, which
+  shows the data of the one you box.
 - This version itself hasn't been flown. The last one flown is 0.11.0.
 
 ## Versions before the first release

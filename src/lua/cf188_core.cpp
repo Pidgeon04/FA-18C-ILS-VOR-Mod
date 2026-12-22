@@ -16,6 +16,7 @@
 //   core.set_power(bool)                   one switch for both; the UFC page's mode decides
 //                                          which receiver runs
 //   core.mode()                            -> "VOR"|"ILS"
+//   core.select_mode("VOR"|"ILS")          picked on the HSI; the UFC page follows
 //   core.tune_vor(frequency_hz)
 //   core.tune(frequency_hz)
 //   core.tuned()                           -> frequency_hz
@@ -362,6 +363,13 @@ int l_ufc_waypoint_open(lua_State* L) {
     return 1;
 }
 
+int l_select_mode(lua_State* L) {
+    const std::string mode = luaL_checkstring(L, 1);
+    if (mode != "VOR" && mode != "ILS") return luaL_error(L, "select_mode: unknown mode '%s'", lua_tostring(L, 1));
+    ufc_page().select_mode(mode == "VOR" ? cf188::NavMode::Vor : cf188::NavMode::Ils);
+    return 0;
+}
+
 // Whether the pilot chose command steering when installing.
 int l_set_steering_installed(lua_State* L) {
     ufc_page().set_steering_installed(lua_toboolean(L, 1) != 0);
@@ -415,6 +423,7 @@ const luaL_Reg kFunctions[] = {
     {"add_marker", l_add_marker},
     {"set_power", l_set_power},
     {"mode", l_mode},
+    {"select_mode", l_select_mode},
     {"tune_vor", l_tune_vor},
     {"update_vor", l_update_vor},
     {"tune", l_tune},

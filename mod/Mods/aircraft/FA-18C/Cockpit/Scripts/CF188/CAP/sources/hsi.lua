@@ -28,7 +28,7 @@ end
 
 local function read_main(tree, state)
     -- Unlike the page itself these buttons go away in a sub-menu, so only now do they say anything.
-    -- The stock TCN button is under one of our placeholders, the stock ILS button is not under ours.
+    -- The stock ILS button is not under ours.
     state.set("hsi.tcn_boxed", tree:find("TCN_1_box") ~= nil)
     state.set("hsi.wypt_boxed", tree:find("WYPT_1_box") ~= nil)
     state.set("hsi.icls_boxed", tree:find("ILS_1_box", nil, "CF188_") ~= nil)

@@ -20,7 +20,7 @@ Made from `CF188/CAP/registry` by `lua5.1 tools/registry.lua doc`. Don't edit it
 | [Bring the HSI up on a display](#hsishow) | Not built | script |
 | [Set the map scale to a given range](#hsiscale) | Not built | script |
 | [Know what is boxed: TCN, WYPT, carrier ILS, land ILS, VOR; and the selected course](#hsiread_boxes) | Built, passes the tests, not flown | script |
-| [Keep only one of TCN and VOR boxed](#hsione_steering_box) | Works, flown | flown |
+| [Keep only one of TCN, WYPT and VOR boxed](#hsione_steering_box) | Built, passes the tests, not flown | flown |
 | [Our own symbols and buttons on the HSI](#hsiown_drawing) | Works, flown | flown |
 
 ## hsi.select_waypoint
@@ -195,7 +195,7 @@ Know what is boxed: TCN, WYPT, carrier ILS, land ILS, VOR; and the selected cour
 
 ## hsi.one_steering_box
 
-Keep only one of TCN and VOR boxed. Works, flown.
+Keep only one of TCN, WYPT and VOR boxed. Built, passes the tests, not flown.
 
 - **Stands on:**
   - Verified `read.ampcd`: list_indication(4): the text of the AMPCD's page
@@ -205,7 +205,7 @@ Keep only one of TCN and VOR boxed. Works, flown.
 - **Readback:** The stock box is gone from the page
 - **If it can't:** One try, then it is left alone until the box is seen off
 - **Tests:** `cockpit_device`
-- **In the jet:** TCN flown on the AMPCD. Still open: WYPT, and the DDIs
+- **In the jet:** Box TCN, then VOR: the TCN box goes. The same with WYPT, and on the DDIs
 
 ## hsi.own_drawing
 
@@ -218,7 +218,7 @@ Our own symbols and buttons on the HSI. Works, flown.
 - **Readback:** Our elements are listed by list_indication
 - **If it can't:** Without our device the stock page shows as usual
 - **Tests:** `hsi_stock_page`, `cockpit_device`
-- **In the jet:** ILS and VOR buttons flown on the AMPCD. Still open: the DDIs
+- **In the jet:** ILS button flown on the AMPCD. Still open: VOR at button 1, and the DDIs
 
 ## Interfaces
 

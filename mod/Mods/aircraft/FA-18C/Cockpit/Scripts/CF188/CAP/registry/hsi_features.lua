@@ -97,14 +97,14 @@ return {features = {
         fallback = "Keeps the last state while the main menu is not shown",
         tests = {"capabilities"},
         flight_test = "Box and unbox TCN, WYPT and the carrier ILS: dcs.log must follow each"},
-    {id = "hsi.one_steering_box", kind = "command", state = "flown",
-        title = "Keep only one of TCN and VOR boxed",
+    {id = "hsi.one_steering_box", kind = "command", state = "tested",
+        title = "Keep only one of TCN, WYPT and VOR boxed",
         interfaces = {"read.ampcd", "element.tcn_box", "press.ampcd_steering"},
         functions = {{"ILS/stock_steering.lua", "CF188_StockSteering"}},
         readback = "The stock box is gone from the page",
         fallback = "One try, then it is left alone until the box is seen off",
         tests = {"cockpit_device"},
-        flight_test = "TCN flown on the AMPCD. Still open: WYPT, and the DDIs"},
+        flight_test = "Box TCN, then VOR: the TCN box goes. The same with WYPT, and on the DDIs"},
 
     ------------------------------------------------------------------------------- Drawing
     {id = "hsi.own_drawing", kind = "draw", state = "flown",
@@ -114,5 +114,5 @@ return {features = {
         readback = "Our elements are listed by list_indication",
         fallback = "Without our device the stock page shows as usual",
         tests = {"hsi_stock_page", "cockpit_device"},
-        flight_test = "ILS and VOR buttons flown on the AMPCD. Still open: the DDIs"},
+        flight_test = "ILS button flown on the AMPCD. Still open: VOR at button 1, and the DDIs"},
 }}

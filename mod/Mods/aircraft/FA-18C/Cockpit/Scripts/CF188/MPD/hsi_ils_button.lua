@@ -1,12 +1,11 @@
 -- CF-188: draws the ILS and VOR buttons on the HSI main menu, in the style of the stock ones.
--- ILS is at button 4, where the stock carrier ILS button is: that one only shows while the
--- carrier ILS is on, and the two are never on together. VOR takes the place of TCN at button 5
--- (hsi_stock.lua moves TCN away), as only one of the two can steer.
---   CF188_ILS_POWER       1 = on, ILS selected
---   CF188_ILS_BOXED       1 = selected for steering (box shown)
---   CF188_HSI_VOR_BUTTON  1 = VOR on, and TACAN not switched on after it
---   CF188_VOR_BOXED       1 = selected for steering (box shown)
--- ils_device.lua looks for the element names CF188_HSI_ILS_On and CF188_HSI_VOR_On to know the
+-- As on the real CF-18, TCN, VOR and ILS are on the page together. Both of ours show while the
+-- VOR/ILS receiver is on, whichever of the two it is set to. ILS is at button 4, where the stock
+-- carrier ILS button is: that one only shows while the carrier ILS is on, and the two are never
+-- on together. VOR is at button 1, which the stock main menu leaves empty.
+--   CF188_NAV_POWER       1 = receiver on
+--   CF188_ILS_BOXED, CF188_VOR_BOXED  1 = selected for steering (box shown)
+-- ils_device.lua looks for the element name CF188_HSI_ILS_On to know the
 -- buttons are on screen, and stock_steering.lua for CF188_HSI_ILS_Menu.
 
 local function param_root(name, parent, param)
@@ -27,12 +26,12 @@ function cf188_add_hsi_ils_button(suffix)
     addPlaceholder(menu, {0, 0}, nil, {{"MPD_HSI_PB_Label_Main_PB_1_5", 0}})
 
     for _, b in ipairs({
-        {4, "ILS", "CF188_ILS_POWER", "CF188_ILS_BOXED"},
-        {5, "VOR", "CF188_HSI_VOR_BUTTON", "CF188_VOR_BOXED"},
+        {4, "ILS", "CF188_ILS_BOXED"},
+        {1, "VOR", "CF188_VOR_BOXED"},
     }) do
-        local number, label, shown, is_boxed = unpack(b)
+        local number, label, is_boxed = unpack(b)
         local on = "CF188_HSI_" .. label .. "_On" .. suffix
-        param_root(on, menu, shown)
+        param_root(on, menu, "CF188_NAV_POWER")
         add_PB_label(number, {label, on})
         local boxed = "CF188_HSI_" .. label .. "_Boxed" .. suffix
         param_root(boxed, on, is_boxed)

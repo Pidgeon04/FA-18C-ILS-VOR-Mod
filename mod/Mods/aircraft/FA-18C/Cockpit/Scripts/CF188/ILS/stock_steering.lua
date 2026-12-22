@@ -2,9 +2,8 @@
 -- step with VOR.
 --
 -- NATOPS: TACAN and waypoint steering exclude each other, selecting one deselects the other;
--- ILS steering can be combined with either. VOR joins that group, and takes over the TCN
--- button. The stock avionics don't know about that and still box TCN when button 5 is pressed,
--- so each time that happens this presses it once more to take the box off again.
+-- ILS steering can be combined with either. VOR joins that group. The stock avionics don't know
+-- about that, so when the pilot boxes VOR this presses the boxed one once more to take its box off.
 --
 -- dofile'd by ils_device.lua; defines the global CF188_StockSteering.
 
@@ -17,11 +16,11 @@ function CF188_StockSteering(press, log)
     local display           -- a display with the HSI main page on it right now
     local clearing          -- {name, display, time, down}: a box being taken off
     local gave_up = {}      -- name -> true until that box is seen off
-    local clear_wypt = false
+    local clear             -- the box to take off: "TCN" or "WYPT"
     local quiet = 0         -- time since the pilot let go of the buttons
 
-    -- texts: list_indication() of each display. Returns true if WYPT was boxed since the last
-    -- look. Without an HSI main page to read, the last state stands.
+    -- texts: list_indication() of each display. Returns the one that was boxed since the
+    -- last look, if any. Without an HSI main page to read, the last state stands.
     function self.sample(texts)
         display = nil
         for i, text in ipairs(texts) do
@@ -35,15 +34,19 @@ function CF188_StockSteering(press, log)
                 for name in pairs(BUTTON) do
                     if not state[name] then gave_up[name] = nil end
                 end
-                if not state.WYPT then clear_wypt = false end
-                return old.known and state.WYPT and not old.WYPT
+                if clear and not state[clear] then clear = nil end
+                for name in pairs(BUTTON) do
+                    if old.known and state[name] and not old[name] then return name end
+                end
+                return
             end
         end
-        return false
     end
 
     -- VOR was boxed or unboxed by the pilot.
-    function self.vor_boxed(boxed) clear_wypt = boxed and state.WYPT or false end
+    function self.vor_boxed(boxed) clear = boxed and (state.TCN and "TCN" or state.WYPT and "WYPT") or nil end
+
+    function self.tcn_boxed() return state.TCN or false end
 
     -- True while we are working a button, which looks the same as the pilot doing it.
     function self.busy() return clearing ~= nil end
@@ -51,8 +54,8 @@ function CF188_StockSteering(press, log)
     -- True while TCN or WYPT is boxed: the course switch then turns the stock course.
     function self.stock_steers() return state.TCN or state.WYPT or false end
 
-    -- vor_button: VOR has button 5, so TCN must not be boxed; held: the pilot is on a button.
-    function self.update(dt, vor_button, held)
+    -- held: the pilot is on a button.
+    function self.update(dt, held)
         if clearing then
             clearing.time = clearing.time + dt
             if clearing.down then
@@ -72,7 +75,7 @@ function CF188_StockSteering(press, log)
         end
         quiet = held and 0 or quiet + dt
         if quiet < WAIT or not display then return end
-        local name = vor_button and state.TCN and "TCN" or clear_wypt and "WYPT"
+        local name = clear
         if not name or gave_up[name] then return end
         if name == "WYPT" and state.target then
             log("TGT stays boxed: pressing it could drop the target")

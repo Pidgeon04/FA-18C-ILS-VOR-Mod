@@ -19,7 +19,7 @@ Hornets had, fitted into the displays the DCS jet already has. Some pages and bu
 | **Waypoint by number** | Hold **WYPT**, type a number on the UFC, and the jet steps to that waypoint |
 | **Steering circle** (optional) | A circle on the HUD to fly into, as in the F-16. The real Hornet doesn't have it, so the installer asks if you want it. Without it, the HSI shows the runway's course line, as on the real jet |
 
-The carrier ILS and TACAN still work.
+The carrier ILS and TACAN still work. TACAN can stay on and tuned beside the VOR or the ILS.
 
 ## Install
 
@@ -55,7 +55,7 @@ Skip step 4, then fly the velocity vector into the circle.
 
 ## Known limits
 
-- Not checked in the jet yet: the ILS course line on the HSI, marker beacon cues, a full back course approach, the ADI bars, and the HSI's
+- Not checked in the jet yet: the VOR button and the ILS course line on the HSI, marker beacon cues, a full back course approach, the ADI bars, and the HSI's
   ILS button on the left DDI.
 - The glideslope is always 3 degrees, because the DCS map data gives no angle.
 - Going to a waypoint steps through the ones in between, up to about 4 seconds. Mark points can't be typed.

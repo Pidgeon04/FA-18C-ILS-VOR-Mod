@@ -1,6 +1,5 @@
--- CF-188: watches and works the stock carrier ILS (ICLS) and TACAN pages, so that only one of
--- the two ILS systems, and only one of VOR and TACAN, is on at a time, and clears the stock UFC
--- when our page closes. ED gives scripts no access to those devices, so this works the way a
+-- CF-188: watches and works the stock carrier ILS (ICLS) page, so that only one of the two
+-- ILS systems is on at a time, and clears the stock UFC when our page closes. ED gives scripts no access to those devices, so this works the way a
 -- pilot does: it reads the stock UFC text and presses stock UFC buttons. While ours is open the
 -- stock text is out of sight but still there to be read (see UFC/cf188_ufc_stock_page.lua).
 --
@@ -17,7 +16,7 @@ function CF188_StockIcls(press, ids, log)
     local self = {}
     local ufc_indicator
     local held, held_time        -- button we are holding down
-    local tasks = {}             -- what is left to do: "ICLS", "TACAN" (switch off) or "clear"
+    local tasks = {}             -- what is left to do: "ICLS" (switch off) or "clear"
     local state, timer, tries    -- step within tasks[1], nil = not started
     local opened_page
     local queue = {}             -- pilot presses that arrived in the meantime
@@ -99,7 +98,6 @@ function CF188_StockIcls(press, ids, log)
     function self.enqueue(command, value) queue[#queue + 1] = {command, value} end
 
     function self.switch_off() add("ICLS") end
-    function self.switch_off_tacan() add("TACAN") end
 
     -- Clears whatever page the stock UFC has open, by pressing CLR.
     function self.clear() add("clear") end

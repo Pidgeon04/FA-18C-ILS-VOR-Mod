@@ -24,8 +24,10 @@ map beacons.lua ──► ils_device.lua (avLuaDevice, cockpit Lua)
 - **Steering** (`CF188/ILS/ils_steering.lua`): the circle and heading caret. Optional: the installer writes the
   pilot's choice to `CF188/options.lua`, and without it the UFC page has no `CRS` and `STRG`, and `vor_nav.lua`
   draws the ILS course line and `CSEL` on the HSI instead.
-- **Carrier ILS and TACAN** (`CF188/ILS/stock_icls.lua`): the device can't reach them directly, so it reads and
-  presses the stock UFC behind our page. Either coming on is noticed while its UFC page is open.
+- **Carrier ILS** (`CF188/ILS/stock_icls.lua`): the device can't reach it directly, so it reads and
+  presses the stock UFC behind our page. The carrier ILS coming on is noticed while its UFC page is open.
+- **TCN, WYPT and VOR** (`CF188/ILS/stock_steering.lua`): keeps only one of them boxed on the HSI. TACAN itself is
+  left alone.
 - Full needle travel is `FULL_SCALE_DI` in `CF188/HUD/cf188_hud_ils.lua`.
 
 In the jet, the mod only uses public interfaces: the Lua C API, cockpit parameters and the map's beacon data.

@@ -1,17 +1,14 @@
--- CF-188: loads the HSI files that are installed (ED's or a display mod's) so that VOR can take
--- TACAN's place and the data at the top gets some room. Works like UFC/cf188_ufc_stock_page.lua:
+-- CF-188: loads the HSI files that are installed (ED's or a display mod's) so that the VOR data
+-- can take the place of TACAN's, and the data at the top gets some room. Works like UFC/cf188_ufc_stock_page.lua:
 -- the installed file runs as it is, and a few of its elements are adjusted on the way.
--- While CF188_HSI_VOR_BUTTON is 1, VOR is shown instead of TACAN: the TCN label and box, the
--- TACAN data and the TACAN symbols on the rose step aside. Without our device it stays 0 and
--- the page shows TACAN as usual. They are moved out of sight rather than hidden, because list_indication() leaves out hidden
--- elements and ILS/stock_steering.lua has to see the TCN box.
+-- While CF188_HSI_VOR_SHOWN is 1, the TACAN data and the TACAN symbols on the rose step aside for
+-- VOR's. The TCN button stays. Without our device it is 0 and the page shows TACAN as usual.
 --
 -- MPD/stock/*.lua call cf188_run_stock_hsi with the name of the file they stand in for.
 
-local PARAM = "CF188_HSI_VOR_BUTTON"
+local PARAM = "CF188_HSI_VOR_SHOWN"
 local OUT_OF_SIGHT_M = 1000
 local ROW = 8 -- added to the 30 units between rows: at 30, one row's black outline covers the next
-local MENU = "HSI_Main_Root_PB_1_5" -- parent of the main menu's button labels
 
 -- name -> row below the first one
 local TACAN_ROWS = {TACANBearingAndRange = 0, TACANTimeToGo = 1, TACANStationIdentification = 2,
@@ -64,7 +61,7 @@ function cf188_run_stock_hsi(file)
             element.init_pos = {pos[1], pos[2] - row * ROW, pos[3] or 0}
         end
         local parent = fields.parent_element
-        if TACAN_ROWS[name] or TACAN_SYMBOLS[name] or parent == MENU and name:find("^TCN_") then
+        if TACAN_ROWS[name] or TACAN_SYMBOLS[name] then
             element.parent_element = aside(parent)
         end
         return add(element)
