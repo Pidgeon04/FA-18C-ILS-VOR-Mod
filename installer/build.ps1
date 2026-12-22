@@ -21,6 +21,12 @@ $ErrorActionPreference = 'Stop'
 $Repo = Split-Path $PSScriptRoot -Parent
 $Work = Join-Path $env:LOCALAPPDATA 'CF188'
 $Build = Join-Path $Work 'build'
+$PackageFiles = 'installer\install.ps1', 'installer\Install.cmd', 'installer\Uninstall.cmd', 'CHANGELOG.md', 'LICENSE'
+$PackageDocs = 'GUIDE.md', 'INSTALL.md', 'images'
+
+# Checked before the build, so a file that is missing isn't mistaken for a package that can't be written.
+$missing = @($PackageFiles + ($PackageDocs | ForEach-Object { "docs\$_" }) | Where-Object { -not (Test-Path (Join-Path $Repo $_)) })
+if ($missing) { throw "These files are missing from ${Repo}: $($missing -join ', '). Copy the mod's folder again, then run this again." }
 
 function Invoke-Tool($exe, [string[]]$arguments) {
     & $exe @arguments
@@ -66,13 +72,13 @@ function Write-Package($dst) {
     $old = Join-Path $scripts 'CF188'
     if (Test-Path $old) { Remove-Item $old -Recurse -Force }
     Copy-Item (Join-Path $Repo 'mod\Mods\aircraft\FA-18C\Cockpit\Scripts\CF188') $scripts -Recurse -Force
-    foreach ($f in 'installer\install.ps1', 'installer\Install.cmd', 'installer\Uninstall.cmd', 'CHANGELOG.md', 'LICENSE') {
+    foreach ($f in $PackageFiles) {
         Copy-Item (Join-Path $Repo $f) $dst -Force
     }
     $docs = Join-Path $dst 'docs'
     foreach ($f in $docs, (Join-Path $dst 'INSTALL.md')) { if (Test-Path $f) { Remove-Item $f -Recurse -Force } }
     New-Item -ItemType Directory -Force $docs | Out-Null
-    foreach ($f in 'GUIDE.md', 'INSTALL.md', 'images') { Copy-Item (Join-Path $Repo "docs\$f") $docs -Recurse -Force }
+    foreach ($f in $PackageDocs) { Copy-Item (Join-Path $Repo "docs\$f") $docs -Recurse -Force }
     Copy-Item (Join-Path $Build 'Release\CF188_Core.dll') (Join-Path $hornet 'bin') -Force
     $core = Get-Content (Join-Path $Repo 'src\lua\cf188_core.cpp') -Raw
     if ($core -notmatch 'kVersion = "CF188_Core ([\d.]+)"') { throw 'No kVersion in src\lua\cf188_core.cpp' }
