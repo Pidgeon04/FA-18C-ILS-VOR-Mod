@@ -58,7 +58,7 @@ run -DryRun > /dev/null
 same_as_before "refusing or a dry run changed something"
 
 # The OvGME archive. Making it changes nothing in DCS. The binds are saved for both devices.
-OV="$WORK/ov"; PLAIN=FA-18C-Land-Navigation; CIRCLE=FA-18C-Land-Navigation-Steering-Circle
+OV="$WORK/ov"; PLAIN=FA-18C-ILS-VOR-Mod; CIRCLE=FA-18C-ILS-VOR-Mod-Steering-Circle
 ovgme() { run -MakeOvGME "$(win "$OV")" "$@"; }
 ovgme -DryRun > /dev/null; test ! -e "$OV"
 same_as_before "a dry run of the archive changed something"

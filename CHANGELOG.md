@@ -4,7 +4,7 @@ What changed for the pilot in each version, newest first. How to use each featur
 
 ## [1.0.0] - 2026-12-22
 
-The first release, as the **F/A-18C Land Navigation Mod**: VOR and ILS for the DCS Hornet, based on the CF-18's receiver but
+The first release, as the **F/A-18C ILS VOR Mod**: VOR and ILS for the DCS Hornet, based on the CF-18's receiver but
 not an exact copy of it. The pilot guide lists the differences.
 
 > **Breaks DCS's integrity check (IC).** Multiplayer servers that enforce it won't let you in while the mod is installed.

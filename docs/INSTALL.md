@@ -1,4 +1,4 @@
-# Installing the F/A-18C Land Navigation Mod
+# Installing the F/A-18C ILS VOR Mod
 
 VOR and ILS for the DCS F/A-18C. One package holds everything. How to use it in the cockpit: [GUIDE.md](GUIDE.md).
 
@@ -18,9 +18,9 @@ Exit DCS first, then:
 |---|---|
 | **Install** | Unzip the package and double-click **`Install.cmd`** |
 | **Update**, or repair after a DCS update | The same. It replaces its own files and lines |
-| **Remove** | Double-click **`Uninstall.cmd`**, or Windows Settings > Apps > **Land Navigation Mod for DCS F/A-18C** > Uninstall |
+| **Remove** | Double-click **`Uninstall.cmd`**, or Windows Settings > Apps > **ILS VOR Mod for DCS F/A-18C** > Uninstall |
 
-The package is `FA-18C-Land-Navigation-<version>.zip` on the repository's Releases page. To build it yourself, see
+The package is `FA-18C-ILS-VOR-Mod-<version>.zip` on the repository's Releases page. To build it yourself, see
 [DEVELOPMENT.md](DEVELOPMENT.md).
 
 - Windows may warn about an unknown publisher, because the files aren't signed. Choose **More info**, then
@@ -53,8 +53,8 @@ Use this instead of `Install.cmd`, not on top of it. OvGME needs its own archive
 1. If the mod is installed, run `Uninstall.cmd`.
 2. Unzip the package and double-click **`Make-OvGME.cmd`**. It writes two archives next to itself, and
    changes nothing in the DCS folder. Each is the whole mod:
-   - **`FA-18C-Land-Navigation.zip`**: without the steering circle. Closest to the real jet.
-   - **`FA-18C-Land-Navigation-Steering-Circle.zip`**: the same, plus the F-16 style steering circle on the HUD (experimental, untested).
+   - **`FA-18C-ILS-VOR-Mod.zip`**: without the steering circle. Closest to the real jet.
+   - **`FA-18C-ILS-VOR-Mod-Steering-Circle.zip`**: the same, plus the F-16 style steering circle on the HUD (experimental, untested).
 
    Both show the ILS dot, course line and `CSEL` on the HSI.
 3. In OvGME, choose a configuration whose root folder is your DCS World **install** folder, not Saved Games.
@@ -72,7 +72,7 @@ Use this instead of `Install.cmd`, not on top of it. OvGME needs its own archive
 archives therefore hold copies of your own DCS files with those lines in. They fit your DCS version, and they belong to
 Eagle Dynamics, so please don't share the archives.
 
-- **Don't import the downloaded package itself** (`FA-18C-Land-Navigation-<version>.zip`). OvGME may accept it, but the lines are missing, so
+- **Don't import the downloaded package itself** (`FA-18C-ILS-VOR-Mod-<version>.zip`). OvGME may accept it, but the lines are missing, so
   the mod won't do anything.
 - **Other mods that change the same files:** enable them first, then make the archives, and enable ours last. Disable
   it first.

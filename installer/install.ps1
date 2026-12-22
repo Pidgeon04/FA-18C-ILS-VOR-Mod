@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Installs, updates or removes the F/A-18C Land Navigation Mod in a DCS World install.
+    Installs, updates or removes the F/A-18C ILS VOR Mod in a DCS World install.
 
 .DESCRIPTION
     - Copies CF188_Core.dll and the Cockpit\Scripts\CF188 folder into Mods\aircraft\FA-18C.
@@ -9,7 +9,7 @@
       them instead of duplicating them, and -Uninstall removes exactly what was added.
     - Keeps a backup of every file it edits (<file>.cf188-backup). -Uninstall deletes a backup
       once the file is the same as it again.
-    - Adds "Land Navigation Mod" to Windows' list of installed apps, so it can be removed from there too.
+    - Adds "ILS VOR Mod" to Windows' list of installed apps, so it can be removed from there too.
     - Checks everything first: if a stock file is missing or not as expected, nothing is changed.
 
     Works from a release package (Install.cmd next to a Mods\ folder) or from a repo
@@ -35,8 +35,8 @@
     DCS Saved Games folder(s). If omitted, Saved Games\DCS and Saved Games\DCS.openbeta are used.
 
 .PARAMETER MakeOvGME
-    Changes nothing in DCS. Writes two mod archives for OvGME into this folder: FA-18C-Land-Navigation.zip, and
-    FA-18C-Land-Navigation-Steering-Circle.zip, which has the steering circle too. They are made from this PC's own DCS
+    Changes nothing in DCS. Writes two mod archives for OvGME into this folder: FA-18C-ILS-VOR-Mod.zip, and
+    FA-18C-ILS-VOR-Mod-Steering-Circle.zip, which has the steering circle too. They are made from this PC's own DCS
     files, because OvGME replaces whole files where this script adds lines.
 
 .PARAMETER DryRun
@@ -335,9 +335,9 @@ function Move-UfcBinds($fromDev, $toDev) {
 # --- OvGME archive ------------------------------------------------------------------------------
 # Each zip and the folder in it must have the same name. Both are the whole mod, so only one is enabled.
 $OvGMEArchives = @(
-    @{ Name = 'FA-18C-Land-Navigation'; Circle = 'Off'
+    @{ Name = 'FA-18C-ILS-VOR-Mod'; Circle = 'Off'
         About = 'Without the steering circle. Closest to the real jet.' }
-    @{ Name = 'FA-18C-Land-Navigation-Steering-Circle'; Circle = 'On'
+    @{ Name = 'FA-18C-ILS-VOR-Mod-Steering-Circle'; Circle = 'On'
         About = 'The same, plus the optional F-16 style steering circle on the HUD. EXPERIMENTAL and untested in this version.' }
 )
 $OvGMENote = Join-Path $Aircraft 'Cockpit/Scripts/CF188/ovgme.txt' # only there while OvGME has it enabled
@@ -386,7 +386,7 @@ function Add-ZipEntry($zip, $name, $bytes) {
 function Write-OvGMEZip($root, $version, $archive, $path) {
     Add-Type -AssemblyName System.IO.Compression
     $readme = @(
-        'F/A-18C Land Navigation Mod: VOR and ILS for the DCS Hornet.'
+        'F/A-18C ILS VOR Mod: land navigation for the DCS Hornet.'
         'BREAKS the integrity check (IC): disable it before you join a multiplayer server that enforces it.'
         $archive.About
         'There are two archives, with and without the circle. Each is the whole mod: enable only one.'
@@ -500,11 +500,11 @@ function Register-App($version) {
     if ($PSCommandPath -ne $script) { Copy-Item $PSCommandPath $script -Force }
     New-Item $AppKey -Force | Out-Null
     $command = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$script`" -Uninstall -Pause -DcsPath `"$DcsPath`""
-    $values = @{ DisplayName = 'Land Navigation Mod for DCS F/A-18C'; DisplayVersion = $version; Publisher = 'F/A-18C Land Navigation Mod'
+    $values = @{ DisplayName = 'ILS VOR Mod for DCS F/A-18C'; DisplayVersion = $version; Publisher = 'F/A-18C ILS VOR Mod'
         InstallLocation = $DcsPath; UninstallString = $command }
     foreach ($name in $values.Keys) { New-ItemProperty $AppKey -Name $name -Value $values[$name] -Force | Out-Null }
     foreach ($name in 'NoModify', 'NoRepair') { New-ItemProperty $AppKey -Name $name -Value 1 -PropertyType DWord -Force | Out-Null }
-    Write-Ok 'listed in Windows Settings > Apps as "Land Navigation Mod for DCS F/A-18C"'
+    Write-Ok 'listed in Windows Settings > Apps as "ILS VOR Mod for DCS F/A-18C"'
 }
 
 function Unregister-App {
@@ -528,7 +528,7 @@ if (-not $DcsPath -or -not (Test-Path (Join-Path $DcsPath "$Aircraft/Cockpit/Scr
 $Hornet = Join-Path $DcsPath $Aircraft
 $Scripts = Join-Path $Hornet 'Cockpit/Scripts'
 
-Write-Host "F/A-18C Land Navigation Mod: $(if ($MakeOvGME) { 'archive for OvGME' } elseif ($Uninstall) { 'uninstall' } else { 'install' })$(if ($DryRun) { ' (dry run)' })"
+Write-Host "F/A-18C ILS VOR Mod: $(if ($MakeOvGME) { 'archive for OvGME' } elseif ($Uninstall) { 'uninstall' } else { 'install' })$(if ($DryRun) { ' (dry run)' })"
 Write-Host "  DCS: $DcsPath"
 
 if (Get-Process -Name 'DCS' -ErrorAction SilentlyContinue) {
@@ -658,7 +658,7 @@ Register-App $payload.Version
 Write-Host ''
 Write-Host 'Done. Start DCS and fly the F/A-18C. Press ILS on the UFC to open the land ILS page.'
 Write-Host 'After a DCS update, run this installer again: updates can overwrite the hooked files.'
-Write-Host 'To remove it: Uninstall.cmd, or Windows Settings > Apps > Land Navigation Mod.'
+Write-Host 'To remove it: Uninstall.cmd, or Windows Settings > Apps > ILS VOR Mod.'
 Write-Host 'It breaks the integrity check (IC): uninstall it before you join a multiplayer server that enforces it.' -ForegroundColor Yellow
 } catch {
     Write-Host ''

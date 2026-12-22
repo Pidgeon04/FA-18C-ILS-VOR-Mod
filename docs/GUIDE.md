@@ -1,6 +1,6 @@
 # Pilot guide
 
-How to use the F/A-18C Land Navigation Mod in the cockpit. To install it, see [INSTALL.md](INSTALL.md).
+How to use the F/A-18C ILS VOR Mod in the cockpit. To install it, see [INSTALL.md](INSTALL.md).
 
 The mod adds VOR and ILS to the DCS F/A-18C, based on the CF-18's receiver. It isn't an exact copy:
 [how it differs](#how-it-differs-from-the-real-cf-18).

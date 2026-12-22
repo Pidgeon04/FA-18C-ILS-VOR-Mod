@@ -1,4 +1,4 @@
-# F/A-18C Land Navigation Mod: VOR and ILS for the DCS Hornet
+# F/A-18C ILS VOR Mod: land navigation for the DCS Hornet
 
 Find an airfield with **VOR**, and land on its runway with **ILS**. The stock DCS F/A-18C can do neither: it only has TACAN
 and the carrier ILS (ICLS).
@@ -37,7 +37,7 @@ The carrier ILS and TACAN still work. TACAN can stay on beside the VOR or the IL
 You need DCS World for Windows with the F/A-18C module.
 
 1. Close DCS.
-2. Download `FA-18C-Land-Navigation-<version>.zip` from [Releases](../../releases) and unzip it.
+2. Download `FA-18C-ILS-VOR-Mod-<version>.zip` from [Releases](../../releases) and unzip it.
 3. Double-click **`Install.cmd`**. It asks "Add the steering circle?":
 
 | Your answer | What you get |
@@ -56,8 +56,8 @@ import. Each one is the whole mod, so **enable only one**:
 
 | Archive | What it installs |
 |---|---|
-| `FA-18C-Land-Navigation.zip` | The whole mod, **without** the steering circle. Closest to the real jet |
-| `FA-18C-Land-Navigation-Steering-Circle.zip` | The same, **plus** the F-16 style steering circle on the HUD |
+| `FA-18C-ILS-VOR-Mod.zip` | The whole mod, **without** the steering circle. Closest to the real jet |
+| `FA-18C-ILS-VOR-Mod-Steering-Circle.zip` | The same, **plus** the F-16 style steering circle on the HUD |
 
 Both show the ILS dot, course line and `CSEL` on the HSI. [How to use them](docs/INSTALL.md#with-ovgme).
 

@@ -66,8 +66,8 @@ jobs:
         run: |
           version=$(tr -d '\r\n' < package/version.txt)
           tag="v$version"
-          name="FA-18C-Land-Navigation-$version"
-          title="F/A-18C Land Navigation Mod $version"
+          name="FA-18C-ILS-VOR-Mod-$version"
+          title="F/A-18C ILS VOR Mod $version"
           bash tools/release-notes.sh > notes.md
           mv package "$name" && zip -qr "$name.zip" "$name"
           draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null || echo none)
