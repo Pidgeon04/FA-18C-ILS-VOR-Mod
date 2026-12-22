@@ -2,7 +2,7 @@
 
 What changed for the pilot in each version, newest first. How to use each feature: [pilot guide](docs/GUIDE.md).
 
-## [0.12.0] - 2026-12-22
+## [0.13.0] - 2026-12-22
 
 The first release, as the **F/A-18C Land Navigation Mod**: VOR and ILS for the DCS Hornet, based on the CF-18's receiver but
 not an exact copy of it. The pilot guide lists the differences.
@@ -10,6 +10,7 @@ not an exact copy of it. The pilot guide lists the differences.
 > **Breaks DCS's integrity check (IC).** Multiplayer servers that enforce it won't let you in while the mod is installed.
 
 - **Land ILS** on the UFC, HSI, HUD and ADI, using the map's own ILS stations.
+- **ILS needles on the SARI**, the round standby attitude indicator. They show by themselves once the ILS is on and tuned.
 - **VOR** on the UFC, HSI and HUD, shown like TACAN. Both can be on and show on the HSI at the same time.
 - **Waypoint by number:** hold **WYPT** on the HSI DATA page and type it on the UFC.
 - **Steering circle** on the HUD, as in the F-16. The real Hornet doesn't have it, so it is optional: the installer
@@ -20,12 +21,17 @@ not an exact copy of it. The pilot guide lists the differences.
 
 Known limits:
 
-- The land ILS needles don't show on the SARI (standby attitude indicator) yet. That is in progress.
+- The carrier ILS on the SARI's needles hasn't been checked in the jet with the mod.
+- The glideslope is 3 degrees at every runway, as DCS's map data gives no angle.
 - The steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
   checked in the jet.
 
 Changed since the last test build:
 
+- The SARI's needles follow the land ILS, without boxing **ILS** on the HSI. The installer changes one more DCS file for this,
+  `mainpanel_init.lua`. Uninstalling puts it back.
+- With the VOR/ILS page open on the UFC, just type the frequency. It goes to the receiver you selected, ILS or VOR, and
+  **ON/OFF** can come before or after.
 - The steering circle is optional. Without it, the UFC doesn't ask for a course and options 3 and 4 are blank.
 - The ILS course line and `CSEL` are back on the HSI. A dot marks the ILS station, and the line runs through it. With the
   steering circle, they share one course with it.

@@ -93,6 +93,9 @@ if(CF188_BUILD_TESTS)
     add_test(NAME hsi_stock_page
              COMMAND ${LUA51_EXE} ${CMAKE_SOURCE_DIR}/tests/test_hsi_page.lua
                      ${CMAKE_SOURCE_DIR}/mod/Mods/aircraft/FA-18C/Cockpit/Scripts/CF188)
+    add_test(NAME main_panel
+             COMMAND ${LUA51_EXE} ${CMAKE_SOURCE_DIR}/tests/test_main_panel.lua
+                     ${CMAKE_SOURCE_DIR}/mod/Mods/aircraft/FA-18C/Cockpit/Scripts/CF188)
     add_test(NAME ufc_stock_page
              COMMAND ${LUA51_EXE} ${CMAKE_SOURCE_DIR}/tests/test_ufc_page.lua
                      ${CMAKE_SOURCE_DIR}/mod/Mods/aircraft/FA-18C/Cockpit/Scripts/CF188)

@@ -222,7 +222,11 @@ $Hooks = @(
         'dofile(LockOn_Options.script_path.."CF188/UFC/clickables_patch.lua")') },
     # HUD needles, HSI ILS button and ADI bars: extra drawing files on the stock pages.
     @{ File = 'Cockpit/Scripts/Multipurpose_Display_Group/Common/indicator/Common_init.lua'; Id = 'hud-ils'; Where = 'end'; Lines = @(
-        'dofile(LockOn_Options.script_path.."CF188/common_init_patch.lua")') }
+        'dofile(LockOn_Options.script_path.."CF188/common_init_patch.lua")') },
+    # ILS needles on the SARI (standby attitude indicator). pcall: installing 0.12.0 or older on top
+    # leaves this line behind without its file, and the cockpit must still load.
+    @{ File = 'Cockpit/Scripts/mainpanel_init.lua'; Id = 'sari'; Where = 'end'; Lines = @(
+        'pcall(dofile, LockOn_Options.script_path.."CF188/mainpanel_patch.lua")') }
 )
 $KeybindLines = @(
     'join(res.keyCommands, {',

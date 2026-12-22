@@ -198,14 +198,34 @@ assert(not stock.icls and stock.page ~= "ICLS", "carrier ILS switched off and it
 -- Needles only while boxed.
 expect("CF188_ILS_LOC_VALID", 1); expect("CF188_ILS_GS_VALID", 1); expect("CF188_ILS_HUD", 0)
 expect("CF188_ILS_HUD_TEXT_ON", 0)
+-- SARI: its needles show at once, without the box. With the ILS off they do what the stock jet wants,
+-- which is read from the spare arguments.
+local function sari_shows_land(what)
+    assert(param.CF188_ILS_LOC ~= 0 and math.abs(param.CF188_SARI_VERT + 0.7 * param.CF188_ILS_LOC) < 1e-9, "SARI left and right, " .. what)
+    assert(param.CF188_ILS_GS > 0 and math.abs(param.CF188_SARI_HOR + 0.7 * param.CF188_ILS_GS) < 1e-9, "too high: SARI needle low, " .. what)
+end
+expect("CF188_ILS_BOXED", 0); sari_shows_land("not boxed")
+ufc("FuncSwOnOff"); run(0.5); expect("CF188_ILS_POWER", 0)
+expect("CF188_SARI_VERT", 1); expect("CF188_SARI_HOR", 1) -- nothing to read: out of sight, never centred
+buttons[971], buttons[972] = -0.25, 0.5; run(0.1); expect("CF188_SARI_VERT", -0.25); expect("CF188_SARI_HOR", 0.5)
+ufc("FuncSwOnOff"); run(3); expect("CF188_ILS_POWER", 1); sari_shows_land("on again")
 pb4(186); expect("CF188_ILS_BOXED", 1); expect("CF188_ILS_HUD", 1)
+sari_shows_land("boxed")
+do -- localizer only: the other needle is the stock one. Out of range: both are.
+    local there = pos
+    pos = {-16000, 600, 600}; run(0.5); expect("CF188_ILS_GS_VALID", 0); expect("CF188_ILS_LOC_VALID", 1); expect("CF188_SARI_HOR", 0.5)
+    assert(math.abs(param.CF188_SARI_VERT + 0.7 * param.CF188_ILS_LOC) < 1e-9, "SARI on the back course")
+    pos = {60 * 1852, 3000, 0}; run(0.5); expect("CF188_SARI_VERT", -0.25); expect("CF188_SARI_HOR", 0.5)
+    pos = there; run(3)
+end
 expect("CF188_ILS_HUD_TEXT_ON", 1); expect("CF188_ILS_HUD_TEXT", "  7.8 ILU"); expect("CF188_ILS_MARKER_ON", 0)
 
 -- Installed without the steering circle: the frequency ends the entry, a course can't be typed, no circle.
 if not with_steering then
     expect("CF188_UFC_OPT3_S", ""); expect("CF188_UFC_OPT4_S", ""); expect("CF188_UFC_CUE3_S", ""); expect("CF188_UFC_CUE4_S", "")
     assert(shown("CF188_UFC_SPNUM") == "110.30")
-    ufc("OptSw3"); for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); ufc("OptSw4"); run(1)
+    ufc("OptSw3"); for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); ufc("OptSw4")
+    assert(shown("CF188_UFC_SPNUM") == "ERROR", "taken as a frequency"); run(2); ufc("KbdSwENT")
     assert(shown("CF188_UFC_SPNUM") == "110.30"); expect("CF188_ILS_CMD_SHOW", 0); expect("CF188_ILS_HUD", 1); expect("CF188_ILS_LOC_VALID", 1)
     -- As on the real jet the course is on the HSI: the runway's is 180 grid, 168 magnetic. Switch or
     -- UFC, and a line through the localizer. The needles don't follow it.

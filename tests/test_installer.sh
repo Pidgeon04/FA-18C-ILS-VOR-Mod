@@ -21,6 +21,7 @@ mkdir -p "$H/Cockpit/Scripts/UFC/indicator" "$H/Cockpit/Scripts/Multipurpose_Dis
   printf 'devices["UFC"] = counter()--25'; } > "$H/Cockpit/Scripts/devices.lua"
 printf 'creators = {}\r\ncreators[1] = {"avSimple"}\r\n' > "$H/Cockpit/Scripts/device_init.lua"
 printf 'elements = {}\r\n' > "$H/Cockpit/Scripts/clickabledata.lua"
+printf 'SAI_vertical_pointer = {}\r\nneed_to_be_closed = true\r\n' > "$H/Cockpit/Scripts/mainpanel_init.lua"
 printf 'page_subsets = {}\npage_subsets[1] = "a"\npages = {}\nPAGE_HUD_NAV = 1\npages[PAGE_HUD_NAV] = {1}\n' > "$H/Cockpit/Scripts/Multipurpose_Display_Group/Common/indicator/Common_init.lua"
 printf 'page_subsets = {}\r\npages = {}\r\nid_Page = {PAGE_MAIN = 1}\r\nid_pagesubset = {MAIN = 0}' > "$H/Cockpit/Scripts/UFC/indicator/UFC_init.lua"
 for k in keyboard joystick; do
@@ -119,12 +120,14 @@ grep -q "Version: 1.2.3" "$WORK/out1.txt"
 steering false "nobody chose it"
 [ -z "$WINDOWS" ] || listed || { echo "not in the list of installed apps"; exit 1; }
 test -f "$H/Cockpit/Scripts/CF188/ILS/ils_device.lua"
-for f in Cockpit/Scripts/devices.lua Cockpit/Scripts/device_init.lua Cockpit/Scripts/clickabledata.lua \
+for f in Cockpit/Scripts/devices.lua Cockpit/Scripts/device_init.lua Cockpit/Scripts/clickabledata.lua Cockpit/Scripts/mainpanel_init.lua \
          Cockpit/Scripts/Multipurpose_Display_Group/Common/indicator/Common_init.lua \
          Cockpit/Scripts/UFC/indicator/UFC_init.lua Input/FA-18C/keyboard/default.lua Input/FA-18C/joystick/default.lua; do
   grep -q "CF188-MOD BEGIN" "$H/$f" || { echo "not hooked: $f"; exit 1; }
   if command -v luac5.1 >/dev/null; then luac5.1 -p "$H/$f"; fi
 done
+# An older version installed on top leaves this hook without its file: it must not stop the main panel.
+grep -q '^pcall(dofile, .*mainpanel_patch' "$H/Cockpit/Scripts/mainpanel_init.lua" || { echo "main panel hook isn't safe"; exit 1; }
 grep -q 'return res' "$H/Input/FA-18C/keyboard/default.lua"
 grep -q 'ufc-reroute' "$H/Input/FA-18C/joystick/default.lua"
 grep -q '"d3004pnilu3004cd26vd1vpnilvu0"' "$B/WinWing UFC.diff.lua" || { cat "$B/WinWing UFC.diff.lua"; echo "ILS bind not moved"; exit 1; }
@@ -132,7 +135,7 @@ grep -q '"d3029pnilu3029cd26vd1vpnilvu0"' "$B/WinWing UFC.diff.lua"
 grep -q '"d3017pnilu3017cd25vd1vpnilvu0"' "$B/WinWing UFC.diff.lua"
 
 run -SteeringCircle On > "$WORK/out2.txt"; steering true "chosen"
-test "$(grep -c 'already up to date' "$WORK/out2.txt")" -eq 9 || { cat "$WORK/out2.txt"; echo "second run changed files"; exit 1; }
+test "$(grep -c 'already up to date' "$WORK/out2.txt")" -eq 10 || { cat "$WORK/out2.txt"; echo "second run changed files"; exit 1; }
 
 # A DCS update replaces a hooked file: installing again hooks it and backs up the new one.
 printf 'elements = {}\r\nelements.new = 1\r\n' | tee "$WORK/orig/Mods/aircraft/FA-18C/Cockpit/Scripts/clickabledata.lua" > "$H/Cockpit/Scripts/clickabledata.lua"

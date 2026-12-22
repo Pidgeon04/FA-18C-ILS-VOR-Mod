@@ -22,7 +22,7 @@ UFC, HSI and HUD page and explains each part.
 | Feature | In short |
 |---|---|
 | **VOR** | Bearing, distance and a course line to a ground beacon, shown like TACAN. The HSI's `ILS` button reads `VOR` while you use it |
-| **Land ILS** | Needles on the HUD that lead you down to a runway |
+| **Land ILS** | Needles on the HUD and the SARI, the standby attitude indicator, that lead you down to a runway |
 | **ILS course line** | A dot on the HSI marks the ILS station, and the course you set is drawn as a line with an arrow through it |
 | **Courses for ILS, VOR and TACAN** | Box one on the HSI, then set its course with the cockpit's course switch. [How it works](docs/GUIDE.md#set-a-course-for-ils-vor-or-tacan) |
 | **Back course approaches** | `BC` on the HUD, and a needle you steer towards as usual |
@@ -70,7 +70,7 @@ More detail: [docs/INSTALL.md](docs/INSTALL.md).
 At Batumi (Caucasus), about 12 NM out for runway 13, at 2,500 ft:
 
 1. On the UFC, press **ILS**, then **ON/OFF**. `ON` appears.
-2. Press option button 2 (**ILS**), type `11030`, press **ENT**.
+2. Type `11030`, press **ENT**. If you used VOR before, press option button 2 (**ILS**) first.
 3. On the HSI, press the button beside **ILS**. A box appears around it.
 4. Hold the course switch for a second, type the runway course `126`, press **ENT**. The HSI shows it
    as a line through the dot that marks the ILS station.
@@ -83,8 +83,7 @@ That sets the HSI's course line too, so skip step 4. Then fly the velocity vecto
 
 ## Known limits
 
-- **In progress: ILS needles on the SARI**, the round standby attitude indicator on the instrument panel. No ILS needles show on it yet.
-  Use the HUD.
+- The land ILS has been flown on the SARI's needles. The carrier ILS hasn't been checked on them with the mod.
 - Not checked in the jet yet: the steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ILS bars on the DDI's attitude page (ADI), and the HSI's
   ILS button on the left DDI.
 - The glideslope is always 3 degrees, because the DCS map data gives no angle.

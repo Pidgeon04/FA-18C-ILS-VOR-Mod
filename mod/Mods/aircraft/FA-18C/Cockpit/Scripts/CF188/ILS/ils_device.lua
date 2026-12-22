@@ -679,6 +679,8 @@ function post_initialize()
     publish_ufc()
 end
 
+local sari = dofile(LockOn_Options.script_path .. "CF188/ILS/sari.lua").new(get_cockpit_draw_argument_value, log)
+
 local sample_timer = 0
 local last_y
 
@@ -710,10 +712,14 @@ local function update_ils_steering(out, y)
 end
 
 function update()
-    if not core then return end
+    if not core then
+        sari.update(nil, false)
+        return
+    end
     local x, y, z = sensor_data.getSelfCoordinates()
     local out = core.update(UPDATE_DT, x, y, z)
     correct_back_course(out)
+    sari.update(out, powered and core.mode() == "ILS") -- no box needed, unlike the HUD (the user's choice)
     last_out = out
     icls.update(UPDATE_DT)
     watch_hsi_button() -- before sampling, so a press is judged on what was on screen before it

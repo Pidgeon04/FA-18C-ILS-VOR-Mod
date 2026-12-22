@@ -1,6 +1,7 @@
 // Unit tests for the UFC ILS page state machine.
 #include <cmath>
 #include <cstdio>
+#include <string>
 
 #include "../src/core/ufc_ils_page.h"
 
@@ -226,12 +227,37 @@ int main() {
         CHECK(p.entering_frequency());  // still in entry mode, can retype
     }
 
-    // Keypad outside entry mode is swallowed, CLR clears digits, then the page.
+    // One press selects: ILS or VOR, ON/OFF in either order, and the frequency without selecting again.
+    for (NavMode mode : {NavMode::Ils, NavMode::Vor}) {
+        const char* digits = mode == NavMode::Ils ? "11030" : "11690";
+        const double hz = mode == NavMode::Ils ? 110300000.0 : 116900000.0;
+        for (bool select : {true, false}) {
+            for (bool on_first : {true, false}) {
+                UfcIlsPage p;
+                p.press(UfcButton::FuncILS);
+                if (select || mode == NavMode::Vor) p.press(mode == NavMode::Ils ? UfcButton::Opt2 : UfcButton::Opt1);
+                if (!select) p.press(UfcButton::Enter);  // out of the entry: only the page is open
+                if (on_first) CHECK(p.press(UfcButton::FuncOnOff).request == UfcRequest::TogglePower);
+                type(p, on_first ? digits : std::string(digits, 2).c_str());
+                if (!on_first) {
+                    CHECK(p.press(UfcButton::FuncOnOff).request == UfcRequest::TogglePower);  // keeps what is typed
+                    type(p, digits + 2);
+                }
+                auto r = p.press(UfcButton::Enter);
+                CHECK(r.request == UfcRequest::Tune && std::fabs(r.tune_hz - hz) < 1.0 && p.mode() == mode);
+                // And straight on to another one.
+                type(p, digits);
+                CHECK(p.press(UfcButton::Enter).request == UfcRequest::Tune);
+            }
+        }
+    }
+
+    // CLR clears digits, then the page.
     {
         UfcIlsPage p;
         p.press(UfcButton::FuncILS);
         auto r = p.press(UfcButton::Key3);
-        CHECK(!r.forward && p.digits().empty());
+        CHECK(!r.forward && p.digits() == "3" && p.entering_frequency());
         p.press(UfcButton::Opt2);
         type(p, "11");
         p.press(UfcButton::Clear);

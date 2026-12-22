@@ -41,8 +41,8 @@ magnetic course. The DCS mission editor and the airfield charts list them. Each 
 
 1. On the UFC, press **ILS**. The [ILS page](#the-ufc-page) opens.
 2. Press **ON/OFF**. `ON` appears on the left of the scratchpad. The receiver is off at the start of every mission.
-3. Press option button 2, **ILS**. Type the frequency as five digits without the point, then press **ENT**.
-   For 110.30, type `11030`.
+3. Type the frequency as five digits without the point, then press **ENT**. For 110.30, type `11030`.
+   If you used VOR before, press option button 2, **ILS**, first.
 4. On the HSI's main menu, press the button beside **ILS** on the left side. A box appears around it.
 5. Set the runway's course with the cockpit's course switch. The [course line](#course-line-on-the-hsi) on the HSI
    then shows the way to the runway.
@@ -62,13 +62,14 @@ at 2,500 ft.
 
 | Button | Label | What it does |
 |---|---|---|
-| 1 | `VOR` | Selects VOR. Type a frequency to change it |
-| 2 | `ILS` | Selects ILS. Type a frequency to change it |
+| 1 | `VOR` | Selects VOR |
+| 2 | `ILS` | Selects ILS. It is selected at the start of a mission |
 | 3 | `CRS` | With the optional steering circle, ILS only: type the runway's magnetic course |
 | 4 | `STRG` | With the optional steering circle, ILS only: turns it on or off. It starts on |
 | 5 | `ICLS` | Closes this page and opens the stock carrier ILS page |
 
 - **No `CRS` and `STRG`?** Then the steering circle isn't installed, and buttons 3 and 4 do nothing.
+- **To tune, just type.** The frequency goes to the selected one. **ON/OFF** can come before or after.
 - **The `:` marks what is in use.** In the picture, ILS is on and the steering circle is on.
 - **Frequencies:** ILS runs from 108.10 to 111.95 with an odd first decimal (110.30, not 110.20). VOR runs from
   108.00 to 111.85 with an even first decimal, and from 112.00 to 117.95.
@@ -92,6 +93,9 @@ Fly towards the needles. When they cross on the velocity vector, you are on cour
 | Vertical needle to the right | Left of course | Turn right |
 | Horizontal needle low | Too high | Descend more |
 | Horizontal needle high | Too low | Descend less |
+
+**The SARI has the same needles.** That is the round standby attitude indicator on the instrument panel. They show by themselves
+once the ILS is on and tuned. The HUD needs **ILS** boxed on the HSI.
 
 Each needle shows only while its signal is received:
 
@@ -238,7 +242,7 @@ Pressing another button on that display stops it.
 | Problem | Check |
 |---|---|
 | No needles | `ON` is in the scratchpad, the frequency is right, **ILS** is boxed on the HSI, and you are in range |
-| No ILS needles on the SARI, the standby attitude indicator | Nothing is wrong. That part is still in progress, so use the HUD |
+| No ILS needles on the SARI, the standby attitude indicator | `ON` is in the scratchpad, the frequency is right, and you are in range. The SARI doesn't need **ILS** boxed |
 | Needles, but no circle | You chose it in the installer (the UFC then shows `CRS` and `STRG`), you typed a course, and `STRG` has a `:` |
 | Needle all the way to one side, no circle | You may have tuned the ILS of the other runway end |
 | Vertical needle only | You are outside the glideslope's area, or the runway has no glideslope |
@@ -256,24 +260,23 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | Feature | Status |
 |---|---|
 | Land ILS, needles, course entry | Flown |
-| Steering circle | Experimental. Tried on test build 0.11.0, untested in 0.12.0 |
+| Steering circle | Experimental. Tried on test build 0.11.0, untested since |
 | Carrier ILS beside the land ILS | Flown |
 | VOR on the UFC, HSI and HUD | Flown |
-| VOR on the HSI's `ILS` button, and TACAN staying on beside it | Flown on 0.12.0 |
-| VOR and TACAN data on the HSI at the same time | Flown on 0.12.0 |
-| Number blinking after **ENT** on the ILS and VOR pages, and for their `CSEL` | Not checked |
+| VOR on the HSI's `ILS` button, and TACAN staying on beside it | Flown |
+| VOR and TACAN data on the HSI at the same time | Flown |
+| Number blinking after **ENT** on the ILS and VOR pages, and for their `CSEL` | Flown |
+| Typing a frequency without selecting ILS or VOR again | Flown |
 | Waypoint by number | Flown |
 | ILS button on the centre display and right DDI | Flown |
 | ILS button on the left DDI | Not checked |
 | ILS bars on the DDI's attitude page (ADI) | Not checked |
-| ILS needles on the SARI (standby attitude indicator) | In progress, no needles show yet |
-| ILS station dot, course line and `CSEL` on the HSI | Flown on 0.12.0, without the steering circle |
+| ILS needles on the SARI (standby attitude indicator) | Flown |
+| Carrier ILS on the SARI's needles, with the mod | Not checked |
+| ILS station dot, course line and `CSEL` on the HSI | Flown, without the steering circle |
 | The same, with the steering circle | Not checked |
 | Marker beacon cues | Not checked |
 | Flying a back course all the way in, with `BC` and the corrected needle | Not checked |
-
-Version 0.12.0 makes the steering circle optional, and shows the ILS course line on the HSI. It also lets
-VOR and TACAN be on together.
 
 ## How it differs from the real CF-18
 

@@ -280,7 +280,12 @@ UfcPressResult UfcIlsPage::press(UfcButton b) {
             }
             break;
         default:
-            if (is_key(b, digit) && entering_) {
+            if (is_key(b, digit)) {
+                if (!entering_) {
+                    // Typing tunes the selected receiver, without pressing VOR or ILS again.
+                    entering_ = true;
+                    course_field_ = false;
+                }
                 error_time_left_ = 0.0;
                 if (digits_.size() < (course_field_ ? kCourseDigits : kMaxDigits)) digits_.push_back(static_cast<char>('0' + digit));
             }

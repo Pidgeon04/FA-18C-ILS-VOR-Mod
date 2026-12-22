@@ -68,7 +68,7 @@ Use this instead of `Install.cmd`, not on top of it. OvGME needs its own archive
 | Before a server with an integrity check | Disable it |
 | To change the steering circle | Disable the one you have, then enable the other |
 
-**Why isn't it a ready-made download?** The mod adds lines to seven DCS files, and OvGME can only replace whole files. The
+**Why isn't it a ready-made download?** The mod adds lines to eight DCS files, and OvGME can only replace whole files. The
 archives therefore hold copies of your own DCS files with those lines in. They fit your DCS version, and they belong to
 Eagle Dynamics, so please don't share the archives.
 
@@ -153,6 +153,14 @@ Add this as the **last** line of the file:
 
 ```lua
 dofile(LockOn_Options.script_path.."CF188/common_init_patch.lua")
+```
+
+### 8. SARI needles: `Cockpit\Scripts\mainpanel_init.lua`
+
+Add this as the **last** line of the file:
+
+```lua
+pcall(dofile, LockOn_Options.script_path.."CF188/mainpanel_patch.lua")
 ```
 
 ## Check that it works

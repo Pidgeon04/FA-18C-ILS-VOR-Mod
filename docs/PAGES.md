@@ -18,7 +18,7 @@ the display's own colour. The blue numbers belong to the table under each pictur
 
 ## UFC: ILS page
 
-**Use it to** tune a runway's ILS and switch the receiver on. **Open it:** press **ILS**, then option button 2.
+**Use it to** tune a runway's ILS and switch the receiver on. **Open it:** press **ILS**. If VOR is selected, press option button 2 too.
 
 ![The UFC page with ILS selected](images/pages/ufc-ils.svg)
 
@@ -38,7 +38,7 @@ the display's own colour. The blue numbers belong to the table under each pictur
 
 ## UFC: VOR page
 
-**Use it to** tune a VOR beacon. **Open it:** press **ILS**, then option button 1.
+**Use it to** tune a VOR beacon. **Open it:** press **ILS**. If ILS is selected, press option button 1 too.
 
 ![The UFC page with VOR selected](images/pages/ufc-vor.svg)
 
@@ -212,7 +212,8 @@ Fly the velocity vector, the small symbol with wings, to where the needles cross
 ## ADI: ILS bars
 
 > **This is the attitude page on a DDI screen, not the SARI**, the round standby attitude indicator on the instrument panel.
-> ILS needles on the SARI are in progress. None show there yet.
+> The SARI has ILS needles too. They move like the ones on the HUD,
+> but show as soon as the ILS is on and tuned, without boxing **ILS** on the HSI.
 
 **Shows when** ILS is boxed, on the attitude display page of a DDI. Not checked in the jet yet.
 
