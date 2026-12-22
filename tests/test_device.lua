@@ -341,12 +341,12 @@ expect("CF188_VOR_POWER", 1); expect("CF188_ILS_POWER", 0); expect("CF188_VOR_SH
 expect("CF188_VOR_LINE", 0); expect("CF188_VOR_HUD", 0) -- not boxed yet
 expect("CF188_VOR_STATION", 1); expect("CF188_VOR_ILS_STATION", 0)
 near("CF188_VOR_BRG", -math.rad(78)); near("CF188_VOR_DIST", 0.5)
-expect("CF188_VOR_TEXT1", "078°/ 20.1"); expect("CF188_VOR_TEXT3", "LAS"); expect("CF188_VOR_TOP", 1); expect("CF188_VOR_BELOW", 0)
--- TACAN data at the top left: the VOR data goes below it, whichever of the two is boxed.
+expect("CF188_VOR_TEXT1", "078°/ 20.1"); expect("CF188_VOR_TEXT3", "LAS"); expect("CF188_VOR_TOP", 1); expect("CF188_VOR_BOTTOM", 0)
+-- TACAN data at the top left: the VOR data goes to the bottom left, whichever of the two is boxed.
 do
     local before = stock_hsi
     stock_hsi = before .. "---\nTACANBearingAndRange\n203°/ 16.8\n"; run(0.5)
-    expect("CF188_VOR_TOP", 0); expect("CF188_VOR_BELOW", 1); expect("CF188_VOR_TEXT1", "V078°"); expect("CF188_VOR_TEXT2", "/20.1"); expect("CF188_VOR_TEXT3", "LAS")
+    expect("CF188_VOR_TOP", 0); expect("CF188_VOR_BOTTOM", 1); expect("CF188_VOR_TEXT1", "V078°"); expect("CF188_VOR_TEXT2", "/20.1"); expect("CF188_VOR_TEXT3", "LAS")
     stock_hsi = before; run(0.5); expect("CF188_VOR_TOP", 1)
 end
 hsi[4] = "main"; run(0.5); pb4(186); run(1); assert(box == nil)

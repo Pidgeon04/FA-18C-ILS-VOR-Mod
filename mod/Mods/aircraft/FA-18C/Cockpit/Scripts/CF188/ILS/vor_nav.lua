@@ -8,7 +8,7 @@ local function wrap180(d) return (d + 180) % 360 - 180 end
 local PARAMS = {
     "SHOW", "BRG", "DIST", "LINE", "CRS", "X", "HALF", "TEXT1", "TEXT2", "TEXT3", "CSEL", "CSEL_ON",
     "HUD", "DEV", "REL", "HUD_TEXT", "HUD_TEXT_ON", "STATION", "DCTR_STATION", "DCTR_FRONT",
-    "DCTR_BACK", "ILS_STATION", "ILS_DCTR_STATION", "FUEL", "FUEL_ON", "TOP", "BELOW", "OFFSET", "OFFSET_ON",
+    "DCTR_BACK", "ILS_STATION", "ILS_DCTR_STATION", "FUEL", "FUEL_ON", "TOP", "BOTTOM", "OFFSET", "OFFSET_ON",
 }
 local TEXTS = {TEXT1 = true, TEXT2 = true, TEXT3 = true, CSEL = true, HUD_TEXT = true, OFFSET = true}
 
@@ -231,9 +231,9 @@ function CF188_VorNav(sensor_data, log)
         local brg = math.floor(bearing + 0.5) % 360
         local fuel
         P.TOP:set(tacan_shown and 0 or 1)
-        P.BELOW:set(tacan_shown and 1 or 0)
+        P.BOTTOM:set(tacan_shown and 1 or 0)
         if tacan_shown then
-            -- Beside TACAN there is only a narrow strip left of the rose.
+            -- Beside TACAN there is only a corner outside the rose.
             set_text("TEXT1", string.format("V%03d°", brg))
             set_text("TEXT2", vor.dme and string.format(vor.slant_nm < 99.95 and "/%.1f" or "/%.0f", vor.slant_nm) or "")
         elseif vor.dme then

@@ -210,8 +210,8 @@ Pressing another button on that display stops it.
 
 - **Land ILS or carrier ILS:** turning one on turns the other off. `ACL` on the HSI, the button at the bottom of the left
   side, turns the carrier ILS on as well, so leave it alone while you use the land ILS or VOR.
-- **VOR and TACAN** can both be on, and the HSI shows both. TACAN's data is at the top left, with the VOR's below it
-  (`V` and the bearing, the distance, the ident). Around the rose, TACAN has its arrow and the VOR a hexagon.
+- **VOR and TACAN** can both be on, and the HSI shows both. TACAN's data is at the top left and the VOR's at the bottom left
+  (`V` and the bearing, the distance, the ident). Without TACAN data the VOR's moves to the top left, with time to go. Around the rose, TACAN has its arrow and the VOR a hexagon.
 - **One course line:** it belongs to the one you box. Boxing **TCN** unboxes **VOR** and the other way round, but both
   stay on and tuned.
 - **VOR and ILS** share one receiver and one button on the HSI, which names the one in use. Pick it on the UFC with
