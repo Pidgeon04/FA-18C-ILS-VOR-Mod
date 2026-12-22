@@ -241,14 +241,24 @@ if not with_steering then
     expect("CF188_VOR_ILS_STATION", 1); expect("CF188_VOR_STATION", 0)
     assert(math.abs(param.CF188_VOR_DIST * math.sin(param.CF188_VOR_CRS - param.CF188_VOR_BRG) - param.CF188_VOR_X) < 1e-6, "line through the dot")
     assert(math.abs(param.CF188_ILS_LOC - hud_loc) < 1e-3, "the needles don't follow the course")
+    -- Its data is at the bottom left, boxed or not, with the HUD's distance and the bearing to the dot.
+    local function ils_data()
+        expect("CF188_VOR_BOTTOM", 1); expect("CF188_VOR_SHOW", 0); expect("CF188_VOR_TEXT3", param.CF188_ILS_HUD_TEXT:match("%S+$"))
+        assert(param.CF188_VOR_TEXT1 == string.format("I%03d°", math.floor(math.deg(-param.CF188_VOR_BRG) + 0.5) % 360), param.CF188_VOR_TEXT1)
+        assert(param.CF188_VOR_TEXT2 == "/" .. param.CF188_ILS_HUD_TEXT:match("[%d.]+"), param.CF188_VOR_TEXT2)
+    end
+    ils_data()
+    pb4(186); expect("CF188_VOR_ILS_STATION", 0); expect("CF188_VOR_BOTTOM", 1); pb4(186); run(0.5); ils_data()
     -- With TCN boxed too, the switch and the number are the stock ones.
     press_hsi("TCN"); run(0.5); buttons[313] = 1; run(0.3); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "168°")
     stock_hsi = "---\nCSELData\n090°\n"; run(0.5); expect("CF188_VOR_CSEL_ON", 0)
     expect("CF188_VOR_LINE", 0); expect("CF188_VOR_ILS_STATION", 1) -- DCS draws its line, so ours is left out
     stock_hsi = ""; press_hsi("TCN"); run(0.5); expect("CF188_VOR_CSEL_ON", 1); expect("CF188_VOR_CSEL", "168°"); expect("CF188_VOR_LINE", 1)
     -- Out of range of the ILS there is no line; unboxed no course at all.
-    pos = {19 * 1852, 3000, 0}; run(0.1); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_ILS_STATION", 0); expect("CF188_VOR_CSEL_ON", 1); pos = approach
+    pos = {19 * 1852, 3000, 0}; run(0.1); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_ILS_STATION", 0); expect("CF188_VOR_BOTTOM", 0); expect("CF188_VOR_CSEL_ON", 1); pos = approach
     pb4(186); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_ILS_STATION", 0); expect("CF188_VOR_CSEL_ON", 0); pb4(186); run(0.5); expect("CF188_VOR_LINE", 1)
+    if param.CF188_UFC_ACTIVE ~= 1 then ufc("FuncSwILS") end
+    ufc("FuncSwOnOff"); run(0.1); expect("CF188_VOR_BOTTOM", 0) -- off
     print("Cockpit device test without the steering circle passed.")
     return
 end
@@ -394,8 +404,14 @@ do
     stock_hsi = before; run(0.5); expect("CF188_VOR_TOP", 1)
 end
 hsi[4] = "main"; run(0.5); pb4(186); run(1); assert(box == nil)
-expect("CF188_VOR_BOXED", 1); expect("CF188_ILS_BOXED", 0); expect("CF188_VOR_HUD", 1); expect("CF188_ILS_HUD", 0)
-expect("CF188_VOR_CSEL", "000°"); expect("CF188_VOR_CSEL_ON", 1); expect("CF188_VOR_HUD_TEXT", " 20.1 LAS")
+expect("CF188_VOR_BOXED", 1); expect("CF188_ILS_BOXED", 0); expect("CF188_ILS_HUD", 0)
+-- Like TCN and WYPT: no course until the switch is used, and that press only brings it up.
+local function course_shown(want)
+    for _, n in ipairs({"CSEL_ON", "LINE", "HUD", "OFFSET_ON"}) do expect("CF188_VOR_" .. n, want) end
+end
+course_shown(0); expect("CF188_VOR_STATION", 1)
+buttons[313] = 1; run(0.1); buttons[313] = 0; run(0.1); course_shown(1)
+expect("CF188_VOR_CSEL", "000°"); expect("CF188_VOR_HUD_TEXT", " 20.1 LAS")
 
 -- Course switch: a press is one degree, holding it runs.
 buttons[313] = 1; run(0.1); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "001°")
@@ -484,7 +500,20 @@ do
         if param.CF188_VOR_LINE == 1 then near("CF188_VOR_CRS", -math.rad(46)) else waited = waited + 1 end
         assert(stock_hsi == "" or param.CF188_VOR_LINE == 0 and param.CF188_VOR_HUD == 0 and param.CF188_VOR_CSEL_ON == 0, "two course lines")
     end
-    expect("CF188_VOR_BOXED", 1); expect("CF188_VOR_LINE", 1); expect("CF188_VOR_CSEL", "046°"); assert(waited > 0 and waited < 25, waited)
+    -- Boxed again: the course is remembered, and shows from the first press of the switch, unchanged.
+    expect("CF188_VOR_BOXED", 1); course_shown(0); assert(waited == 50, waited)
+    buttons[313] = 1; run(0.1); buttons[313] = 0; run(0.1); course_shown(1); expect("CF188_VOR_CSEL", "046°")
+    buttons[313] = 1; run(0.1); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "047°")
+    buttons[313] = -1; run(0.1); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "046°")
+    -- Unboxing and boxing it by its own button is the same. Typing a course shows it too.
+    pb4(186); run(0.5); pb4(186); run(0.5); expect("CF188_VOR_BOXED", 1); course_shown(0)
+    type_course("046"); course_shown(1)
+    -- With TCN boxed the switch is DCS's, also while DCS shows no course yet. The VOR's stays as it was.
+    press_hsi("TCN"); run(0.5); expect("CF188_VOR_BOXED", 0)
+    buttons[313] = 1; run(0.8); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "046°")
+    -- Nor does it turn unseen while nothing is boxed.
+    press_hsi("TCN"); run(0.5); buttons[313] = 1; run(0.8); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "046°")
+    pb4(186); run(1); expect("CF188_VOR_BOXED", 1); expect("CF188_VOR_CSEL", "046°")
 end
 press_hsi("TCN"); run(1); press_hsi("TCN"); run(1) -- unboxed, TACAN's data stays
 -- Switching VOR off and on leaves TACAN alone, and doesn't take the display while TCN is boxed.

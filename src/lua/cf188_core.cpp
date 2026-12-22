@@ -61,7 +61,7 @@ extern "C" {
 
 namespace {
 
-constexpr const char* kVersion = "CF188_Core 0.13.1";
+constexpr const char* kVersion = "CF188_Core 1.0.0";
 
 // One receiver per DLL load. DCS creates a fresh cockpit Lua state per
 // mission, and the Lua device calls clear_stations() on load.

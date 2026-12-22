@@ -2,7 +2,7 @@
 
 What changed for the pilot in each version, newest first. How to use each feature: [pilot guide](docs/GUIDE.md).
 
-## [0.13.1] - 2026-12-22
+## [1.0.0] - 2026-12-22
 
 The first release, as the **F/A-18C Land Navigation Mod**: VOR and ILS for the DCS Hornet, based on the CF-18's receiver but
 not an exact copy of it. The pilot guide lists the differences.
@@ -11,7 +11,10 @@ not an exact copy of it. The pilot guide lists the differences.
 
 - **Land ILS** on the UFC, HSI, HUD and ADI, using the map's own ILS stations.
 - **ILS needles on the SARI**, the round standby attitude indicator. They show by themselves once the ILS is on and tuned.
-- **VOR** on the UFC, HSI and HUD, shown like TACAN. Both can be on and show on the HSI at the same time.
+- **VOR** on the UFC, HSI and HUD, shown like TACAN. Both can be on and show on the HSI at the same time. As with TCN and
+  WYPT, the course line appears when you use the course switch.
+- **ILS data on the HSI:** bearing, distance and ident of the station, at the bottom left.
+- **Back course approaches:** `BC` on the HUD, and a needle you steer towards as usual.
 - **Waypoint by number:** hold **WYPT** on the HSI DATA page and type it on the UFC.
 - **Steering circle** on the HUD, as in the F-16. The real Hornet doesn't have it, so it is optional: the installer
   asks if you want it. **It is experimental and untested in this version.**
@@ -26,8 +29,17 @@ Known limits:
 - The steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
   checked in the jet.
 
-Changed since the last test build:
+## Versions before the first release
 
+These were test builds, under the name CF-188 Mod.
+
+### [0.12.0 to 0.14.0] - 2026-12-22
+
+- **ILS data on the HSI.** The bearing (marked `I`), distance and ident of the ILS show at the bottom left, where the VOR's
+  are beside TACAN. They show as soon as the ILS is on and receives the station, without boxing **ILS**.
+- The course switch only turns the VOR's course while **VOR** is boxed. Before, it could turn it along with the TACAN's.
+- **The VOR's course line waits for the course switch**, as with TCN and WYPT. Each time you box **VOR** the line, `CSEL` and
+  the HUD arrow stay hidden until you press the switch. That first press brings back the course you had.
 - There is one course line on the HSI. With **ILS** and **TCN** both boxed, only DCS's own line shows, once `TCN` has a course.
 - Going from **TCN** to **VOR**, the TACAN's course no longer shows on the VOR for a moment.
 - The SARI's needles follow the land ILS, without boxing **ILS** on the HSI. The installer changes one more DCS file for this,
@@ -46,10 +58,6 @@ Changed since the last test build:
 - Back course approaches: `BC` on the HUD, a needle you steer towards as usual, and left and right steering from the
   circle, if it is installed.
 - The ILS station dot, course line and `CSEL` have been flown, without the steering circle.
-
-## Versions before the first release
-
-These were test builds, under the name CF-188 Mod.
 
 ### [0.11.1] - 2026-12-22
 

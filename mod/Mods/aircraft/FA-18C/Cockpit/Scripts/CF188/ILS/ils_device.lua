@@ -489,6 +489,10 @@ local function watch_hsi_button()
                 if label == "VOR" then
                     watch_closely = 1.5
                     steering.vor_boxed(boxed)
+                    if boxed then
+                        local own, stock = vor.courses()
+                        log(string.format("VOR course %03d, DCS shows %s", own, stock and string.format("%03d", stock) or "none"))
+                    end
                 end
             end
             log(string.format("%s button on %s: %s, now %s", label, d.name,
@@ -657,7 +661,7 @@ local function watch_set_switches(dt)
         local before = s.held
         s.held = math.abs(get_cockpit_draw_argument_value(s.arg) or 0) > 0.5 and before + dt or 0
         if before < HOLD_FOR_UFC and s.held >= HOLD_FOR_UFC then
-            local ours = vor_on() or ils_boxed() and not steering.stock_steers()
+            local ours = (vor_on() or ils_boxed()) and not steering.stock_steers()
             ours = s.name == "CRS" and ours and not vor.has_stock_course()
             log(string.format("%s switch held: %s; stock UFC option 1 [%s]", s.name,
                 ours and core.mode() .. " course entry" or "left to the stock UFC", icls.option1()))
@@ -738,7 +742,8 @@ function update()
     publish_hud_data(out, ils_boxed(), vor.stock_hud_data())
     local vor_out = core.update_vor(x, y, z)
     vor.update(UPDATE_DT, x, z, vor_out, vor_on(), boxed, ils_boxed()
-        and {out = out, received = ils_received(out), stock_steers = steering.stock_steers()} or nil)
+        and {out = out, received = ils_received(out)} or nil,
+        powered and core.mode() == "ILS" and ils_received(out) and out or nil, steering.stock_steers())
     -- One ILS course for the HSI and the steering circle, wherever it is set.
     local turned = vor.turned_ils_course()
     if turned then core.set_ils_course(turned) end

@@ -54,6 +54,8 @@ function CF188_VorNav(sensor_data, log)
     -- animation, like HSI button 4). While the HSI shows a stock CSEL, DCS draws a course line of its
     -- own and the switch belongs to that one. Ours is left out meanwhile, so there is only ever one:
     -- with TCN or WYPT boxed beside ILS, and for the moment it takes to unbox them for VOR.
+    -- Boxing VOR shows no course at first, as with TCN and WYPT. It is remembered, and the first
+    -- press of the switch brings it up as it was.
     ---------------------------------------------------------------------------
     local COURSE_SWITCH_ARG = 313 -- pnt_313 in clickabledata.lua: -1 = less, +1 = more
     local courses = {VOR = 0, ILS = 0}
@@ -61,10 +63,11 @@ function CF188_VorNav(sensor_data, log)
     local stock_course
     local held = 0
     local turned = false -- the switch has changed the course
+    local vor_course_shown = false -- since VOR was boxed
     local keep = false -- a typed course stays put until the switch is let go
-    local function update_course(dt, stock_steers)
-        if stock_course or stock_steers then
-            held = 0 -- the switch turns that one
+    local function update_course(dt, ours)
+        if stock_course or not ours then
+            held = 0 -- the switch turns DCS's, or nothing that shows
             return
         end
         if type(get_cockpit_draw_argument_value) ~= "function" then return end
@@ -76,8 +79,12 @@ function CF188_VorNav(sensor_data, log)
         end
         if keep then return end
         local dir = v > 0 and 1 or -1
+        local brings_up = using == "VOR" and not vor_course_shown
+        vor_course_shown = vor_course_shown or brings_up
         turned = held == 0 or held > 0.5
-        if held == 0 then
+        if brings_up then
+            turned = false
+        elseif held == 0 then
             courses[using] = (math.floor(courses[using] + 0.5) + dir) % 360 -- one press, one degree
         elseif held > 0.5 then
             courses[using] = (courses[using] + dir * dt * (held > 2 and 60 or 20)) % 360
@@ -88,6 +95,7 @@ function CF188_VorNav(sensor_data, log)
     function self.stop_turning() keep = held > 0 end
     function self.set_course(mode, degrees)
         courses[mode] = degrees
+        if mode == "VOR" then vor_course_shown = true end
         self.stop_turning()
     end
     -- The ILS course, if the switch has changed it since the last call.
@@ -98,6 +106,8 @@ function CF188_VorNav(sensor_data, log)
     end
     -- True while a boxed TCN or WYPT gives the HSI a stock course.
     function self.has_stock_course() return stock_course ~= nil end
+    -- For the log: our VOR course and the one DCS shows.
+    function self.courses() return math.floor(courses.VOR + 0.5) % 360, stock_course end
 
     ---------------------------------------------------------------------------
     -- What the stock pages show: map scale, course, and whether the HUD has data of its own.
@@ -183,18 +193,20 @@ function CF188_VorNav(sensor_data, log)
     end
 
     -- vor: output of core.update_vor; on: VOR powered and shown in TACAN's place; boxed: selected on the HSI
-    -- ils: nil unless ILS is boxed: {out = output of core.update, received =, stock_steers = TCN or
-    -- WYPT is boxed as well}. ILS has the selected course and its line through the localizer in
+    -- ils: nil unless ILS is boxed: {out = output of core.update, received =}. ILS has the selected course and its line through the localizer in
     -- common with VOR, and a dot at the localizer that the line runs through: its needles follow the localizer, whatever the course.
-    function self.update(dt, x, z, vor, on, boxed, ils)
+    -- ils_data: output of core.update while the ILS is on and receives a station, boxed or not
+    -- stock_steers: TCN or WYPT is boxed. The switch is DCS's then, also before DCS shows a course.
+    function self.update(dt, x, z, vor, on, boxed, ils, ils_data, stock_steers)
         update_track(dt, x, z)
         update_variation()
         local now = ils and "ILS" or "VOR"
         if now ~= using then using, held, keep = now, 0, false end
-        if on or ils then update_course(dt, ils and ils.stock_steers) end
+        if not (on and boxed) then vor_course_shown = false end
+        update_course(dt, (on and boxed or ils) and not stock_steers)
 
         local course = courses[using]
-        local ours = not stock_course -- the course line on display
+        local ours = not stock_course and (ils ~= nil or vor_course_shown) -- the course line on display
         local show = on and vor and vor.valid
         P.SHOW:set(show and 1 or 0)
         P.CSEL_ON:set((on and boxed or ils) and ours and 1 or 0)
@@ -206,6 +218,13 @@ function CF188_VorNav(sensor_data, log)
             P.LINE:set(0)
             P.HUD:set(0)
             P.HUD_TEXT_ON:set(0)
+            P.BOTTOM:set(ils_data and 1 or 0)
+            if ils_data then
+                -- Bearing to the dot, but the distance the HUD shows: the DME's, near the touchdown point.
+                set_text("TEXT1", string.format("I%03d°", math.floor(ils_data.bearing_deg + variation + 0.5) % 360))
+                set_text("TEXT2", string.format("/%.1f", ils_data.dme_nm))
+                set_text("TEXT3", ils_data.ident)
+            end
             if ils and ils.received then
                 local bearing, dist = (ils.out.bearing_deg + variation) % 360, ils.out.ground_nm / scale
                 draw_line(bearing, course, dist, ours)

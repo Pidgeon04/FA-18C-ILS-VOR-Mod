@@ -13,7 +13,8 @@
 --   CF188_VOR_CRS    -selected course, radians
 --   CF188_VOR_X      course line's offset from the aircraft, -1..1, + = right of it
 --   CF188_VOR_HALF   half the course line's length, 0..1
---   CF188_VOR_TOP, _BOTTOM  1 = the data is at the top left, or TACAN has that and it is at the bottom left
+--   CF188_VOR_TOP    1 = VOR data at the top left, while TACAN has none there
+--   CF188_VOR_BOTTOM 1 = VOR data at the bottom left, beside TACAN's; or ILS data, which is always there
 --   CF188_VOR_TEXT1..3, CF188_VOR_CSEL   texts (CF188_VOR_CSEL_ON shows the last one)
 --   CF188_VOR_FUEL   fuel at the station, lb (number); CF188_VOR_FUEL_ON shows it
 --   CF188_VOR_OFFSET distance off the course line ("5.6C"); CF188_VOR_OFFSET_ON shows it
@@ -136,7 +137,8 @@ function cf188_add_hsi_vor(suffix)
     addStrokeText(id .. "V", "V", STROKE_FNT_DFLT_120, "LeftCenter", {-450, 324}, top)
     text(id .. "Fuel", "CF188_VOR_FUEL", "LeftCenter", {-450, 286}, shown(id .. "Fuel_On", top, "CF188_VOR_FUEL_ON"), "%.0f")
     -- Below TACAN's rows the rose is in the way. This corner is free down to the clock at -371.
-    local bottom = shown(id .. "Bottom", data, "CF188_VOR_BOTTOM")
+    -- Not under Data: ILS has its data here without the bearing marks.
+    local bottom = shown(id .. "Bottom", nil, "CF188_VOR_BOTTOM")
     for row = 1, 3 do
         text(id .. "Bottom_Text" .. row, "CF188_VOR_TEXT" .. row, "LeftCenter", {-458, -219 - 38 * row}, bottom)
     end

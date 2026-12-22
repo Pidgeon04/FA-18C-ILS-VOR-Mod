@@ -23,6 +23,7 @@ UFC, HSI and HUD page and explains each part.
 |---|---|
 | **VOR** | Bearing, distance and a course line to a ground beacon, shown like TACAN. The HSI's `ILS` button reads `VOR` while you use it |
 | **Land ILS** | Needles on the HUD and the SARI, the standby attitude indicator, that lead you down to a runway |
+| **ILS data on the HSI** | Bearing, distance and ident of the ILS station |
 | **ILS course line** | A dot on the HSI marks the ILS station, and the course you set is drawn as a line with an arrow through it |
 | **Courses for ILS, VOR and TACAN** | Box one on the HSI, then set its course with the cockpit's course switch. [How it works](docs/GUIDE.md#set-a-course-for-ils-vor-or-tacan) |
 | **Back course approaches** | `BC` on the HUD, and a needle you steer towards as usual |

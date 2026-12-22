@@ -85,4 +85,5 @@ for frame, param in pairs({TN_UP = "CF188_VOR_ILS_STATION", DCTR = "CF188_VOR_IL
     assert(parent(id .. "_Dot1") == id .. "_Move" and parent(id .. "_Move") == id .. "_Turn" and parent(id .. "_Turn") == id)
     assert(by_name[id].element_params[1] == param and parent(id) == "CF188_VOR_" .. frame)
 end
+assert(by_name.CF188_VOR_Bottom.parent_element == nil, "ILS data must show without the VOR's")
 print("HSI page test passed.")

@@ -126,15 +126,18 @@ def tacan(bearing, distance, rows):
     return s
 
 
+def data(rows, corner):
+    return ''.join(text(34, 560 + i * 28, row, OURS, 22, 'start') if corner == 'bottom' else
+                   text(40 if i in (0, 3) or row.startswith('V') else 62, 77 + i * 28, row, OURS, 22, 'start')
+                   for i, row in enumerate(rows))
+
+
 def vor(bearing, distance, rows, corner):
     x, y = at(bearing, distance / SCALE * MAP)
     s = hexagon(x, y, 10) + circle(x, y, 1.5, OURS)
     x, y = at(bearing, 323)
     s += hexagon(x, y, 9) + circle(*at(bearing + 180, 323), 4.5, OURS)
-    for i, row in enumerate(rows):
-        s += (text(34, 560 + i * 28, row, OURS, 22, 'start') if corner == 'bottom' else
-              text(40 if i in (0, 3) or row.startswith('V') else 62, 77 + i * 28, row, OURS, 22, 'start'))
-    return s
+    return s + data(rows, corner)
 
 
 def hsi(name, title, boxed, second, body, csel=None, csel_ours=True, offset=None, notes=()):
@@ -225,8 +228,9 @@ def main():
     off = lambda bearing, distance, course: f'{abs(distance * math.sin(math.radians(bearing - course))):.1f}C'
     x, y = at(205, 15 / SCALE * MAP)
     dot = f"<circle cx='{x:.1f}' cy='{y:.1f}' r='5' fill='{OURS}'/>"
-    hsi('hsi-ils', 'The HSI with ILS boxed', {'ILS'}, 'ILS', dot + course_line(205, 15, 225, OURS), '225°',
-        notes=[(46, 266, 1), (x - 24, y, 2), (406, 180, 3), (638, 688, 4), (46, 610, 5)])
+    hsi('hsi-ils', 'The HSI with ILS boxed', {'ILS'}, 'ILS', dot + course_line(205, 15, 225, OURS)
+        + data(['I205°', '/13.4', 'IDIQ'], 'bottom'), '225°',
+        notes=[(46, 266, 1), (x - 24, y, 2), (406, 180, 3), (638, 688, 4), (15, 580, 5), (122, 588, 6)])
     x, y = at(240, 24 / SCALE * MAP)
     mx, my = at(240, 323)
     hsi('hsi-vor', 'The HSI with VOR boxed and no TACAN data', {'VOR'}, 'VOR',

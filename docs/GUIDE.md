@@ -157,6 +157,15 @@ through the ILS station. A dot marks the station. You see them while **ILS** is 
 - **With TCN or WYPT boxed as well,** the switch sets their course, and the HSI shows only DCS's own line for it. The ILS
   dot stays, and the ILS line comes back when you unbox them. The steering circle keeps the ILS course.
 
+### ILS data on the HSI
+
+While the ILS is on and you are within 18 NM of the station, the bottom left of the HSI shows its bearing (marked `I`), distance
+and ident. **ILS** doesn't have to be boxed.
+
+- **Bearing** is to the dot, the localizer at the far end of the runway.
+- **Distance** is the same as on the HUD. It counts to the ILS's distance beacon, usually near the touchdown point, so the
+  dot is further away than the number.
+
 ### Back course
 
 If you fly towards the runway from the wrong end, you are on the back course:
@@ -179,15 +188,17 @@ If you didn't mean to be there, tune the ILS for the end you are landing on.
 2. If `ON` isn't in the scratchpad, press **ON/OFF**. The HSI shows the station's bearing, distance, time to go
    and ident at the top left, with a `V`. A hexagon marks the station if it is on the map scale.
 3. On the HSI, press the button beside **VOR**, the second from the top on the left side. It is the button that reads
-   `ILS` while you use the ILS. It gets a box, and the course line and
-   HUD arrow appear.
-4. Set the course with the cockpit's course switch. One press is 1°, and holding it turns faster.
+   `ILS` while you use the ILS. It gets a box.
+4. Press the cockpit's course switch. The course line, `CSEL` and the HUD arrow appear. After that one press is 1°, and
+   holding it turns faster.
 5. Turn towards the HUD arrow until it sits on the velocity vector. You are then on the course line. The dots
    are 4° and 8° off course.
 
 **To type the course:** hold the course switch for one second. `CSEL` opens on the UFC. Type the course, such as
 `045`, and press **ENT**.
 
+- As with TCN and WYPT, the line is hidden again each time you box **VOR**. The course is remembered: the first press
+  of the switch brings it back unchanged.
 - Range depends on your height: about 130 NM at 10,000 ft, and 200 NM at most.
 - Some stations send no distance. You then get the bearing and ident only.
 
@@ -203,6 +214,9 @@ All three use the cockpit's course switch. It sets the course of the one you **b
 
 There is only ever one line. With `ILS` and `TCN` both boxed it is DCS's own, once `TCN` has a course. For the ILS
 line, unbox `TCN`. `VOR` and `TCN` unbox each other.
+
+VOR keeps its own course, separate from the TACAN's. It is `000°` until you set it.
+The old TACAN course can flash briefly when you switch from `TCN`. DCS does the same between `TCN` and `WYPT`.
 
 ## Go to a waypoint by number
 
@@ -275,6 +289,8 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | Carrier ILS on the SARI's needles, with the mod | Not checked |
 | ILS station dot, course line and `CSEL` on the HSI | Flown, without the steering circle |
 | The same, with the steering circle | Not checked |
+| ILS bearing, distance and ident on the HSI | Flown |
+| VOR course line waiting for the course switch | Flown |
 | Marker beacon cues | Not checked |
 | Flying a back course all the way in, with `BC` and the corrected needle | Not checked |
 
@@ -287,6 +303,7 @@ same use, not the same picture.
 |---|---|---|
 | Buttons down the left side | `TCN`, `VOR`, `ILS`, `DME` and `VEC`, all at the same time | `TCN`, and one button that reads `ILS` or `VOR`, whichever the receiver is set to. The others are taken: DCS uses them for `MODE`, `VEC` and `ACL`, the carrier's automatic landing |
 | Distance | Turned on with `DME` | Shows by itself |
+| ILS bearing | An ILS signal gives no bearing | Shown beside the distance, worked out from the map's station |
 | TACAN and VOR data | We don't know what shows when both are on | Both, with one course line for the one you box |
 
 Other differences:

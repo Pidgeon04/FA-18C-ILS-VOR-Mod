@@ -110,8 +110,12 @@ left.
 | 3 | Line with an arrow | Your course, drawn through the station. Get onto the line and fly along the arrow |
 | 4 | `CSEL` | The course you set. Match it to the runway |
 | 5 | `ACL` | DCS's own button. It turns the carrier ILS on and **the land ILS or VOR off**, so leave it alone |
+| 6 | ILS data | `I` and the bearing to the dot, the distance as on the HUD, the ident. Shows without boxing `ILS` too |
 
-The line and the dot need the station within 18 NM, and the dot also has to be on the map scale.
+The data, the line and the dot need the station within 18 NM, and the dot also has to be on the map scale.
+
+The distance is to the ILS's distance beacon, usually near the touchdown point. The dot is at the far end of the runway, so
+it is further away than the number says: about 1.7 NM at Nellis.
 
 ILS can be boxed together with **TCN** or **WYPT**. If DCS shows a course line of its own then, the
 ILS line is left out, so there is only ever one.
@@ -130,7 +134,7 @@ on the left.
 | 3 | Hexagon with a dot | The VOR station, if it is on the map scale |
 | 4 | Small hexagon | The direction to the station, outside the compass. A small circle marks the opposite side |
 | 5 | `6.2C` | How far you are off the course line, in nautical miles |
-| 6 | `CSEL` | The VOR's own course |
+| 6 | `CSEL` | The VOR's own course. Like the line, it is hidden after boxing **VOR** until you press the course switch |
 
 Some stations send no distance. You then get the bearing and ident, but no hexagon on the map.
 
@@ -200,7 +204,8 @@ Fly the velocity vector, the small symbol with wings, to where the needles cross
 
 ## HUD: VOR steering
 
-**Shows when** VOR is boxed on the HSI and you receive the station. It looks like DCS's own TACAN steering.
+**Shows when** VOR is boxed on the HSI and you receive the station. It looks like DCS's own TACAN steering. The arrow and its
+dots show once you have pressed the course switch.
 
 ![The HUD with VOR boxed](images/pages/hud-vor.svg)
 
