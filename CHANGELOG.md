@@ -2,6 +2,11 @@
 
 What changed for the pilot in each version, newest first. How to use each feature: [pilot guide](docs/GUIDE.md).
 
+## [1.0.1] - 2026-12-22
+
+- The ILS no longer shows a bearing on the HSI, because a real ILS signal doesn't give one. Its distance and ident stay at
+  the bottom left.
+
 ## [1.0.0] - 2026-12-22
 
 The first release, as the **F/A-18C ILS VOR Mod**: VOR and ILS for the DCS Hornet, based on the CF-18's receiver but

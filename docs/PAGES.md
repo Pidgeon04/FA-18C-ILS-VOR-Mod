@@ -110,7 +110,7 @@ left.
 | 3 | Line with an arrow | Your course, drawn through the station. Get onto the line and fly along the arrow |
 | 4 | `CSEL` | The course you set. Match it to the runway |
 | 5 | `ACL` | DCS's own button. It turns the carrier ILS on and **the land ILS or VOR off**, so leave it alone |
-| 6 | ILS data | `I` and the bearing to the dot, the distance as on the HUD, the ident. Shows without boxing `ILS` too |
+| 6 | ILS data | The distance as on the HUD, and the ident. Shows without boxing `ILS` too |
 
 The data, the line and the dot need the station within 18 NM, and the dot also has to be on the map scale.
 

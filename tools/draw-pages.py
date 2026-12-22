@@ -229,8 +229,8 @@ def main():
     x, y = at(205, 15 / SCALE * MAP)
     dot = f"<circle cx='{x:.1f}' cy='{y:.1f}' r='5' fill='{OURS}'/>"
     hsi('hsi-ils', 'The HSI with ILS boxed', {'ILS'}, 'ILS', dot + course_line(205, 15, 225, OURS)
-        + data(['I205°', '/13.4', 'IDIQ'], 'bottom'), '225°',
-        notes=[(46, 266, 1), (x - 24, y, 2), (406, 180, 3), (638, 688, 4), (15, 580, 5), (122, 588, 6)])
+        + data(['', '13.4NM', 'IDIQ'], 'bottom'), '225°',
+        notes=[(46, 266, 1), (x - 24, y, 2), (406, 180, 3), (638, 688, 4), (15, 580, 5), (138, 588, 6)])
     x, y = at(240, 24 / SCALE * MAP)
     mx, my = at(240, 323)
     hsi('hsi-vor', 'The HSI with VOR boxed and no TACAN data', {'VOR'}, 'VOR',

@@ -220,9 +220,9 @@ function CF188_VorNav(sensor_data, log)
             P.HUD_TEXT_ON:set(0)
             P.BOTTOM:set(ils_data and 1 or 0)
             if ils_data then
-                -- Bearing to the dot, but the distance the HUD shows: the DME's, near the touchdown point.
-                set_text("TEXT1", string.format("I%03d°", math.floor(ils_data.bearing_deg + variation + 0.5) % 360))
-                set_text("TEXT2", string.format("/%.1f", ils_data.dme_nm))
+                -- No bearing: an ILS signal doesn't give one. The distance is the one the HUD shows, the DME's.
+                set_text("TEXT1", "")
+                set_text("TEXT2", string.format("%.1fNM", ils_data.dme_nm))
                 set_text("TEXT3", ils_data.ident)
             end
             if ils and ils.received then

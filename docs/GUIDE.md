@@ -159,12 +159,11 @@ through the ILS station. A dot marks the station. You see them while **ILS** is 
 
 ### ILS data on the HSI
 
-While the ILS is on and you are within 18 NM of the station, the bottom left of the HSI shows its bearing (marked `I`), distance
-and ident. **ILS** doesn't have to be boxed.
+While the ILS is on and you are within 18 NM of the station, the bottom left of the HSI shows its distance and
+ident. **ILS** doesn't have to be boxed. There is no bearing, because a real ILS signal doesn't give one.
 
-- **Bearing** is to the dot, the localizer at the far end of the runway.
-- **Distance** is the same as on the HUD. It counts to the ILS's distance beacon, usually near the touchdown point, so the
-  dot is further away than the number.
+The distance is the same as on the HUD. It counts to the ILS's distance beacon, usually near the touchdown point, so the
+dot is further away than the number.
 
 ### Back course
 
@@ -292,7 +291,7 @@ Then [open an issue](https://github.com/Pidgeon04/FA-18C-ILS-VOR-Mod/issues/new/
 | Carrier ILS on the SARI's needles, with the mod | Flown |
 | ILS station dot, course line and `CSEL` on the HSI | Flown, without the steering circle |
 | The same, with the steering circle | Not checked |
-| ILS bearing, distance and ident on the HSI | Flown |
+| ILS distance and ident on the HSI | Flown, with a bearing beside them. Not checked since it was removed |
 | VOR course line waiting for the course switch | Flown |
 | Marker beacon cues | Not checked |
 | Flying a back course all the way in, with `BC` and the corrected needle | Not checked |
@@ -310,7 +309,6 @@ same use, not the same picture.
 |---|---|---|
 | Buttons down the left side | `TCN`, `VOR`, `ILS`, `DME` and `VEC`, all at the same time | `TCN`, and one button that reads `ILS` or `VOR`, whichever the receiver is set to. The others are taken: DCS uses them for `MODE`, `VEC` and `ACL`, the carrier's automatic landing |
 | Distance | Turned on with `DME` | Shows by itself |
-| ILS bearing | An ILS signal gives no bearing | Shown beside the distance, worked out from the map's station |
 | TACAN and VOR data | We don't know what shows when both are on | Both, with one course line for the one you box |
 
 Other differences:

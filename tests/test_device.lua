@@ -241,11 +241,10 @@ if not with_steering then
     expect("CF188_VOR_ILS_STATION", 1); expect("CF188_VOR_STATION", 0)
     assert(math.abs(param.CF188_VOR_DIST * math.sin(param.CF188_VOR_CRS - param.CF188_VOR_BRG) - param.CF188_VOR_X) < 1e-6, "line through the dot")
     assert(math.abs(param.CF188_ILS_LOC - hud_loc) < 1e-3, "the needles don't follow the course")
-    -- Its data is at the bottom left, boxed or not, with the HUD's distance and the bearing to the dot.
+    -- Its data is at the bottom left, boxed or not, with the HUD's distance and no bearing.
     local function ils_data()
         expect("CF188_VOR_BOTTOM", 1); expect("CF188_VOR_SHOW", 0); expect("CF188_VOR_TEXT3", param.CF188_ILS_HUD_TEXT:match("%S+$"))
-        assert(param.CF188_VOR_TEXT1 == string.format("I%03d°", math.floor(math.deg(-param.CF188_VOR_BRG) + 0.5) % 360), param.CF188_VOR_TEXT1)
-        assert(param.CF188_VOR_TEXT2 == "/" .. param.CF188_ILS_HUD_TEXT:match("[%d.]+"), param.CF188_VOR_TEXT2)
+        expect("CF188_VOR_TEXT1", ""); expect("CF188_VOR_TEXT2", param.CF188_ILS_HUD_TEXT:match("[%d.]+") .. "NM")
     end
     ils_data()
     pb4(186); expect("CF188_VOR_ILS_STATION", 0); expect("CF188_VOR_BOTTOM", 1); pb4(186); run(0.5); ils_data()
