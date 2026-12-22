@@ -192,7 +192,7 @@ Fly the velocity vector, the small symbol with wings, to where the needles cross
 
 ## HUD: back course
 
-**Shows when** you fly towards the runway from the wrong end, with ILS boxed.
+**Shows when** you fly towards the runway from the wrong end, with ILS boxed. Back course approaches aren't fully tested yet.
 
 ![The HUD on a back course approach](images/pages/hud-back-course.svg)
 

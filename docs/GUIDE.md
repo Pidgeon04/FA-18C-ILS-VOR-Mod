@@ -168,6 +168,8 @@ and ident. **ILS** doesn't have to be boxed.
 
 ### Back course
 
+> **Not fully tested yet.** Don't rely on it for an approach.
+
 If you fly towards the runway from the wrong end, you are on the back course:
 
 - `BC` shows at the lower right of the HUD, below the distance and ident.
@@ -268,6 +270,7 @@ Pressing another button on that display stops it.
 
 Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Logs\dcs.log` and search for
 `CF188_ILS`. The press writes a `receiver:` line with the station, distance and signals.
+Then [open an issue](https://github.com/Pidgeon04/FA-18C-ILS-VOR-Mod/issues/new/choose) and paste those lines.
 
 ## What has been flown
 
@@ -286,13 +289,17 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | ILS button on the left DDI | Not checked |
 | ILS bars on the DDI's attitude page (ADI) | Not checked |
 | ILS needles on the SARI (standby attitude indicator) | Flown |
-| Carrier ILS on the SARI's needles, with the mod | Not checked |
+| Carrier ILS on the SARI's needles, with the mod | Flown |
 | ILS station dot, course line and `CSEL` on the HSI | Flown, without the steering circle |
 | The same, with the steering circle | Not checked |
 | ILS bearing, distance and ident on the HSI | Flown |
 | VOR course line waiting for the course switch | Flown |
 | Marker beacon cues | Not checked |
 | Flying a back course all the way in, with `BC` and the corrected needle | Not checked |
+| OvGME archives | Not checked |
+
+Flown something that is marked "Not checked"? Please
+[tell us how it went](https://github.com/Pidgeon04/FA-18C-ILS-VOR-Mod/issues/new/choose).
 
 ## How it differs from the real CF-18
 

@@ -11,10 +11,11 @@ not an exact copy of it. The pilot guide lists the differences.
 
 - **Land ILS** on the UFC, HSI, HUD and ADI, using the map's own ILS stations.
 - **ILS needles on the SARI**, the round standby attitude indicator. They show by themselves once the ILS is on and tuned.
+  The carrier ILS still works on them too.
 - **VOR** on the UFC, HSI and HUD, shown like TACAN. Both can be on and show on the HSI at the same time. As with TCN and
   WYPT, the course line appears when you use the course switch.
 - **ILS data on the HSI:** bearing, distance and ident of the station, at the bottom left.
-- **Back course approaches:** `BC` on the HUD, and a needle you steer towards as usual.
+- **Back course approaches:** `BC` on the HUD, and a needle you steer towards as usual. **Not fully tested yet.**
 - **Waypoint by number:** hold **WYPT** on the HSI DATA page and type it on the UFC.
 - **Steering circle** on the HUD, as in the F-16. The real Hornet doesn't have it, so it is optional: the installer
   asks if you want it. **It is experimental and untested in this version.**
@@ -24,10 +25,13 @@ not an exact copy of it. The pilot guide lists the differences.
 
 Known limits:
 
-- The carrier ILS on the SARI's needles hasn't been checked in the jet with the mod.
+- Back course approaches haven't been fully tested. Don't rely on them yet.
 - The glideslope is 3 degrees at every runway, as DCS's map data gives no angle.
-- The steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
-  checked in the jet.
+- Not checked in the jet: the steering circle together with the ILS course line, marker beacon cues, the ADI bars, the left
+  DDI's ILS button and the OvGME archives.
+
+**Join in:** report problems and ideas on the [Issues page](https://github.com/Pidgeon04/FA-18C-ILS-VOR-Mod/issues), or
+build something yourself and send a pull request. Everyone is welcome.
 
 ## Versions before the first release
 

@@ -15,6 +15,8 @@ has. It isn't an exact copy, so some pages and buttons
 **New here? Read the [pilot guide](docs/GUIDE.md)**, from tuning to landing. [Page by page](docs/PAGES.md) has a picture of every
 UFC, HSI and HUD page and explains each part.
 
+**Found a problem, or want to add something?** You are welcome to: see [Join in](#join-in).
+
 ![The UFC with the land ILS page open](docs/images/ufc-ils-page.svg)
 
 ## What you get
@@ -26,7 +28,7 @@ UFC, HSI and HUD page and explains each part.
 | **ILS data on the HSI** | Bearing, distance and ident of the ILS station |
 | **ILS course line** | A dot on the HSI marks the ILS station, and the course you set is drawn as a line with an arrow through it |
 | **Courses for ILS, VOR and TACAN** | Box one on the HSI, then set its course with the cockpit's course switch. [How it works](docs/GUIDE.md#set-a-course-for-ils-vor-or-tacan) |
-| **Back course approaches** | `BC` on the HUD, and a needle you steer towards as usual |
+| **Back course approaches** | **Not fully tested.** `BC` on the HUD, and a needle you steer towards as usual |
 | **Waypoint by number** | On the HSI DATA page, hold **WYPT** or a waypoint arrow, and type a number on the UFC. The mod presses the arrow for you until it gets there |
 | **Steering circle** (optional) | **Experimental and untested.** A circle on the HUD to fly into, as in the F-16. The real Hornet doesn't have it |
 
@@ -84,26 +86,36 @@ That sets the HSI's course line too, so skip step 4. Then fly the velocity vecto
 
 ## Known limits
 
-- The land ILS has been flown on the SARI's needles. The carrier ILS hasn't been checked on them with the mod.
-- Not checked in the jet yet: the steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ILS bars on the DDI's attitude page (ADI), and the HSI's
-  ILS button on the left DDI.
+- **Back course approaches haven't been fully tested.** Don't rely on them yet.
+- Not checked in the jet yet: the steering circle together with the ILS course line, marker beacon cues, the ILS bars on
+  the DDI's attitude page (ADI), the HSI's ILS button on the left DDI, and the OvGME archives.
 - The glideslope is always 3 degrees, because the DCS map data gives no angle.
 - Going to a waypoint steps through the ones in between, up to about 4 seconds. Mark points can't be typed.
 - Last flown with DCS 2.9.34.31370. A later DCS update may need a new version of the mod.
 
-## Help wanted: jump straight to a waypoint
+## Join in
+
+This is an open project, and **you are invited to add to it**. Take an idea of your own or one from the
+[issues](../../issues), build it, and send a pull request. You don't need to ask first.
+
+- **Something doesn't work, or you have an idea?** [Open an issue](../../issues/new/choose). A short form asks for what we need.
+- **You like flying approaches?** Test something from the list above, and tell us how it went.
+- **You want to build something?** [CONTRIBUTING.md](CONTRIBUTING.md) explains how, and the few rules there are.
+
+### Help wanted: jump straight to a waypoint
 
 Waypoint by number works by pressing the HSI's waypoint arrow for you, about ten times a second, the shorter way round.
 The numbers in between flash by, and a long jump takes up to about 4 seconds.
 
 **Do you know a way to select a waypoint directly in the DCS F/A-18C from a cockpit Lua script?** For example a command
 or parameter that takes the waypoint's number. We only found commands that go one up or one down. If you know of one,
-please [open an issue](../../issues).
+please [open an issue](../../issues/new/choose).
 
 ## More
 
 - [Pilot guide](docs/GUIDE.md): how to use everything, and what to check when something doesn't work
 - [Page by page](docs/PAGES.md): a picture of every page, and what each part does
+- [Contributing](CONTRIBUTING.md): how to send a change
 - [Changelog](CHANGELOG.md): what changed in each version
 - [Installing](docs/INSTALL.md): options, and what the installer changes
 - [Development](docs/DEVELOPMENT.md): how it works, building, testing and making a release
