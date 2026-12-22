@@ -114,5 +114,5 @@ return {features = {
         readback = "Our elements are listed by list_indication",
         fallback = "Without our device the stock page shows as usual",
         tests = {"hsi_stock_page", "cockpit_device"},
-        flight_test = "ILS button flown on the AMPCD, with its course line and dot. VOR at button 4 flown too. Still open: the VOR data beside TACAN's, and the DDIs"},
+        flight_test = "ILS button flown on the AMPCD, with its course line and dot. VOR at button 4 and its data beside TACAN's flown too. Still open: the DDIs"},
 }}

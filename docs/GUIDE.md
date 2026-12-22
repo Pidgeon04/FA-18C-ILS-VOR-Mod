@@ -259,7 +259,7 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | Carrier ILS beside the land ILS | Flown |
 | VOR on the UFC, HSI and HUD | Flown |
 | VOR on the HSI's `ILS` button, and TACAN staying on beside it | Flown on 0.12.0 |
-| VOR and TACAN data on the HSI at the same time | Not checked |
+| VOR and TACAN data on the HSI at the same time | Flown on 0.12.0 |
 | Number blinking after **ENT** on the ILS and VOR pages, and for their `CSEL` | Not checked |
 | Waypoint by number | Flown |
 | ILS button on the centre display and right DDI | Flown |

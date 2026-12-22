@@ -20,7 +20,7 @@ not an exact copy of it. The pilot guide lists the differences.
 
 Known limits:
 
-- VOR and TACAN data together on the HSI, the steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
+- The steering circle together with the ILS course line, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
   checked in the jet.
 
 Changed since the last test build:
