@@ -111,6 +111,8 @@ left.
 | 4 | `CSEL` | The course you set. Match it to the runway |
 | 5 | `ACL` | DCS's own button. It turns the carrier ILS on and **the land ILS or VOR off**, so leave it alone |
 
+The line and the dot need the station within 18 NM, and the dot also has to be on the map scale.
+
 ILS can be boxed together with **TCN** or **WYPT**. The line then follows DCS's own course.
 
 ## HSI: VOR boxed
@@ -162,6 +164,8 @@ There is only ever one box among **TCN**, **VOR** and **WYPT**. The last one you
 
 After **ENT**, the mod presses the arrow for you, the shorter way round, until it reaches your number. You see the numbers
 in between go by, which takes up to about 4 seconds. Pressing another button on that display stops it.
+
+If a sequence is boxed, you can only reach the waypoints in it. Mark points can't be typed.
 
 # HUD and ADI
 
