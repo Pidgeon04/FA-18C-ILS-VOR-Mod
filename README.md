@@ -12,7 +12,8 @@ It is based on the VOR/ILS receiver that Canadian and Australian Hornets had, fi
 has. It isn't an exact copy, so some pages and buttons
 [differ from the real jet](docs/GUIDE.md#how-it-differs-from-the-real-cf-18).
 
-**New here? Read the [pilot guide](docs/GUIDE.md).** It explains every button, from tuning to landing.
+**New here? Read the [pilot guide](docs/GUIDE.md)**, from tuning to landing. [Page by page](docs/PAGES.md) has a picture of every
+UFC, HSI and HUD page and explains each part.
 
 ![The UFC with the land ILS page open](docs/images/ufc-ils-page.svg)
 
@@ -100,6 +101,7 @@ please [open an issue](../../issues).
 ## More
 
 - [Pilot guide](docs/GUIDE.md): how to use everything, and what to check when something doesn't work
+- [Page by page](docs/PAGES.md): a picture of every page, and what each part does
 - [Changelog](CHANGELOG.md): what changed in each version
 - [Installing](docs/INSTALL.md): options, and what the installer changes
 - [Development](docs/DEVELOPMENT.md): how it works, building, testing and making a release

@@ -5,6 +5,8 @@ How to use the F/A-18C Land Navigation Mod in the cockpit. To install it, see [I
 The mod adds VOR and ILS to the DCS F/A-18C, based on the CF-18's receiver. It isn't an exact copy:
 [how it differs](#how-it-differs-from-the-real-cf-18).
 
+**Want to know what's on a page?** [Page by page](PAGES.md) has a picture of every UFC, HSI and HUD page.
+
 **Contents:** [Words used here](#words-used-here) ·
 [Land on an ILS runway](#land-on-an-ils-runway) ·
 [The UFC page](#the-ufc-page) ·

@@ -48,6 +48,8 @@ cmake --build build --config Release
 ctest --test-dir build -C Release
 ```
 
+The pictures in [PAGES.md](PAGES.md) come from `python3 tools/draw-pages.py`. Run it again when a page changes.
+
 Every push also builds on GitHub Actions. The `CF188-Mod` artifact of a run is the package.
 
 ### Linux / WSL (tests only)

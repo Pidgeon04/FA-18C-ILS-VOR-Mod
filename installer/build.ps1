@@ -22,7 +22,7 @@ $Repo = Split-Path $PSScriptRoot -Parent
 $Work = Join-Path $env:LOCALAPPDATA 'CF188'
 $Build = Join-Path $Work 'build'
 $PackageFiles = 'installer\install.ps1', 'installer\Install.cmd', 'installer\Uninstall.cmd', 'installer\Make-OvGME.cmd', 'CHANGELOG.md', 'LICENSE'
-$PackageDocs = 'GUIDE.md', 'INSTALL.md', 'images'
+$PackageDocs = 'GUIDE.md', 'PAGES.md', 'INSTALL.md', 'images'
 
 # Checked before the build, so a file that is missing isn't mistaken for a package that can't be written.
 $missing = @($PackageFiles + ($PackageDocs | ForEach-Object { "docs\$_" }) | Where-Object { -not (Test-Path (Join-Path $Repo $_)) })
