@@ -12,9 +12,9 @@ The stock jet only has the carrier ILS (ICLS).
 | Feature | In short |
 |---|---|
 | **Land ILS** | Needles on the HUD that lead you down to a runway |
-| **Steering circle** | A circle on the HUD to fly into, as in the F-16. It is an extra: the real Hornet doesn't have it |
 | **VOR** | Bearing, distance and a course line to a ground beacon, shown like TACAN |
 | **Waypoint by number** | Hold **WYPT**, type a number on the UFC, and the jet steps to that waypoint |
+| **Steering circle** (optional) | A circle on the HUD to fly into, as in the F-16. The real Hornet doesn't have it, so the installer asks if you want it |
 
 The carrier ILS and TACAN still work.
 
@@ -24,9 +24,9 @@ You need DCS World for Windows with the F/A-18C module.
 
 1. Close DCS.
 2. Download `CF-188-Mod-<version>.zip` from [Releases](../../releases) and unzip it.
-3. Double-click **`Install.cmd`**.
+3. Double-click **`Install.cmd`**. It asks whether you want the optional steering circle.
 
-**Update or repair:** do the same again. A DCS update can undo the mod's changes, and this puts them back.
+**Update, repair, or change your mind about the steering circle:** do the same again. A DCS update can undo the mod's changes, and this puts them back.
 **Remove:** double-click **`Uninstall.cmd`**, or use Windows Settings > Apps. Your stock files are put back.
 
 More detail: [docs/INSTALL.md](docs/INSTALL.md).
@@ -41,9 +41,11 @@ At Batumi (Caucasus), about 12 NM out for runway 13, at 2,500 ft:
 
 1. On the UFC, press **ILS**, then **ON/OFF**. `ON` appears.
 2. Press option button 2 (**ILS**), type `11030`, press **ENT**.
-3. Type the runway course `126`, press **ENT**.
-4. On the HSI, press the button beside **ILS**. A box appears around it.
-5. Fly the velocity vector into the circle on the HUD.
+3. On the HSI, press the button beside **ILS**. A box appears around it.
+4. Fly towards the needles on the HUD. Where they cross is the way down to the runway.
+
+**With the optional steering circle**, the UFC asks for the runway course after step 2: type `126`, press **ENT**.
+Then fly the velocity vector into the circle.
 
 ![What the steering circle looks like in four situations](docs/images/hud-steering.svg)
 

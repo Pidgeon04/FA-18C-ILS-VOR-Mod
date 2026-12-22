@@ -21,7 +21,8 @@ map beacons.lua ──► ils_device.lua (avLuaDevice, cockpit Lua)
   linked against DCS's own `bin/lua.dll`.
 - **Cockpit Lua** (`mod/`): the avLuaDevice that loads the DLL, feeds it the map's beacons and own-ship
   position, handles key binds and publishes the results.
-- **Steering** (`CF188/ILS/ils_steering.lua`): the circle and heading caret.
+- **Steering** (`CF188/ILS/ils_steering.lua`): the circle and heading caret. Optional: the installer writes the
+  pilot's choice to `CF188/options.lua`, and without it the UFC page has no `CRS` and `STRG`.
 - **Carrier ILS and TACAN** (`CF188/ILS/stock_icls.lua`): the device can't reach them directly, so it reads and
   presses the stock UFC behind our page. Either coming on is noticed while its UFC page is open.
 - Full needle travel is `FULL_SCALE_DI` in `CF188/HUD/cf188_hud_ils.lua`.

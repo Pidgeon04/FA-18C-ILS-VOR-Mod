@@ -80,9 +80,11 @@ public:
     bool entering_ils_course() const { return entering_ && course_field_; }
 
     // ILS command steering, as on the F-16's T-ILS page: the inbound course (-1 until typed; a
-    // new frequency clears it) and the CMD STRG switch.
+    // new frequency clears it) and the CMD STRG switch. Optional, as the real Hornet doesn't have
+    // it: without it the page has no CRS and STRG, and doesn't ask for a course.
+    void set_steering_installed(bool installed) { steering_installed_ = installed; }
     int ils_course() const { return ils_course_; }
-    bool steering_on() const { return steering_; }
+    bool steering_on() const { return steering_installed_ && steering_; }
     const std::string& digits() const { return digits_; }
 
     // "11030" -> 110.30 MHz, "1103" -> 110.3 MHz. Returns false if it isn't
@@ -104,6 +106,7 @@ private:
     bool course_field_ = false;  // what is typed is the ILS course, not a frequency
     int ils_course_ = -1;
     double ils_hz_ = 0.0;        // the frequency that course belongs to
+    bool steering_installed_ = false;
     bool steering_ = true;
     Entry entry_ = Entry::None;
     std::string digits_;

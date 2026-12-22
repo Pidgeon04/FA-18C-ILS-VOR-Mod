@@ -239,6 +239,7 @@ int main() {
     // ILS course and command steering: the course follows the frequency, and goes with it.
     {
         UfcIlsPage p;
+        p.set_steering_installed(true);
         UfcReceiverStatus s;
         s.tuned_hz = 110300000.0;
         p.press(UfcButton::FuncILS);
@@ -284,6 +285,22 @@ int main() {
         CHECK(p.ils_course() == -1);  // another runway
     }
 
+    // Without command steering: ENT on the frequency ends the entry, and options 3 and 4 are dead.
+    {
+        UfcIlsPage p;
+        UfcReceiverStatus s{true, true, 110300000.0, "ILU"};
+        p.press(UfcButton::FuncILS);
+        p.press(UfcButton::Opt2);
+        type(p, "11030");
+        CHECK(p.press(UfcButton::Enter).request == UfcRequest::Tune && !p.entering_ils_course() && !p.entering_frequency());
+        for (UfcButton unused : {UfcButton::Opt3, UfcButton::Opt4}) {
+            const auto r = p.press(unused);
+            CHECK(r.request == UfcRequest::None && !r.forward && !p.entering_ils_course() && !p.steering_on());
+        }
+        const auto d = p.display(s);
+        CHECK(d.option[2].empty() && d.option[3].empty() && !d.cue[2] && !d.cue[3] && d.scratch_number == "110.30");
+    }
+
     // Option requests.
     {
         UfcIlsPage p;
@@ -305,6 +322,9 @@ int main() {
         auto d = p.display(s);
         CHECK(d.active);
         CHECK(d.option[0] == "VOR" && d.option[1] == "ILS" && d.option[4] == "ICLS");
+        CHECK(d.option[2].empty() && d.option[3].empty());
+        p.set_steering_installed(true);
+        d = p.display(s);
         CHECK(d.option[2] == "CRS" && d.option[3] == "STRG");
         CHECK(!d.cue[0] && d.cue[1] && !d.cue[2] && d.cue[3] && !d.entering);
         CHECK(d.scratch_left1 == "O" && d.scratch_left2 == "N");

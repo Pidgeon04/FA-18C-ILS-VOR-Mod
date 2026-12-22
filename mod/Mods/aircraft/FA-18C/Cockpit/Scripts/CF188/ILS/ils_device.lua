@@ -68,6 +68,12 @@ do
     end
 end
 
+-- Chosen in the installer.
+local ok, options = pcall(dofile, LockOn_Options.script_path .. "CF188/options.lua")
+local steering_installed = ok and type(options) == "table" and options.steering_circle == true
+if core then core.set_steering_installed(steering_installed) end
+log("steering circle " .. (steering_installed and "installed" or "not installed"))
+
 -------------------------------------------------------------------------------
 -- Cockpit parameters (read by indicator files with get_param_handle)
 -------------------------------------------------------------------------------

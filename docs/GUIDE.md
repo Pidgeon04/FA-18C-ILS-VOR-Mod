@@ -36,10 +36,13 @@ magnetic course. The DCS mission editor and the airfield charts list them. Each 
 2. Press **ON/OFF**. `ON` appears on the left of the scratchpad. The receiver is off at the start of every mission.
 3. Press option button 2, **ILS**. Type the frequency as five digits without the point, then press **ENT**.
    For 110.30, type `11030`.
-4. The UFC now asks for the course. Type it, such as `126`, then press **ENT**.
-5. On the HSI's main menu, press the button beside **ILS** on the left side. A box appears around it.
-6. Within range, the needles and the steering circle appear on the HUD.
-7. Fly the velocity vector into the circle. Stay level until the tick appears on the circle, then follow it down.
+4. On the HSI's main menu, press the button beside **ILS** on the left side. A box appears around it.
+5. Within range, the needles appear on the HUD. Fly towards them. Stay level until the horizontal needle comes
+   down to the velocity vector, then follow it down.
+
+**If you installed the [steering circle](#steering-circle-optional):** after step 3 the UFC asks for the course.
+Type it, such as `126`, and press **ENT**. Then fly the velocity vector into the circle. Stay level until the tick
+appears on the circle, then follow it down.
 
 **To practise:** Batumi on the Caucasus map, runway 13, frequency `11030`, course `126`. Start about 12 NM out
 at 2,500 ft.
@@ -52,10 +55,11 @@ at 2,500 ft.
 |---|---|---|
 | 1 | `VOR` | Selects VOR. Type a frequency to change it |
 | 2 | `ILS` | Selects ILS. Type a frequency to change it |
-| 3 | `CRS` | ILS only: type the runway's magnetic course |
-| 4 | `STRG` | ILS only: turns the steering circle on or off. It starts on |
+| 3 | `CRS` | With the optional steering circle, ILS only: type the runway's magnetic course |
+| 4 | `STRG` | With the optional steering circle, ILS only: turns it on or off. It starts on |
 | 5 | `ICLS` | Closes this page and opens the stock carrier ILS page |
 
+- **No `CRS` and `STRG`?** Then the steering circle isn't installed, and buttons 3 and 4 do nothing.
 - **The `:` marks what is in use.** In the picture, ILS is on and the steering circle is on.
 - **Frequencies:** ILS runs from 108.10 to 111.95 with an odd first decimal (110.30, not 110.20). VOR runs from
   108.00 to 111.85 with an even first decimal, and from 112.00 to 117.95.
@@ -87,7 +91,10 @@ Each needle shows only while its signal is received:
 | Localizer | Within 18 NM and 10° of the centreline, or within 10 NM and 35° | 2.5° off course |
 | Glideslope | Within 10 NM and 8° of the centreline | 0.7° off the glideslope |
 
-### Steering circle
+### Steering circle (optional)
+
+The real Hornet doesn't have this. It is modelled on the F-16, and the installer asks if you want it. To add or
+remove it later, close DCS and run `Install.cmd` again.
 
 ![What the steering circle looks like in four situations](images/hud-steering.svg)
 
@@ -98,6 +105,7 @@ then rolls you out on the course you typed.
 
 It appears when **all** of these are true:
 
+- You chose it in the installer.
 - ILS is on, and boxed on the HSI.
 - You have typed a course. A new frequency clears the old course.
 - `STRG` has a `:` beside it.
@@ -173,7 +181,7 @@ Pressing another button on that display stops it.
 | Problem | Check |
 |---|---|
 | No needles | `ON` is in the scratchpad, the frequency is right, **ILS** is boxed on the HSI, and you are in range |
-| Needles, but no circle | You typed a course, `STRG` has a `:`, and you aren't on the back course |
+| Needles, but no circle | You chose it in the installer (the UFC then shows `CRS` and `STRG`), you typed a course, `STRG` has a `:`, and you aren't on the back course |
 | Needle all the way to one side, no circle | You may have tuned the ILS of the other runway end |
 | Vertical needle only | You are outside the glideslope's area, or the runway has no glideslope |
 | No **ILS** button on the HSI | The receiver is on, and the HSI shows its main menu, not a sub-menu |
@@ -200,7 +208,11 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | Marker beacon cues | Not checked |
 | Flying a back course all the way in | Not checked |
 
-Version 0.11.1 only removes debugging code from 0.11.0 and hasn't been flown itself.
+Version 0.12.0 makes the steering circle optional. That version hasn't been flown yet.
 
-**What isn't like the real jet:** the steering circle comes from the F-16. How strongly it steers, the `OM` cue and
-the reversed back course needle are our own choices.
+**What isn't like the real jet:**
+
+- The optional steering circle, `CRS` and `STRG` come from the F-16. The real UFC page only has `VOR` and `ILS`.
+- The real HSI also shows a course arrow and `CSEL` for the ILS. This mod shows them only for VOR.
+- `ICLS` on option 5 is our addition, so one page reaches both the land and the carrier ILS.
+- How strongly the circle steers, the `OM` cue and the reversed back course needle are our own choices.

@@ -31,6 +31,10 @@ The package is `CF-188-Mod-<version>.zip` on the repository's Releases page. To 
   mod's files and backups. A backup stays only if the file was changed by something else meanwhile.
 - The Settings entry works without the package folder.
 
+**Steering circle.** The installer asks if you want the F-16 style steering circle, which the real Hornet doesn't
+have. Run `Install.cmd` again to change your answer. Pressing Enter keeps what you have. `-SteeringCircle On` or
+`-SteeringCircle Off` skips the question.
+
 Options: `-NoKeybinds` skips the optional key binds, `-DryRun` shows what would change.
 
 **UFC buttons on HOTAS, keyboard or a WinWing UFC.** Bound UFC buttons normally go straight to the
@@ -53,6 +57,8 @@ From the package:
 |---|---|
 | `Mods\aircraft\FA-18C\bin\CF188_Core.dll` | `Mods\aircraft\FA-18C\bin\CF188_Core.dll` |
 | `Mods\aircraft\FA-18C\Cockpit\Scripts\CF188\` | `Mods\aircraft\FA-18C\Cockpit\Scripts\CF188\` |
+
+For the optional steering circle, set `steering_circle = true` in `CF188\options.lua`.
 
 ### 2. Declare the device: `Cockpit\Scripts\devices.lua`
 

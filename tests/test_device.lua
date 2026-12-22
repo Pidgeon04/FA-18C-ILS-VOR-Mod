@@ -1,13 +1,18 @@
 -- Runs ILS/ils_device.lua against a small stand-in for DCS: a stock UFC with an ICLS page,
 -- three displays, and the button and switch animations. No ED files needed.
--- usage: lua5.1 test_device.lua <CF188_Core module> <CF188 script folder>
+-- usage: lua5.1 test_device.lua <CF188_Core module> <CF188 script folder> [no-steering]
 local core_path, scripts = arg[1], arg[2]
+local with_steering = arg[3] ~= "no-steering"
 
 local real_dofile, real_loadlib = dofile, package.loadlib
 LockOn_Options = {script_path = "@/"}
 UFC_commands = nil
 function dofile(path)
     local own = path:match("CF188/(.*)")
+    if own == "options.lua" then
+        assert(real_dofile(scripts .. "/" .. own).steering_circle == false, "off unless the installer writes otherwise")
+        return {steering_circle = with_steering}
+    end
     if own then return real_dofile(scripts .. "/" .. own) end
     if path:find("devices.lua", 1, true) then devices = {UFC = 25, MDI_LEFT = 35, MDI_RIGHT = 36, AMPCD = 37, CF188_ILS = 73} end
     if path:find("command_defs", 1, true) then
@@ -151,6 +156,11 @@ local function expect(name, want)
     assert(got == want, string.format("%s: expected %s, got %s", name, tostring(want), tostring(got)))
 end
 
+local function shown(base) -- what the UFC page draws for a text
+    return param[base .. "_M"] == 0 and param[base .. "_S"]
+        or string.format(CF188_TEXT_FORMATS[param[base .. "_M"]], param[base .. "_N"])
+end
+
 run(1)
 expect("CF188_ILS_POWER", 0) -- off at start
 
@@ -189,6 +199,16 @@ expect("CF188_ILS_LOC_VALID", 1); expect("CF188_ILS_GS_VALID", 1); expect("CF188
 expect("CF188_ILS_HUD_TEXT_ON", 0)
 pb4(186); expect("CF188_ILS_BOXED", 1); expect("CF188_ILS_HUD", 1)
 expect("CF188_ILS_HUD_TEXT_ON", 1); expect("CF188_ILS_HUD_TEXT", "  7.8 ILU"); expect("CF188_ILS_MARKER_ON", 0)
+
+-- Installed without the steering circle: the frequency ends the entry, a course can't be typed, no circle.
+if not with_steering then
+    expect("CF188_UFC_OPT3_S", ""); expect("CF188_UFC_OPT4_S", ""); expect("CF188_UFC_CUE3_S", ""); expect("CF188_UFC_CUE4_S", "")
+    assert(shown("CF188_UFC_SPNUM") == "110.30")
+    ufc("OptSw3"); for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); ufc("OptSw4"); run(1)
+    assert(shown("CF188_UFC_SPNUM") == "110.30"); expect("CF188_ILS_CMD_SHOW", 0); expect("CF188_ILS_HUD", 1); expect("CF188_ILS_LOC_VALID", 1)
+    print("Cockpit device test without the steering circle passed.")
+    return
+end
 
 -- Command steering: nothing before the course is typed (UFC page: CRS). The runway's is 180 grid,
 -- 168 magnetic. Then flown by a pilot who turns and climbs towards the circle.
@@ -288,10 +308,6 @@ buttons[313] = 1; run(2); buttons[313] = 0; run(0.1)
 assert(tonumber(param.CF188_VOR_CSEL:match("%d+")) > 20, "holding the switch runs the course")
 
 -- Holding it also opens course entry; typing stops the course running, ENT sets it.
-local function shown(base) -- what the UFC page draws for a text
-    return param[base .. "_M"] == 0 and param[base .. "_S"]
-        or string.format(CF188_TEXT_FORMATS[param[base .. "_M"]], param[base .. "_N"])
-end
 expect("CF188_UFC_ACTIVE", 1); expect("CF188_UFC_OPT5_S", "CSEL"); expect("CF188_UFC_CUE5_S", "")
 expect("CF188_UFC_OPT1_S", ""); assert(shown("CF188_UFC_SPNUM") == "")
 buttons[313] = 1; run(1.2); ufc("KbdSw0"); ufc("KbdSw4"); assert(shown("CF188_UFC_SPNUM") == "04")

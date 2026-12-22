@@ -85,6 +85,9 @@ if(CF188_BUILD_TESTS)
     add_test(NAME cockpit_device
              COMMAND ${LUA51_EXE} ${CMAKE_SOURCE_DIR}/tests/test_device.lua $<TARGET_FILE:CF188_Core>
                      ${CMAKE_SOURCE_DIR}/mod/Mods/aircraft/FA-18C/Cockpit/Scripts/CF188)
+    add_test(NAME cockpit_device_no_steering
+             COMMAND ${LUA51_EXE} ${CMAKE_SOURCE_DIR}/tests/test_device.lua $<TARGET_FILE:CF188_Core>
+                     ${CMAKE_SOURCE_DIR}/mod/Mods/aircraft/FA-18C/Cockpit/Scripts/CF188 no-steering)
   endif()
   if(LUA51_EXE)
     add_test(NAME hsi_stock_page

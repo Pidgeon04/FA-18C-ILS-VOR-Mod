@@ -191,7 +191,7 @@ UfcPressResult UfcIlsPage::press(UfcButton b) {
         }
         case UfcButton::Opt3:
             // CRS: type the inbound course.
-            if (mode_ != NavMode::Ils) break;
+            if (mode_ != NavMode::Ils || !steering_installed_) break;
             entering_ = true;
             course_field_ = true;
             digits_.clear();
@@ -199,7 +199,7 @@ UfcPressResult UfcIlsPage::press(UfcButton b) {
             break;
         case UfcButton::Opt4:
             // STRG: command steering on or off.
-            if (mode_ == NavMode::Ils) steering_ = !steering_;
+            if (mode_ == NavMode::Ils && steering_installed_) steering_ = !steering_;
             break;
         case UfcButton::Opt5:
             // ICLS: close our page and open the stock ICLS page.
@@ -235,7 +235,7 @@ UfcPressResult UfcIlsPage::press(UfcButton b) {
                     r.request = UfcRequest::Tune;
                     r.tune_hz = hz;
                     // The course comes next, as on the F-16. A VOR has its own, on the HSI.
-                    entering_ = course_field_ = mode_ == NavMode::Ils;
+                    entering_ = course_field_ = mode_ == NavMode::Ils && steering_installed_;
                     if (entering_ && std::fabs(hz - ils_hz_) > 1000.0) {
                         ils_hz_ = hz;
                         ils_course_ = -1;
@@ -278,11 +278,12 @@ UfcDisplay UfcIlsPage::display(const UfcReceiverStatus& s) const {
 
     // Laid out like the real CF-18 page: 1 = VOR, 2 = ILS, and ':' marks the selected one
     // once it is in use: on, or being tuned. ICLS is our addition, to reach the stock
-    // carrier ILS page, and so are the F-16's CRS and CMD STRG.
+    // carrier ILS page, and so are the F-16's CRS and CMD STRG, which are optional.
     const bool ils = mode_ == NavMode::Ils;
-    d.option = {"VOR", "ILS", ils ? "CRS" : "", ils ? "STRG" : "", "ICLS"};
+    const bool steering = ils && steering_installed_;
+    d.option = {"VOR", "ILS", steering ? "CRS" : "", steering ? "STRG" : "", "ICLS"};
     const bool in_use = s.powered || entering_;
-    d.cue = {in_use && mode_ == NavMode::Vor, in_use && ils, entering_ils_course(), ils && steering_, false};
+    d.cue = {in_use && mode_ == NavMode::Vor, in_use && ils, entering_ils_course(), steering && steering_, false};
     d.entering = entering_frequency();
 
     if (error_time_left_ > 0.0) {

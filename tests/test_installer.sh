@@ -37,7 +37,9 @@ cp "$REPO/installer/install.ps1" "$PKG/"
 echo 1.2.3 > "$PKG/version.txt"
 win() { if [ -n "$WINDOWS" ]; then cygpath -w "$1"; else echo "$1"; fi; }
 export SG_WIN="$(win "$SG")"
-run() { $PS -NoProfile -File "$(win "$PKG/install.ps1")" -DcsPath "$(win "$DCS")" -SavedGamesPath "$(win "$SG")" "$@"; }
+run() { $PS -NoProfile -File "$(win "$PKG/install.ps1")" -DcsPath "$(win "$DCS")" -SavedGamesPath "$(win "$SG")" "$@" < /dev/null; }
+O="$H/Cockpit/Scripts/CF188/options.lua"
+steering() { grep -q "steering_circle = $1," "$O" || { echo "steering circle isn't $1: $2"; exit 1; }; }
 same_as_before() {
   diff -r "$WORK/orig" "$DCS" && diff -r "$WORK/orig_sg" "$WORK/sg" || { echo "$1"; exit 1; }
 }
@@ -56,6 +58,7 @@ same_as_before "refusing or a dry run changed something"
 run > "$WORK/out1.txt"
 test -f "$H/bin/CF188_Core.dll"
 grep -q "Version: 1.2.3" "$WORK/out1.txt"
+steering false "nobody chose it"
 [ -z "$WINDOWS" ] || listed || { echo "not in the list of installed apps"; exit 1; }
 test -f "$H/Cockpit/Scripts/CF188/ILS/ils_device.lua"
 for f in Cockpit/Scripts/devices.lua Cockpit/Scripts/device_init.lua Cockpit/Scripts/clickabledata.lua \
@@ -70,7 +73,7 @@ grep -q '"d3004pnilu3004cd26vd1vpnilvu0"' "$B/WinWing UFC.diff.lua" || { cat "$B
 grep -q '"d3029pnilu3029cd26vd1vpnilvu0"' "$B/WinWing UFC.diff.lua"
 grep -q '"d3017pnilu3017cd25vd1vpnilvu0"' "$B/WinWing UFC.diff.lua"
 
-run > "$WORK/out2.txt"
+run -SteeringCircle On > "$WORK/out2.txt"; steering true "chosen"
 test "$(grep -c 'already up to date' "$WORK/out2.txt")" -eq 9 || { cat "$WORK/out2.txt"; echo "second run changed files"; exit 1; }
 
 # A DCS update replaces a hooked file: installing again hooks it and backs up the new one.
@@ -79,7 +82,9 @@ printf 'elements = {}\r\nelements.new = 1\r\n' | tee "$WORK/orig/Mods/aircraft/F
 { cat "$WORK/orig/Mods/aircraft/FA-18C/Cockpit/Scripts/devices.lua"; printf '\r\ndevices["NEW"] = counter()'; } > "$WORK/devices"
 cp "$WORK/devices" "$WORK/orig/Mods/aircraft/FA-18C/Cockpit/Scripts/devices.lua"
 cp "$WORK/devices" "$H/Cockpit/Scripts/devices.lua"
-run > /dev/null
+run > /dev/null; steering true "an update keeps the choice"
+run -SteeringCircle Off > /dev/null; steering false "switched off again"
+rm "$O"; run > /dev/null; steering true "0.11 had it without a choice"
 grep -q "CF188-MOD BEGIN" "$H/Cockpit/Scripts/clickabledata.lua"
 grep -q '"d3004pnilu3004cd27vd1vpnilvu0"' "$B/WinWing UFC.diff.lua" || { echo "binds didn't follow the device"; exit 1; }
 # Uninstalling right after an update, with our line gone from devices.lua, still gives them back.

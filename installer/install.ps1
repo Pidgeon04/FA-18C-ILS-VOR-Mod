@@ -21,6 +21,10 @@
 .PARAMETER Uninstall
     Remove the mod's files and hook lines.
 
+.PARAMETER SteeringCircle
+    On or Off: the optional F-16 style steering circle on the HUD. If omitted, the installer asks, and
+    offers what is installed now. Where it can't ask, it keeps that, or leaves the circle off.
+
 .PARAMETER NoKeybinds
     Don't add the optional CF-188 ILS key binds to the Input files.
 
@@ -45,6 +49,7 @@
 param(
     [string]$DcsPath,
     [switch]$Uninstall,
+    [ValidateSet('On', 'Off')][string]$SteeringCircle,
     [switch]$NoKeybinds,
     [switch]$NoBindMigration,
     [string[]]$SavedGamesPath,
@@ -342,10 +347,36 @@ function Start-Elevated {
     foreach ($s in 'Uninstall', 'NoKeybinds', 'NoBindMigration') {
         if ((Get-Variable $s -ValueOnly)) { $call += " -$s" }
     }
+    if ($SteeringCircle) { $call += " -SteeringCircle $SteeringCircle" }
     $folders = @(Get-SavedGamesDirs | ForEach-Object { & $quote $_ })
     if ($folders.Count) { $call += " -SavedGamesPath $($folders -join ',')" }
     $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($call))
     Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $encoded"
+}
+
+# --- Optional features ------------------------------------------------------------------------------
+function Get-SteeringCircle {
+    $options = Join-Path $ScriptsDest 'options.lua'
+    if (Test-Path $options) { $now = (Get-Content $options -Raw) -match 'steering_circle\s*=\s*true' }
+    else { $now = Test-Path (Join-Path $ScriptsDest 'ILS/ils_steering.lua') } # 0.11, where everybody had it
+    $keep = $(if ($now) { 'On' } else { 'Off' })
+    if ($DryRun -or [Console]::IsInputRedirected) { return $keep }
+    Write-Host ''
+    Write-Host '  Optional: a steering circle on the HUD that you fly into on an ILS approach, as in the F-16.'
+    Write-Host "  The real Hornet doesn't have it. The ILS needles work either way."
+    while ($true) {
+        $answer = (Read-Host "  Add the steering circle? Y or N (Enter = $(if ($now) { 'Y' } else { 'N' }))").Trim()
+        if (-not $answer) { return $keep }
+        if ($answer -match '^y(es)?$') { return 'On' }
+        if ($answer -match '^no?$') { return 'Off' }
+    }
+}
+
+function Write-Options {
+    $path = Join-Path $ScriptsDest 'options.lua'
+    $doc = Read-Text $path
+    $doc.Text = $doc.Text -replace '(?<=steering_circle\s*=\s*)(true|false)', $(if ($SteeringCircle -eq 'On') { 'true' } else { 'false' })
+    Write-Text $path $doc
 }
 
 # --- Windows' list of installed apps --------------------------------------------------------------
@@ -400,6 +431,8 @@ $DllDest = Join-Path $Hornet 'bin/CF188_Core.dll'
 $PdbDest = [IO.Path]::ChangeExtension($DllDest, '.pdb')
 $ScriptsDest = Join-Path $Scripts 'CF188'
 
+if (-not $Uninstall -and -not $SteeringCircle) { $SteeringCircle = Get-SteeringCircle }
+
 if ($OnWindows -and -not $DryRun -and -not (Test-CanWrite)) {
     $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     if ($admin) { throw "Nothing was changed: Windows doesn't allow writing to $Hornet. Check Controlled folder access in Windows Security." }
@@ -450,9 +483,11 @@ if (-not $DryRun) {
     if (Test-Path $pdb) { Copy-Item $pdb $PdbDest -Force }
     if (Test-Path $ScriptsDest) { Remove-Item $ScriptsDest -Recurse -Force }
     Copy-Item $payload.Scripts $ScriptsDest -Recurse -Force
+    Write-Options
 }
 Write-Ok 'copied CF188_Core.dll'
 Write-Ok 'copied Cockpit\Scripts\CF188'
+Write-Ok "steering circle: $($SteeringCircle.ToLower()) (run the installer again to change it)"
 
 # 2. Hooks
 foreach ($h in $Hooks) {

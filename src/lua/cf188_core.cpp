@@ -61,7 +61,7 @@ extern "C" {
 
 namespace {
 
-constexpr const char* kVersion = "CF188_Core 0.11.1";
+constexpr const char* kVersion = "CF188_Core 0.12.0";
 
 // One receiver per DLL load. DCS creates a fresh cockpit Lua state per
 // mission, and the Lua device calls clear_stations() on load.
@@ -361,6 +361,12 @@ int l_ufc_waypoint_open(lua_State* L) {
     return 1;
 }
 
+// Whether the pilot chose command steering when installing.
+int l_set_steering_installed(lua_State* L) {
+    ufc_page().set_steering_installed(lua_toboolean(L, 1) != 0);
+    return 0;
+}
+
 // The ILS course typed on the UFC (nil until then), and whether command steering is on.
 int l_ils_steering(lua_State* L) {
     const int course = ufc_page().ils_course();
@@ -414,6 +420,7 @@ const luaL_Reg kFunctions[] = {
     {"tuned", l_tuned},
     {"update", l_update},
     {"ils_steering", l_ils_steering},
+    {"set_steering_installed", l_set_steering_installed},
     {"ufc_press", l_ufc_press},
     {"ufc_tick", l_ufc_tick},
     {"ufc_open_course", l_ufc_open_course},

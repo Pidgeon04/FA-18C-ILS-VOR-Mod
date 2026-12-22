@@ -2,14 +2,15 @@
 
 What changed for the pilot in each version, newest first. How to use each feature: [pilot guide](docs/GUIDE.md).
 
-## [0.11.1] - 2026-12-22
+## [0.12.0] - 2026-12-22
 
 The first release. It holds everything built so far:
 
 - **Land ILS** on the UFC, HSI, HUD and ADI, using the map's own ILS stations.
-- **Steering circle** on the HUD, as in the F-16. Type the runway course after the frequency.
 - **VOR** on the UFC, HSI and HUD, shown like TACAN.
 - **Waypoint by number:** hold **WYPT** on the HSI DATA page and type it on the UFC.
+- **Steering circle** on the HUD, as in the F-16. The real Hornet doesn't have it, so it is optional: the installer
+  asks if you want it.
 - **Installer** that checks your files first, and puts them back when you uninstall.
 
 Known limits:
@@ -18,13 +19,18 @@ Known limits:
   checked in the jet.
 - Servers that require unmodified files won't let you in while it is installed.
 
-Changed since 0.11.0:
+Changed since the last test build:
 
-- Removed the debugging code and its extra lines in `dcs.log`. This version itself hasn't been flown.
+- The steering circle is optional. Without it, the UFC doesn't ask for a course and options 3 and 4 are blank.
+- This version itself hasn't been flown. The last one flown is 0.11.0.
 
 ## Versions before the first release
 
 These were test builds.
+
+### [0.11.1] - 2026-12-22
+
+- Removed the debugging code and its extra lines in `dcs.log`.
 
 ### [0.11.0] - 2026-12-22
 
