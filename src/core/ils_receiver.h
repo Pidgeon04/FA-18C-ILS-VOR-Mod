@@ -75,6 +75,7 @@ struct ReceiverOutput {
     double gs_angle_deg = 0.0;       // raw angular offset from the glide path (+ = above)
     double inbound_course_deg = 0.0; // grid heading of the inbound course, 0..360
     double distance_nm = 0.0;        // slant range to the localizer antenna
+    double bearing_deg = 0.0;        // grid bearing from the aircraft to the localizer antenna, 0..360
     double ground_nm = 0.0;          // horizontal range to it
     double gs_nm = 0.0;              // slant range to the glideslope antenna, 0 without one
     double glide_angle_deg = 3.0;

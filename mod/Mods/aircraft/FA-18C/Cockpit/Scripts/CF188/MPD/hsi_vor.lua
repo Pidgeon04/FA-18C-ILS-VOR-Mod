@@ -7,7 +7,8 @@
 --   CF188_VOR_DCTR_FRONT, _DCTR_BACK          1 = bearing mark is on the decentred display
 --   CF188_VOR_BRG    -bearing to the station, radians (DCS turns counter-clockwise)
 --   CF188_VOR_DIST   distance on the rose, 0..1 (1 = at the rose or beyond)
---   CF188_VOR_LINE   1 = VOR boxed and the course line crosses the rose
+--   CF188_VOR_LINE   1 = VOR or ILS boxed and the course line crosses the rose (ILS uses the line
+--                    and CSEL only, through the localizer)
 --   CF188_VOR_CRS    -selected course, radians
 --   CF188_VOR_X      course line's offset from the aircraft, -1..1, + = right of it
 --   CF188_VOR_HALF   half the course line's length, 0..1

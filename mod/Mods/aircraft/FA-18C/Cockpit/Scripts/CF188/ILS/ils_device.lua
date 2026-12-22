@@ -91,9 +91,11 @@ local ILS_DATA_RANGE_NM = 18 -- distance and ident within the localizer's range
 local MARKER_NAMES = {OM = "outer", MM = "middle"}
 local last_marker = ""
 
+local function ils_received(out) return out and out.found and out.dist_nm <= ILS_DATA_RANGE_NM end
+
 -- HUD distance + ident, and the marker being passed (HUD/cf188_hud_ils.lua).
 local function publish_hud_data(out, steering, stock_data_shown)
-    local received = steering and out and out.found and out.dist_nm <= ILS_DATA_RANGE_NM
+    local received = steering and ils_received(out)
     P.CF188_ILS_HUD_TEXT:set(received and string.format("%5.1f %s", out.dme_nm, out.ident) or "-")
     P.CF188_ILS_HUD_TEXT_ON:set(received and not stock_data_shown and 1 or 0)
     local marker = steering and out and out.marker or ""
@@ -561,7 +563,7 @@ local function handle_ufc_request(r)
     elseif r.request == "tune" then
         tune(r.hz)
     elseif r.request == "course" then
-        if core.mode() == "VOR" then vor.set_course(r.course) end
+        if core.mode() == "VOR" or not steering_installed then vor.set_course(r.course) end
         log(string.format(core.mode() .. " course %03d typed", r.course))
     elseif r.request == "waypoint" then
         waypoint.go_to(r.waypoint)
@@ -640,9 +642,12 @@ end
 -------------------------------------------------------------------------------
 -- Course and heading switches held: typing on the UFC, as in the stock Hornet
 -------------------------------------------------------------------------------
--- The stock course needs TCN or WYPT boxed. Without it a VOR course is typed on our own CSEL
+-- The stock course needs TCN or WYPT boxed. Without it a VOR course, or an ILS one as on the real jet, is typed on our own CSEL
 -- page; otherwise our page steps aside so the stock entry can be seen and typed into.
 local HOLD_FOR_UFC = 1.0 -- s
+local function ils_boxed() return powered and boxed and core.mode() == "ILS" end
+-- The real jet's CSEL and course line. The steering circle has its own course, typed after the frequency.
+local function ils_has_course() return ils_boxed() and not steering_installed end
 local SET_SWITCHES = {
     {name = "CRS", arg = 313, held = 0},
     {name = "HDG", arg = 312, held = 0},
@@ -653,10 +658,11 @@ local function watch_set_switches(dt)
         local before = s.held
         s.held = math.abs(get_cockpit_draw_argument_value(s.arg) or 0) > 0.5 and before + dt or 0
         if before < HOLD_FOR_UFC and s.held >= HOLD_FOR_UFC then
-            local vor_course = s.name == "CRS" and vor_has_button() and not vor.has_stock_course()
+            local ours = vor_has_button() or ils_has_course() and not steering.stock_steers()
+            ours = s.name == "CRS" and ours and not vor.has_stock_course()
             log(string.format("%s switch held: %s; stock UFC option 1 [%s]", s.name,
-                vor_course and "VOR course entry" or "left to the stock UFC", icls.option1()))
-            if vor_course then core.ufc_open_course() else core.ufc_close() end
+                ours and core.mode() .. " course entry" or "left to the stock UFC", icls.option1()))
+            if ours then core.ufc_open_course() else core.ufc_close() end
         end
     end
 end
@@ -682,7 +688,7 @@ local function update_ils_steering(out, y)
     local path = last_y and speed > 5 and math.deg(math.atan((y - last_y) / UPDATE_DT / speed)) or 0
     last_y = y
     local course, on = core.ils_steering()
-    ils_steering.update(UPDATE_DT, on and powered and boxed and core.mode() == "ILS", out, course, track, path, speed)
+    ils_steering.update(UPDATE_DT, on and ils_boxed(), out, course, track, path, speed)
 end
 
 function update()
@@ -706,9 +712,10 @@ function update()
     local vor_on = vor_has_button()
     if powered then steering.update(UPDATE_DT, vor_on, button_held) end
     publish(out, tuned_hz, powered, boxed)
-    publish_hud_data(out, powered and boxed and core.mode() == "ILS", vor.stock_hud_data())
+    publish_hud_data(out, ils_boxed(), vor.stock_hud_data())
     local vor_out = core.update_vor(x, y, z)
-    vor.update(UPDATE_DT, x, z, vor_out, vor_on, boxed)
+    vor.update(UPDATE_DT, x, z, vor_out, vor_on, boxed, ils_has_course()
+        and {out = out, received = ils_received(out), stock_steers = steering.stock_steers()} or nil)
     update_ils_steering(out, y)
     P.CF188_HSI_VOR_BUTTON:set(vor_on and 1 or 0)
     watch_set_switches(UPDATE_DT)

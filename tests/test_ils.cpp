@@ -109,6 +109,7 @@ int main() {
         Vec3 p = approach_point(s, -4.0, 0.0, 3.0);  // negative distance = past the runway
         auto o = IlsReceiver::evaluate(behind, p, cfg);
         CHECK(o.loc_valid && o.back_course);
+        CHECK(std::fabs(wrap_180(o.bearing_deg - o.inbound_course_deg - 180.0)) < 5.0); // back towards it
         CHECK(!o.gs_valid);
         CHECK_NEAR(o.loc_deflection, 0.0, 1e-6);
         // Front course sides: right of the inbound course still reads right.

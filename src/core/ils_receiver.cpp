@@ -111,6 +111,7 @@ ReceiverOutput IlsReceiver::evaluate(const IlsStation& s, const Vec3& ac,
 
     const double horiz_nm = std::hypot(rn, re) / kMetresPerNm;
     o.ground_nm = horiz_nm;
+    o.bearing_deg = wrap_360(rad2deg(std::atan2(-re, -rn)));
     const double abs_loc = std::fabs(loc_angle);
     o.loc_valid = (abs_loc <= cfg.loc_narrow_sector_deg && horiz_nm <= cfg.loc_range_narrow_nm) ||
                   (abs_loc <= cfg.loc_wide_sector_deg && horiz_nm <= cfg.loc_range_wide_nm);

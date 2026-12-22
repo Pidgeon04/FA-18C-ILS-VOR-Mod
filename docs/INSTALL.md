@@ -32,7 +32,7 @@ The package is `CF-188-Mod-<version>.zip` on the repository's Releases page. To 
 - The Settings entry works without the package folder.
 
 **Steering circle.** The installer asks if you want the F-16 style steering circle, which the real Hornet doesn't
-have. Run `Install.cmd` again to change your answer. Pressing Enter keeps what you have. `-SteeringCircle On` or
+have. Without it, the HSI shows the ILS course line, as on the real jet. Run `Install.cmd` again to change your answer. Pressing Enter keeps what you have. `-SteeringCircle On` or
 `-SteeringCircle Off` skips the question.
 
 Options: `-NoKeybinds` skips the optional key binds, `-DryRun` shows what would change.

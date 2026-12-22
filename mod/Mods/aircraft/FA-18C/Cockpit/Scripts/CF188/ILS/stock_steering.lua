@@ -48,6 +48,9 @@ function CF188_StockSteering(press, log)
     -- True while we are working a button, which looks the same as the pilot doing it.
     function self.busy() return clearing ~= nil end
 
+    -- True while TCN or WYPT is boxed: the course switch then turns the stock course.
+    function self.stock_steers() return state.TCN or state.WYPT or false end
+
     -- vor_button: VOR has button 5, so TCN must not be boxed; held: the pilot is on a button.
     function self.update(dt, vor_button, held)
         if clearing then

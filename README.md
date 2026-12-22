@@ -14,7 +14,7 @@ The stock jet only has the carrier ILS (ICLS).
 | **Land ILS** | Needles on the HUD that lead you down to a runway |
 | **VOR** | Bearing, distance and a course line to a ground beacon, shown like TACAN |
 | **Waypoint by number** | Hold **WYPT**, type a number on the UFC, and the jet steps to that waypoint |
-| **Steering circle** (optional) | A circle on the HUD to fly into, as in the F-16. The real Hornet doesn't have it, so the installer asks if you want it |
+| **Steering circle** (optional) | A circle on the HUD to fly into, as in the F-16. The real Hornet doesn't have it, so the installer asks if you want it. Without it, the HSI shows the runway's course line, as on the real jet |
 
 The carrier ILS and TACAN still work.
 
@@ -42,16 +42,17 @@ At Batumi (Caucasus), about 12 NM out for runway 13, at 2,500 ft:
 1. On the UFC, press **ILS**, then **ON/OFF**. `ON` appears.
 2. Press option button 2 (**ILS**), type `11030`, press **ENT**.
 3. On the HSI, press the button beside **ILS**. A box appears around it.
-4. Fly towards the needles on the HUD. Where they cross is the way down to the runway.
+4. Hold the course switch for a second, type the runway course `126`, press **ENT**. The HSI shows it as a line.
+5. Fly towards the needles on the HUD. Where they cross is the way down to the runway.
 
 **With the optional steering circle**, the UFC asks for the runway course after step 2: type `126`, press **ENT**.
-Then fly the velocity vector into the circle.
+Skip step 4, then fly the velocity vector into the circle.
 
 ![What the steering circle looks like in four situations](docs/images/hud-steering.svg)
 
 ## Known limits
 
-- Not checked in the jet yet: marker beacon cues, a full back course approach, the ADI bars, and the HSI's
+- Not checked in the jet yet: the ILS course line on the HSI, marker beacon cues, a full back course approach, the ADI bars, and the HSI's
   ILS button on the left DDI.
 - The glideslope is always 3 degrees, because the DCS map data gives no angle.
 - Going to a waypoint steps through the ones in between, up to about 4 seconds. Mark points can't be typed.

@@ -11,17 +11,19 @@ The first release. It holds everything built so far:
 - **Waypoint by number:** hold **WYPT** on the HSI DATA page and type it on the UFC.
 - **Steering circle** on the HUD, as in the F-16. The real Hornet doesn't have it, so it is optional: the installer
   asks if you want it.
+- **ILS course line** and `CSEL` on the HSI, as on the real jet, when you leave the steering circle out.
 - **Installer** that checks your files first, and puts them back when you uninstall.
 
 Known limits:
 
-- Marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
+- The ILS course line, marker beacon cues, a full back course approach, the ADI bars and the left DDI's ILS button haven't been
   checked in the jet.
 - Servers that require unmodified files won't let you in while it is installed.
 
 Changed since the last test build:
 
 - The steering circle is optional. Without it, the UFC doesn't ask for a course and options 3 and 4 are blank.
+- Without the steering circle, the ILS course line and `CSEL` are back on the HSI.
 - This version itself hasn't been flown. The last one flown is 0.11.0.
 
 ## Versions before the first release

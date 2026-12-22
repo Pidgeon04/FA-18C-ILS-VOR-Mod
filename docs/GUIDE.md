@@ -37,11 +37,13 @@ magnetic course. The DCS mission editor and the airfield charts list them. Each 
 3. Press option button 2, **ILS**. Type the frequency as five digits without the point, then press **ENT**.
    For 110.30, type `11030`.
 4. On the HSI's main menu, press the button beside **ILS** on the left side. A box appears around it.
-5. Within range, the needles appear on the HUD. Fly towards them. Stay level until the horizontal needle comes
+5. Set the runway's course with the cockpit's course switch. The [course line](#course-line-on-the-hsi) on the HSI
+   then shows the way to the runway.
+6. Within range, the needles appear on the HUD. Fly towards them. Stay level until the horizontal needle comes
    down to the velocity vector, then follow it down.
 
 **If you installed the [steering circle](#steering-circle-optional):** after step 3 the UFC asks for the course.
-Type it, such as `126`, and press **ENT**. Then fly the velocity vector into the circle. Stay level until the tick
+Type it, such as `126`, and press **ENT**. That replaces step 5. Then fly the velocity vector into the circle. Stay level until the tick
 appears on the circle, then follow it down.
 
 **To practise:** Batumi on the Caucasus map, runway 13, frequency `11030`, course `126`. Start about 12 NM out
@@ -93,7 +95,8 @@ Each needle shows only while its signal is received:
 
 ### Steering circle (optional)
 
-The real Hornet doesn't have this. It is modelled on the F-16, and the installer asks if you want it. To add or
+The real Hornet doesn't have this. It is modelled on the F-16, and the installer asks if you want it. It replaces
+the ILS course line on the HSI. To add or
 remove it later, close DCS and run `Install.cmd` again.
 
 ![What the steering circle looks like in four situations](images/hud-steering.svg)
@@ -123,6 +126,18 @@ the ground. Wind is allowed for.
 - The lower right of the HUD shows the distance and the station's ident, such as `2.1 ILU`, within 18 NM.
 - `OM` or `MM` shows below it while you fly over the outer or middle marker beacon. Only some airfields on
   Caucasus, Germany, Kola and Syria have them.
+
+### Course line on the HSI
+
+As on the real jet, the HSI shows the course you set as `CSEL` at the lower right, and as a line through the ILS
+station. You see it while **ILS** is boxed. The line needs you to be within 18 NM. It isn't there if you installed the
+steering circle, which has its own course.
+
+- **Set it with the cockpit's course switch.** One press is 1°, and holding it turns faster.
+- **Or type it:** hold the course switch for one second. `CSEL` opens on the UFC. Type the course, such as `126`, and
+  press **ENT**.
+- **The needles don't use it.** They follow the ILS signal, even if the course is wrong.
+- **With TCN or WYPT boxed as well,** the switch sets their course, and the line follows that one.
 
 ### Back course
 
@@ -205,14 +220,16 @@ Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Log
 | ILS button on the centre display and right DDI | Flown |
 | ILS button on the left DDI | Not checked |
 | ADI bars | Not checked |
+| ILS course line and `CSEL` on the HSI | Not checked |
 | Marker beacon cues | Not checked |
 | Flying a back course all the way in | Not checked |
 
-Version 0.12.0 makes the steering circle optional. That version hasn't been flown yet.
+Version 0.12.0 makes the steering circle optional, and without it shows the ILS course line on the HSI. That
+version hasn't been flown yet.
 
 **What isn't like the real jet:**
 
 - The optional steering circle, `CRS` and `STRG` come from the F-16. The real UFC page only has `VOR` and `ILS`.
-- The real HSI also shows a course arrow and `CSEL` for the ILS. This mod shows them only for VOR.
+- With the steering circle installed, the HSI has no course line and `CSEL` for the ILS. The real HSI has both.
 - `ICLS` on option 5 is our addition, so one page reaches both the land and the carrier ILS.
 - How strongly the circle steers, the `OM` cue and the reversed back course needle are our own choices.

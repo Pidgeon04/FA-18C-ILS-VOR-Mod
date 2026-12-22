@@ -21,7 +21,7 @@
 //   core.tuned()                           -> frequency_hz
 //   core.update(dt, x, y, z)               -> output table
 //       { powered, found, loc_valid, gs_valid, loc, gs, loc_deg, gs_deg,
-//         course_deg, dist_nm, dme_nm, back_course, marker = "OM"|"MM"|"", ident, name }
+//         course_deg, dist_nm, dme_nm, bearing_deg, ground_nm, back_course, marker = "OM"|"MM"|"", ident, name }
 //
 //   core.update_vor(x, y, z)               -> output table (bearing is a grid bearing)
 //       { found, valid, dme, bearing_deg, slant_nm, ground_nm, ident, name }
@@ -258,7 +258,8 @@ int l_update(lua_State* L) {
         return 0;
     });
     (void)rc;
-    lua_createtable(L, 0, 18);
+    lua_createtable(L, 0, 19);
+    set_num(L, "bearing_deg", o.bearing_deg);
     set_num(L, "ground_nm", o.ground_nm);
     set_num(L, "gs_nm", o.gs_nm);
     set_num(L, "glide_deg", o.glide_angle_deg);

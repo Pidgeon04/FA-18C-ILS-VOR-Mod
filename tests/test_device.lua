@@ -206,6 +206,24 @@ if not with_steering then
     assert(shown("CF188_UFC_SPNUM") == "110.30")
     ufc("OptSw3"); for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); ufc("OptSw4"); run(1)
     assert(shown("CF188_UFC_SPNUM") == "110.30"); expect("CF188_ILS_CMD_SHOW", 0); expect("CF188_ILS_HUD", 1); expect("CF188_ILS_LOC_VALID", 1)
+    -- As on the real jet the course is on the HSI: the runway's is 180 grid, 168 magnetic. Switch or
+    -- UFC, and a line through the localizer. The needles don't follow it.
+    local hud_loc, approach = param.CF188_ILS_LOC, pos
+    ufc("FuncSwILS")
+    expect("CF188_VOR_CSEL", "000°"); expect("CF188_VOR_CSEL_ON", 1); expect("CF188_VOR_SHOW", 0)
+    buttons[313] = 1; run(0.1); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "001°")
+    buttons[313] = 1; run(1.2); for _, k in ipairs({1, 6, 8}) do ufc("KbdSw" .. k) end; ufc("KbdSwENT"); buttons[313] = 0; run(1)
+    expect("CF188_VOR_CSEL", "168°"); expect("CF188_VOR_LINE", 1); expect("CF188_VOR_SHOW", 0); expect("CF188_VOR_HUD", 0)
+    assert(math.abs(param.CF188_VOR_CRS + math.rad(168)) < 1e-6)
+    assert(math.abs(param.CF188_VOR_X - 200 / 1852 / 40) < 1e-6, "200 m left of the line: " .. param.CF188_VOR_X)
+    assert(math.abs(param.CF188_ILS_LOC - hud_loc) < 1e-3, "the needles don't follow the course")
+    -- With TCN boxed too, the switch and the number are the stock ones.
+    press_hsi("TCN"); run(0.5); buttons[313] = 1; run(0.3); buttons[313] = 0; run(0.1); expect("CF188_VOR_CSEL", "168°")
+    stock_hsi = "---\nCSELData\n090°\n"; run(0.5); expect("CF188_VOR_CSEL_ON", 0); assert(math.abs(param.CF188_VOR_CRS + math.rad(90)) < 1e-6)
+    stock_hsi = ""; press_hsi("TCN"); run(0.5); expect("CF188_VOR_CSEL_ON", 1); expect("CF188_VOR_CSEL", "168°")
+    -- Out of range of the ILS there is no line; unboxed no course at all.
+    pos = {19 * 1852, 3000, 0}; run(0.1); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_CSEL_ON", 1); pos = approach
+    pb4(186); expect("CF188_VOR_LINE", 0); expect("CF188_VOR_CSEL_ON", 0); pb4(186); run(0.5); expect("CF188_VOR_LINE", 1)
     print("Cockpit device test without the steering circle passed.")
     return
 end
