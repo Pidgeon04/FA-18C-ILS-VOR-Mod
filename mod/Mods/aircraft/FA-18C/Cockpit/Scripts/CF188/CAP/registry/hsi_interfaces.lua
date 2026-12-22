@@ -88,7 +88,7 @@ return {interfaces = {
         source = "Our ILS and VOR buttons in " .. LOG, evidence = "flown", build = BUILD,
         check = {file = "Multipurpose_Display_Group/Common/indicator/Common_init.lua", names = {"PAGE_HSI_MAIN", "PAGE_HSI_MAIN_AMPCD"}}},
 
-    {id = "none.spare_button", what = "A button the stock HSI main menu leaves free. Button 1 only looks empty: it is ACL, whose label shows once it is used",
+    {id = "none.spare_button", what = "A button the stock HSI main menu leaves free. Button 1 looks empty at times, but it is ACL, whose label isn't always shown",
         source = "dcs.log of 2026-12-22 13:21Z (core 0.12.0): a press on button 1 boxed ACL and switched the carrier ILS on. The label is in HSI_BACKUP_COMMON.lua, not in HSI_MAIN.lua",
         evidence = "unavailable", build = BUILD},
 

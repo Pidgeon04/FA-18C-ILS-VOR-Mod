@@ -504,14 +504,25 @@ local function watch_hsi_button()
     end
 end
 
+-- The stock ILS button is on the HSI while the carrier ILS is on, however that came about: on its
+-- UFC page, or with ACL on the HSI, which the UFC doesn't show. Ours has the same name but comes after it.
+local function shows_carrier_ils(text)
+    local ours = text:find("CF188_HSI_ILS_Menu", 1, true)
+    local stock = text:find("\nILS_1__id", 1, true)
+    return ours and stock and stock < ours
+end
+
+local carrier_ils_seen = 0 -- times in a row, so that a display that is a moment behind doesn't count
 local function sample_displays()
     if not can_read_buttons then return end
-    local texts = {}
+    local texts, carrier_ils = {}, false
     for i, d in ipairs(DISPLAYS) do
         local text = powered and list_indication(d.indicator) or ""
         texts[i] = text
         d.seen = powered and text:find("CF188_HSI_Nav_On", 1, true) and math.min(d.seen + 1, 2) or 0
+        carrier_ils = carrier_ils or shows_carrier_ils(text)
     end
+    carrier_ils_seen = carrier_ils and not icls.busy() and carrier_ils_seen + 1 or 0
     if not powered then return end
     vor.read_displays(list_indication(1) or "", texts)
     local stock_boxed = steering.sample(texts)
@@ -525,7 +536,8 @@ end
 local function watch_carrier_ils()
     if icls.busy() then return end
     local _, on = icls.read() -- also while ours is off, to remember the carrier ILS state
-    if on and powered then
+    if powered and (on or carrier_ils_seen >= 2) then
+        carrier_ils_seen = 0
         log("carrier ILS came on")
         set_power(false)
     end

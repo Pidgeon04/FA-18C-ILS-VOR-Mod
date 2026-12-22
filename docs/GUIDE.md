@@ -208,11 +208,12 @@ Pressing another button on that display stops it.
 | Tune it | Frequency | Channel |
 | Show the needles | Box **ILS** on the HSI | Box **ILS** on the HSI |
 
-- **Land ILS or carrier ILS:** turning one on turns the other off. Always switch the carrier ILS from its own UFC page.
+- **Land ILS or carrier ILS:** turning one on turns the other off. `ACL` on the HSI, the button at the bottom of the left
+  side, turns the carrier ILS on as well, so leave it alone while you use the land ILS or VOR.
 - **VOR and TACAN** can both be on and tuned. The HSI shows the data and symbols of one of them: the one you boxed
   last. Press **TCN** or **VOR** on the HSI to change over.
-- **VOR and ILS** share one receiver. Both buttons are on the HSI while it is on. Pressing the other one switches the
-  receiver over and boxes it.
+- **VOR and ILS** share one receiver and one button on the HSI, which names the one in use. Pick it on the UFC with
+  option button 1 or 2, then box it.
 - **Steering:** only one of TCN, WYPT and VOR can be boxed. The last one you press wins. ILS can be boxed together
   with TCN or WYPT.
 

@@ -125,7 +125,7 @@ function list_indication(i)
     end
     if hsi[i] == "main" then
         return "---\n" .. (param.CF188_NAV_POWER == 1 and "CF188_HSI_Nav_On\n---\n" or "")
-            .. "_1__id:8\nSCL/40\n" .. stock_hsi
+            .. "_1__id:8\nSCL/40\n" .. stock_hsi .. (stock.icls and "\n---\nILS_1__id:5\nI\nL\nS\n" or "")
             .. "\n---\nCF188_HSI_ILS_Menu\n---\nTCN_1__id:6\nT\nC\nN\n" .. (box == "TCN" and "---\nTCN_1_box__id:7\n" or "")
             .. "---\nWYPT_1__id:13\n" .. wypt_label .. "\n" .. (box == "WYPT" and "---\nWYPT_1_box__id:14\n" or "")
     end
@@ -314,6 +314,16 @@ expect("CF188_ILS_FREQ_MHZ", 110.3)
 ufc("FuncSwILS"); ufc("FuncSwOnOff"); ufc("FuncSwTCN"); run(2)
 assert(not stock.icls and stock.page == "TCN", "switch-over done, then TCN: " .. tostring(stock.page))
 expect("CF188_ILS_POWER", 1); expect("CF188_ILS_BOXED", 0)
+
+-- ACL on the HSI switches the carrier ILS on with no UFC page open: ours makes way all the same.
+-- Ours back on switches the carrier ILS off again and stays on.
+ufc("FuncSwTCN"); ufc("FuncSwILS"); if param.CF188_UFC_ACTIVE == 1 then ufc("FuncSwILS") end; run(2)
+expect("CF188_UFC_ACTIVE", 0); assert(stock.page == nil)
+hsi[2], hsi[4] = "none", "main"; run(0.5); pb4(186); expect("CF188_ILS_BOXED", 1); expect("CF188_ILS_HUD", 1)
+stock.icls = true; run(0.6); expect("CF188_ILS_POWER", 0); expect("CF188_ILS_BOXED", 0); expect("CF188_ILS_HUD", 0); expect("CF188_NAV_POWER", 0)
+assert(stock.icls, "the carrier ILS stays on")
+ufc("FuncSwILS"); ufc("FuncSwOnOff"); run(3); assert(not stock.icls); expect("CF188_ILS_POWER", 1)
+ufc("FuncSwILS"); run(1); hsi[2], hsi[4] = "main", "none"; run(0.5)
 
 -- Off with ON/OFF.
 ufc("FuncSwILS"); expect("CF188_UFC_SP1_S", "O"); ufc("FuncSwOnOff"); run(1); expect("CF188_ILS_POWER", 0)

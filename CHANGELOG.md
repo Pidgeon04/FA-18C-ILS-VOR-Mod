@@ -29,6 +29,8 @@ Changed since the last test build:
   steering circle, they share one course with it.
 - VOR and TACAN no longer switch each other off. The HSI shows the data of the one you box. The button under `TCN`
   reads `ILS` or `VOR`, whichever the receiver is set to.
+- The carrier ILS coming on with `ACL` on the HSI switches the land ILS or VOR off, so the two are no longer drawn on
+  top of each other.
 - The ILS station dot, course line and `CSEL` have been flown, without the steering circle.
 
 ## Versions before the first release

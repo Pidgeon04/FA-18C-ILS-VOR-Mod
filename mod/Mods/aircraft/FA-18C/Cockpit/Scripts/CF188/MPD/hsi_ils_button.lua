@@ -2,7 +2,7 @@
 -- is at button 4, where the stock carrier ILS button is: that one only shows while the carrier
 -- ILS is on, and the two are never on together. The receiver works as VOR or as ILS, and the
 -- button names the one it is set to. The stock page has no button to spare for the other: 1 looks
--- empty, but DCS takes it for ACL, which switches the carrier ILS on.
+-- empty at times, but it is DCS's ACL, which switches the carrier ILS on.
 --   CF188_NAV_POWER                   1 = receiver on
 --   CF188_ILS_POWER, CF188_VOR_POWER  1 = on as ILS, as VOR
 --   CF188_ILS_BOXED, CF188_VOR_BOXED  1 = selected for steering (box shown)
