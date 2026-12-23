@@ -25,10 +25,10 @@ the display's own colour. The blue numbers belong to the table under each pictur
 | | Part | What it does |
 |---|---|---|
 | 1 | `ON` | The receiver is on. Empty means off |
-| 2 | Scratchpad | The tuned frequency, or what you are typing. Type five digits without the point, `10910` for 109.10, then **ENT**. The number blinks once when it is taken. `ERROR` means it isn't a valid ILS frequency |
+| 2 | Scratchpad | The tuned frequency, or what you are typing. Type five digits without the point, `10910` for 109.10, then **ENT**. Zeros at the end can be left out. The number blinks once when it is taken. `ERROR` flashes if it isn't a valid ILS frequency |
 | 3 | Option 1, `VOR` | Changes to the [VOR page](#ufc-vor-page) |
 | 4 | Option 2, `:ILS` | Selects ILS. The `:` marks the one in use |
-| 5 | Option 5, `ICLS` | Goes to DCS's own page for the carrier ILS |
+| 5 | Option 5, `ICLS` | Goes to DCS's own page for the carrier ILS. This page stays until that one is up, a second at most as a rule. One press is enough |
 | 6 | **ILS** key | Opens and closes the page |
 | 7 | **ON/OFF** key | Switches the receiver on or off. Off clears the box on the HSI |
 
@@ -109,7 +109,7 @@ left.
 | 2 | Dot | The ILS station, at the far end of the runway |
 | 3 | Line with an arrow | Your course, drawn through the station. Get onto the line and fly along the arrow |
 | 4 | `CSEL` | The course you set. Match it to the runway |
-| 5 | `ACL` | DCS's own button. It turns the carrier ILS on and **the land ILS or VOR off**, so leave it alone |
+| 5 | `ACL` | DCS's own button. It turns the carrier ILS on and **the land ILS or VOR off**. Switching one of those on unboxes it |
 | 6 | ILS data | The distance as on the HUD, and the ident. Shows without boxing `ILS` too |
 
 The data, the line and the dot need the station within 18 NM, and the dot also has to be on the map scale.
@@ -117,8 +117,8 @@ The data, the line and the dot need the station within 18 NM, and the dot also h
 The distance is to the ILS's distance beacon, usually near the touchdown point. The dot is at the far end of the runway, so
 it is further away than the number says: about 1.7 NM at Nellis.
 
-ILS can be boxed together with **TCN** or **WYPT**. If DCS shows a course line of its own then, the
-ILS line is left out, so there is only ever one.
+Boxing **ILS** unboxes **TCN** and **WYPT**, and boxing one of those unboxes **ILS**. Whatever loses its box stays on and
+tuned.
 
 ## HSI: VOR boxed
 
@@ -153,7 +153,7 @@ Some stations send no distance. You then get the bearing and ident, but no hexag
 | 5 | Hexagon | The VOR station stays on the map |
 | 6 | `CSEL` | Belongs to the one that is boxed |
 
-There is only ever one box among **TCN**, **VOR** and **WYPT**. The last one you press wins.
+There is only ever one box among **ILS**, **VOR**, **TCN** and **WYPT**. The last one you press wins.
 
 ## HSI: DATA page, waypoints
 
@@ -186,6 +186,7 @@ If a sequence is boxed, you can only reach the waypoints in it. Mark points can'
 | 2 | Horizontal needle | The way down. Here it is low, so you are too high: descend more |
 | 3 | Distance and ident | Nautical miles to the station, within 18 NM |
 | 4 | `OM` or `MM` | You are over the outer or middle marker beacon. Few airfields have them |
+| 5 | Dots | The vertical needle's scale. They stand still, on the needle's side. Needle on the inner dot: 1.25° off the centreline. On the outer dot: 2.5° or more |
 
 Fly the velocity vector, the small symbol with wings, to where the needles cross. If you installed the
 [steering circle](GUIDE.md#steering-circle-optional), it shows here too.
@@ -212,7 +213,7 @@ dots show once you have pressed the course switch.
 | | Part | What it does |
 |---|---|---|
 | 1 | Arrow | Where the course line is, and which way it runs. Turn towards it until it sits on the velocity vector |
-| 2 | Dots | 4° and 8° off course. They disappear when you are nearly on it |
+| 2 | Dots | 2.5° and 5° off course. They turn with the arrow and disappear when you are nearly on it |
 | 3 | Distance and ident | Nautical miles to the VOR station |
 
 ## ADI: ILS bars

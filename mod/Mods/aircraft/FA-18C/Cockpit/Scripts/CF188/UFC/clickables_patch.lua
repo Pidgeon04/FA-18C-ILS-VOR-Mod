@@ -1,4 +1,4 @@
--- CF-188: route the UFC buttons the ILS page needs through the CF188_ILS device.
+-- CF-188: route the UFC buttons the ILS page needs, and the course switch, through the CF188_ILS device.
 --
 -- dofile'd as the LAST line of Cockpit/Scripts/clickabledata.lua (see docs/INSTALL.md).
 -- The CF188_ILS device passes every press it doesn't use straight on to the
@@ -19,5 +19,19 @@ for _, name in ipairs(UFC_POINTS) do
     local e = elements[name]
     if e and e.device == devices.UFC then
         e.device = devices.CF188_ILS
+    end
+end
+
+-- Course switch: with numbers of our own, as the left DDI's commands and the UFC's have the same ones.
+-- CF188_ILS passes every press on to DCS, except while ILS or VOR is on and boxed: then it sets their course.
+local course = elements["pnt_313"]
+if course and course.device == devices.MDI_LEFT and MDI_commands then
+    local ours = {[MDI_commands.MDI_Left_CRS_Positive] = 10011, [MDI_commands.MDI_Left_CRS_Negative] = 10012}
+    local actions = {}
+    for i, command in ipairs(course.action) do actions[i] = ours[command] end
+    if #actions == #course.action then
+        course.device = devices.CF188_ILS
+        course.action = actions
+        course.stop_action = {unpack(actions)}
     end
 end

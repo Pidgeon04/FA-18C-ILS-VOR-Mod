@@ -2,6 +2,46 @@
 
 What changed for the pilot in each version, newest first. How to use each feature: [pilot guide](docs/GUIDE.md).
 
+## [1.1.0] - 2026-12-23
+
+A big overhaul since 1.0.1: the mod now works side by side with DCS's own UFC pages, course switch and carrier ILS.
+
+**New**
+
+- **Updater:** run **Update ILS VOR Mod** from the Start menu, or `Update.cmd`. It looks for a new release, shows what is
+  new, and installs it if you say yes. It also puts the mod back after a DCS update undid it.
+  To get this version from 1.0.0 or 1.0.1, download it once more by hand.
+- **Two dots on the HUD with ILS**, 1.25° and 2.5° off the localizer. They stand where DCS's TACAN dots do, and the
+  vertical needle swings across them, three times as far as before.
+- Zeros at the end of a VOR or ILS frequency can be left out, as on the real CF-18: `1103` and **ENT** tunes 110.30.
+
+**Changed**
+
+- **The VOR arrow and its dots turn around the velocity vector with the course**, as DCS's TACAN steering does. The dots
+  used to stay level. They are now 2.5° and 5° off course instead of 4° and 8°.
+- **Only one steering mode at a time.** Boxing **ILS** on the HSI unboxes **TCN** and **WYPT**, and boxing one of those
+  unboxes **ILS**, as on the real CF-18. VOR already did this. TACAN and the ILS stay on and tuned, so one press on the
+  HSI brings either back.
+- **Setting a VOR or ILS course leaves DCS's own course alone.** The cockpit's course switch is still DCS's, except
+  while **ILS** or **VOR** is on and boxed. Then it sets our course only: DCS doesn't see the switch and doesn't open its
+  own `CSEL` page. If a target's (`TGT`) course line is showing, the switch stays DCS's. The installer moves your course
+  switch binds along with your UFC binds, and back when you uninstall.
+- **`ACL` and the land ILS or VOR switch each other off.** `ACL` needs the carrier ILS, which uses the same receiver. Boxing
+  it switches ours off at once, and switching ours on unboxes it. That needs the HSI on one of the displays. The two
+  buttons are no longer drawn over each other for a few seconds.
+- `ERROR` on the UFC now flashes, as on the real CF-18. How fast is our own choice.
+
+**Fixed**
+
+- **DCS's own UFC pages now come into view.** Pulling COM 1 or COM 2, or pressing `UFC` on the HSI, opened DCS's page
+  behind the VOR/ILS page, where you couldn't see it. Now the VOR/ILS page closes for anything DCS puts on the UFC, and
+  so do the course and waypoint entries. **ILS** brings it back, on a clear UFC: the DCS page before it is closed.
+- **`ICLS` on option 5 opens the carrier ILS page every time**, also right after a COM or other DCS page. The press could
+  get lost while that page was still being cleared. Our page stays on the UFC until DCS's is up, and one press is enough.
+  **TCN** pressed from our page works the same way.
+- `ERROR` now reaches a WinWing UFC, whose number digits can't show ordinary letters. The decimal point no longer
+  shows between the flashes.
+
 ## [1.0.1] - 2026-12-22
 
 - The ILS no longer shows a bearing on the HSI, because a real ILS signal doesn't give one. Its distance and ident stay at

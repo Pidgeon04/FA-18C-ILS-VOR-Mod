@@ -15,7 +15,7 @@ jobs:
         run: ./installer/build.ps1 -NoInstall
       - name: Installer round trip (Windows PowerShell)
         shell: bash
-        run: PS="powershell -ExecutionPolicy Bypass" bash tests/test_installer.sh
+        run: LIVE=1 PS="powershell -ExecutionPolicy Bypass" bash tests/test_installer.sh
       - name: Collect the debug symbols
         shell: pwsh
         run: Copy-Item "$env:LOCALAPPDATA/CF188/build/Release/CF188_Core.pdb" .

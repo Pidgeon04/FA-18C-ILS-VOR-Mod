@@ -245,13 +245,17 @@ def main():
     data_page()
 
     cx = 260
-    hud('hud-ils', 'The HUD on an ILS approach', needles(36, 26), [' 6.2 IDIQ', 'OM'],
-        [(296, 88, 1), (158, 216, 2), (388, 330, 3), (388, 360, 4)])
-    hud('hud-back-course', 'The HUD on a back course approach', needles(-30), [' 6.2 IDIQ', 'BC'],
+    ils_dots = lambda side: ''.join(circle(cx + side * x, 190, 4, OURS) for x in (70, 140))
+    hud('hud-ils', 'The HUD on an ILS approach', needles(45, 26) + ils_dots(1),
+        [' 6.2 IDIQ', 'OM'], [(305, 88, 1), (158, 216, 2), (388, 330, 3), (388, 360, 4), (cx + 140, 168, 5)])
+    hud('hud-back-course', 'The HUD on a back course approach', needles(-30) + ils_dots(-1), [' 6.2 IDIQ', 'BC'],
         [(230, 88, 1), (388, 330, 2), (388, 360, 3)])
-    shaft = line(cx + 62, 232, cx + 78, 152, OURS, 2.5) + line(cx + 78, 152, cx + 66, 166, OURS, 2.5) + line(cx + 78, 152, cx + 84, 170, OURS, 2.5)
-    dots = circle(cx + 70, 190, 4, OURS) + circle(cx + 140, 190, 4, OURS)
-    hud('hud-vor', 'The HUD with VOR boxed', shaft + dots, ['24.0 LAS'], [(cx + 88, 138, 1), (cx + 140, 168, 2), (388, 330, 3)])
+    def turned(right, up, a=math.radians(15)):  # beside the velocity vector, for a course 15 degrees right of the track
+        return cx + right * math.cos(a) + up * math.sin(a), 190 + right * math.sin(a) - up * math.cos(a)
+    tail, tip = turned(100, -40), turned(100, 40)
+    shaft = ''.join(line(*a, *b, OURS, 2.5) for a, b in ((tail, tip), (tip, turned(91, 24)), (tip, turned(109, 24))))
+    dots = ''.join(circle(*turned(x, 0), 4, OURS) for x in (70, 140))
+    hud('hud-vor', 'The HUD with VOR boxed', shaft + dots, ['24.0 LAS'], [(cx + 114, 158, 1), (cx + 155, 226, 2), (388, 330, 3)])
     adi()
 
 

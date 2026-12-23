@@ -103,6 +103,7 @@ private:
     bool entry_done() const { return entry_ != Entry::None && confirm_time_left_ > 0.0; }  // only blinks
     UfcPressResult press_entry(UfcButton button);
     void show_error();
+    std::string error_text() const;  // flashes
     void confirm(const std::string& value);
     std::string confirmation() const;  // what the scratchpad shows meanwhile
 

@@ -42,6 +42,7 @@ magnetic course. The DCS mission editor and the airfield charts list them. Each 
 1. On the UFC, press **ILS**. The [ILS page](#the-ufc-page) opens.
 2. Press **ON/OFF**. `ON` appears on the left of the scratchpad. The receiver is off at the start of every mission.
 3. Type the frequency as five digits without the point, then press **ENT**. For 110.30, type `11030`.
+   You can leave out zeros at the end: `1103` works too.
    If you used VOR before, press option button 2, **ILS**, first.
 4. On the HSI's main menu, press the button beside **ILS** on the left side. A box appears around it.
 5. Set the runway's course with the cockpit's course switch. The [course line](#course-line-on-the-hsi) on the HSI
@@ -73,8 +74,10 @@ at 2,500 ft.
 - **The `:` marks what is in use.** In the picture, ILS is on and the steering circle is on.
 - **Frequencies:** ILS runs from 108.10 to 111.95 with an odd first decimal (110.30, not 110.20). VOR runs from
   108.00 to 111.85 with an even first decimal, and from 112.00 to 117.95.
-- **`ERROR`** means the number isn't valid. Wait a moment and type it again.
+- **`ERROR`** flashes when the number isn't valid. Wait a moment and type it again.
 - **CLR** clears what you typed. Press it with nothing typed to close the page.
+- **DCS's own pages come first.** Pull COM 1 or COM 2, or press `UFC` on the HSI, and the VOR/ILS page closes so you
+  can see DCS's page. Press **ILS** to come back.
 - **The page closes by itself** 30 seconds after your last press. You can also press **ILS** again. The receiver
   stays on and tuned.
 - **VOR and ILS share one receiver**, so only one works at a time. Each remembers its frequency until the
@@ -154,8 +157,8 @@ through the ILS station. A dot marks the station. You see them while **ILS** is 
 - **Or type it:** hold the course switch for one second. `CSEL` opens on the UFC. Type the course, such as `126`, and
   press **ENT**.
 - **The needles don't use it.** They follow the ILS signal, even if the course is wrong.
-- **With TCN or WYPT boxed as well,** the switch sets their course, and the HSI shows only DCS's own line for it. The ILS
-  dot stays, and the ILS line comes back when you unbox them. The steering circle keeps the ILS course.
+- **Boxing TCN or WYPT unboxes ILS.** The needles, the line and the dot go away, and the switch sets the TACAN's or
+  waypoint's course. The ILS stays on and tuned. Box **ILS** again and it all comes back, with the course you had.
 
 ### ILS data on the HSI
 
@@ -193,7 +196,7 @@ If you didn't mean to be there, tune the ILS for the end you are landing on.
 4. Press the cockpit's course switch. The course line, `CSEL` and the HUD arrow appear. After that one press is 1°, and
    holding it turns faster.
 5. Turn towards the HUD arrow until it sits on the velocity vector. You are then on the course line. The dots
-   are 4° and 8° off course.
+   are 2.5° and 5° off course. (DCS's own, for TACAN, are 4° and 8°.)
 
 **To type the course:** hold the course switch for one second. `CSEL` opens on the UFC. Type the course, such as
 `045`, and press **ENT**.
@@ -213,8 +216,12 @@ All three use the cockpit's course switch. It sets the course of the one you **b
 | `VOR` | The VOR station (a hexagon) | The mod's own, kept for VOR |
 | `TCN` | The TACAN station | DCS's own, unchanged |
 
-There is only ever one line. With `ILS` and `TCN` both boxed it is DCS's own, once `TCN` has a course. For the ILS
-line, unbox `TCN`. `VOR` and `TCN` unbox each other.
+The switch is DCS's own unless **ILS** or **VOR** is on and boxed. Then DCS doesn't see it, so its course for `TCN` and
+`WYPT` stays as it was. One exception: `TGT` stays boxed beside ILS or VOR, and if its course line is showing, the switch
+turns that one.
+
+There is only ever one line, because only one of `ILS`, `VOR`, `TCN` and `WYPT` can be boxed. Boxing one unboxes the
+others, but they stay on and tuned.
 
 VOR keeps its own course, separate from the TACAN's. It is `000°` until you set it.
 The old TACAN course can flash briefly when you switch from `TCN`. DCS does the same between `TCN` and `WYPT`.
@@ -242,15 +249,16 @@ Pressing another button on that display stops it.
 | Show the needles | Box **ILS** on the HSI | Box **ILS** on the HSI |
 
 - **Land ILS or carrier ILS:** turning one on turns the other off. `ACL` on the HSI, the button at the bottom of the left
-  side, turns the carrier ILS on as well, so leave it alone while you use the land ILS or VOR.
+  side, turns the carrier ILS on as well, so the land ILS or VOR goes off. Switching one of those on
+  unboxes `ACL`, if the HSI is on a display.
 - **VOR and TACAN** can both be on, and the HSI shows both. TACAN's data is at the top left and the VOR's at the bottom left
   (`V` and the bearing, the distance, the ident). Without TACAN data the VOR's moves to the top left, with time to go. Around the rose, TACAN has its arrow and the VOR a hexagon.
-- **One course line:** it belongs to the one you box. Boxing **TCN** unboxes **VOR** and the other way round, but both
-  stay on and tuned.
+- **One course line:** it belongs to the one you box.
 - **VOR and ILS** share one receiver and one button on the HSI, which names the one in use. Pick it on the UFC with
   option button 1 or 2, then box it.
-- **Steering:** only one of TCN, WYPT and VOR can be boxed. The last one you press wins. ILS can be boxed together
-  with TCN or WYPT.
+- **Steering:** only one of ILS, VOR, TCN and WYPT can be boxed, as on the real CF-18. The last one you press wins. TACAN
+  stays on and tuned, but you can't steer to it or a waypoint with the land ILS needles up. If the button reads `TGT`
+  instead of `WYPT`, it stays boxed, because unboxing it could drop your target. The carrier ILS works as DCS has it.
 
 ## If something doesn't work
 
@@ -264,7 +272,7 @@ Pressing another button on that display stops it.
 | No **ILS** button on the HSI | The receiver is on, and the HSI shows its main menu, not a sub-menu |
 | No VOR data on the HSI | VOR is on and tuned, and you are high and close enough |
 | No carrier ILS needles | The mission's carrier has "Activate ICLS" set, and you are on its channel |
-| UFC **ILS** opens the stock page | A DCS update may have undone the mod. Close DCS and run `Install.cmd` again |
+| UFC **ILS** opens the stock page | A DCS update may have undone the mod. Close DCS and run **Update ILS VOR Mod** from the Start menu |
 | A multiplayer server won't let you in | The mod breaks the integrity check (IC). Uninstall it, or disable it in OvGME, first |
 
 Still stuck? Press **ILS** on the UFC in the jet, then open `Saved Games\DCS\Logs\dcs.log` and search for
@@ -293,6 +301,11 @@ Then [open an issue](https://github.com/Pidgeon04/FA-18C-ILS-VOR-Mod/issues/new/
 | The same, with the steering circle | Not checked |
 | ILS distance and ident on the HSI | Flown, with a bearing beside them. Not checked since it was removed |
 | VOR course line waiting for the course switch | Flown |
+| Boxing TCN unboxing ILS and VOR | Flown |
+| ILS and VOR dots on the HUD | Flown, without the steering circle |
+| Course switch, DCS's UFC pages and `ACL` beside the mod's | Flown |
+| The updater | Tested with test downloads, not on a full DCS install |
+| Leaving out the zeros at the end of a frequency | Flown |
 | Marker beacon cues | Not checked |
 | Flying a back course all the way in, with `BC` and the corrected needle | Not checked |
 | OvGME archives | Not checked |
@@ -314,6 +327,7 @@ same use, not the same picture.
 Other differences:
 
 - The optional steering circle, `CRS` and `STRG` come from the F-16. The real UFC page only has `VOR` and `ILS`.
+- The two dots on the HUD stand for 1.25° and 2.5° off the localizer. Where they stand and which side they are on follows DCS's TACAN dots.
 - `ICLS` on option 5 is our addition, so one page reaches both the land and the carrier ILS.
 - How strongly the circle steers, and the `OM` cue, are our own choices.
 - `BC` and the corrected back course needle are our additions, to make it easier to fly.

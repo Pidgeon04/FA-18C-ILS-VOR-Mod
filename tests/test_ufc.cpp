@@ -79,7 +79,11 @@ int main() {
     {
         double hz = 0;
         CHECK(UfcIlsPage::parse_frequency("10950", NavMode::Ils, hz) && std::fabs(hz - 109500000.0) < 1.0);
-        CHECK(!UfcIlsPage::parse_frequency("1095", NavMode::Ils, hz));   // 10.95, not an ILS frequency
+        // Trailing zeros may be left out, leading digits may not.
+        CHECK(UfcIlsPage::parse_frequency("1095", NavMode::Ils, hz) && std::fabs(hz - 109500000.0) < 1.0);
+        CHECK(!UfcIlsPage::parse_frequency("1", NavMode::Ils, hz));      // 100.00
+        CHECK(!UfcIlsPage::parse_frequency("950", NavMode::Ils, hz));    // 950.00
+        CHECK(!UfcIlsPage::parse_frequency("111", NavMode::Ils, hz));    // 111.00: a VOR frequency
         CHECK(!UfcIlsPage::parse_frequency("", NavMode::Ils, hz));
         CHECK(UfcIlsPage::parse_frequency("10815", NavMode::Ils, hz) && std::fabs(hz - 108150000.0) < 1.0);
         CHECK(!UfcIlsPage::parse_frequency("11225", NavMode::Ils, hz));  // above the ILS band
@@ -97,6 +101,7 @@ int main() {
         CHECK(UfcIlsPage::parse_frequency("11020", NavMode::Vor, hz));
         CHECK(UfcIlsPage::parse_frequency("10800", NavMode::Vor, hz));
         CHECK(UfcIlsPage::parse_frequency("11795", NavMode::Vor, hz));
+        CHECK(UfcIlsPage::parse_frequency("113", NavMode::Vor, hz) && std::fabs(hz - 113000000.0) < 1.0);
         CHECK(!UfcIlsPage::parse_frequency("11030", NavMode::Vor, hz));  // a localizer
         CHECK(!UfcIlsPage::parse_frequency("11800", NavMode::Vor, hz));
     }
@@ -221,7 +226,15 @@ int main() {
         auto r = p.press(UfcButton::Enter);
         CHECK(r.request == UfcRequest::None);
         UfcReceiverStatus s;
-        CHECK(p.display(s).scratch_number == "ERROR");
+        // It flashes three times, starting at once. The stations stay out of view meanwhile.
+        s.tuned_hz = 110300000.0;
+        for (int i = 0; i < 30; ++i) {
+            CHECK(p.display(s).scratch_number == (i / 5 % 2 == 0 ? "ERROR" : ""));
+            p.tick(0.05);
+        }
+        p.tick(0.05);
+        CHECK(p.display(s).scratch_number == "110.30");
+        s.tuned_hz = 0.0;
         p.tick(2.0);
         CHECK(p.display(s).scratch_number.empty());
         CHECK(p.entering_frequency());  // still in entry mode, can retype

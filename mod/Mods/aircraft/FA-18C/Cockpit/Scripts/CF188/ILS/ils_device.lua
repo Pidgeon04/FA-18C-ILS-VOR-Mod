@@ -82,7 +82,7 @@ for _, name in ipairs({
     "CF188_ILS_POWER", "CF188_ILS_FOUND", "CF188_ILS_LOC_VALID", "CF188_ILS_GS_VALID",
     "CF188_ILS_LOC", "CF188_ILS_GS", "CF188_ILS_COURSE", "CF188_ILS_DIST_NM",
     "CF188_ILS_FREQ_MHZ", "CF188_ILS_IDENT", "CF188_ILS_HUD", "CF188_ILS_BOXED", "CF188_VOR_POWER", "CF188_VOR_BOXED", "CF188_NAV_POWER",
-    "CF188_ILS_HUD_TEXT", "CF188_ILS_HUD_TEXT_ON", "CF188_ILS_MARKER", "CF188_ILS_MARKER_ON",
+    "CF188_ILS_DOTS", "CF188_ILS_HUD_TEXT", "CF188_ILS_HUD_TEXT_ON", "CF188_ILS_MARKER", "CF188_ILS_MARKER_ON",
 }) do
     P[name] = get_param_handle(name)
 end
@@ -108,9 +108,25 @@ local function publish_hud_data(out, steering, stock_data_shown)
     last_marker = marker
 end
 
+-- The stock ILS button is on the HSI at the place of ours, which then stays out of its way.
+local stock_ils_shown = false
+
+-- The HUD's two dots are on the needle's side, as DCS's TACAN dots are on the arrow's, and on the right with the needle
+-- centred. Not at once when the needle crosses the middle, or they would flicker.
+local dots_side = 1
+local function publish_dots(out)
+    if not (out and out.loc_valid) then
+        dots_side = 1
+        P.CF188_ILS_DOTS:set(0)
+        return
+    end
+    if out.loc > 0.1 then dots_side = -1 elseif out.loc < 0 then dots_side = 1 end -- right of course: needle left
+    P.CF188_ILS_DOTS:set(dots_side)
+end
+
 local function publish(out, freq_hz, powered, boxed)
     local ils = not core or core.mode() == "ILS"
-    P.CF188_NAV_POWER:set(powered and 1 or 0)
+    P.CF188_NAV_POWER:set(powered and not stock_ils_shown and 1 or 0)
     P.CF188_ILS_POWER:set(powered and ils and 1 or 0)
     P.CF188_VOR_POWER:set(powered and not ils and 1 or 0)
     P.CF188_ILS_BOXED:set(ils and boxed and 1 or 0)
@@ -118,6 +134,7 @@ local function publish(out, freq_hz, powered, boxed)
     -- HUD and ADI needles: like stock, only while ILS is boxed on the HSI.
     P.CF188_ILS_HUD:set(powered and ils and boxed and 1 or 0)
     P.CF188_ILS_FREQ_MHZ:set(freq_hz / 1e6)
+    publish_dots(out)
     if not out then
         P.CF188_ILS_FOUND:set(0)
         P.CF188_ILS_LOC_VALID:set(0)
@@ -201,6 +218,10 @@ local function entry_frame(digits)
     return padded:sub(1, 3) .. "." .. padded:sub(4, 5)
 end
 
+-- The scratchpad's number field has seven-segment digits. ED's UFC font has 'p' and 'w' for the E and R
+-- of "error" there (see fonts.lua), and hardware such as the WinWing UFC can draw only those, not letters.
+local ERROR_TEXT = "pww0w"
+
 local icls -- carrier ILS watcher, created below
 
 local function publish_ufc()
@@ -209,11 +230,14 @@ local function publish_ufc()
         return
     end
     local d = core.ufc_display()
-    UFC_ACTIVE:set((d.active or icls.clearing()) and not icls.needs_view() and 1 or 0)
+    local opening = not d.active and icls.showing() -- ICLS or TCN pressed: our page stays as it is until DCS's is up
+    UFC_ACTIVE:set((d.active or opening or icls.clearing()) and not icls.needs_view() and 1 or 0)
+    if opening then return end
     if d.active and not core.ufc_course_open() and not core.ufc_waypoint_open() and icls.is_on() then d.cue5 = ":" end
     set_text("CF188_UFC_SP1", d.sp1)
     set_text("CF188_UFC_SP2", d.sp2)
     local spnum = d.spnum
+    if spnum == "ERROR" then spnum = ERROR_TEXT end
     if d.entering and spnum:match("^%d*$") then spnum = entry_frame(spnum) end
     set_text("CF188_UFC_SPNUM", spnum)
     for i = 1, 5 do
@@ -331,7 +355,26 @@ local tuned_hz = 0
 local powered = false -- off at start, like the stock carrier ILS
 local boxed = false   -- ILS or VOR selected (boxed) on the HSI
 
-local vor = CF188_VorNav(sensor_data, log)
+-- The course switch is wired through us (UFC/clickables_patch.lua, and the key binds by way of the installer).
+-- It is DCS's: every press is passed on at once, unless ILS or VOR is on and boxed. Those presses set our course and
+-- DCS never sees them, so its own course and its CSEL page stay as they are.
+local CRS_SWITCH = 313 -- its animation: -1 = less, +1 = more
+local course_press     -- the press going on: {command, dir = -1 or 1}
+local course_commands = false -- presses come through us
+local course_passed_on = {} -- command -> true while DCS has the press
+local function course_animation()
+    return type(get_cockpit_draw_argument_value) == "function" and get_cockpit_draw_argument_value(CRS_SWITCH) or 0
+end
+-- The animation only counts as long as no press has come through us (a bind that wasn't moved).
+local function course_switch()
+    if course_commands then return course_press and course_press.dir or 0 end
+    return course_animation()
+end
+
+-- For our own course: a press that went to DCS stays DCS's until it is let go, also if ILS or VOR is boxed meanwhile.
+local function our_course_switch() return next(course_passed_on) and 0 or course_switch() end
+
+local vor = CF188_VorNav(sensor_data, log, our_course_switch)
 local ils_steering = CF188_IlsSteering()
 
 local function tune(hz)
@@ -355,6 +398,8 @@ end
 -- High numbers so they cannot collide with ED's Hornet command ids.
 local CMD = {
     POWER_TOGGLE = 10001,
+    COURSE_MORE = 10011, -- course switch
+    COURSE_LESS = 10012,
 }
 for _, id in pairs(CMD) do dev:listen_command(id) end
 
@@ -414,14 +459,16 @@ local function forward_to_ufc(command, value)
     if icls.busy() then icls.enqueue(command, value) else press_stock_ufc(command, value) end
 end
 
+local acl_release -- below: takes ACL's box off, then switches the carrier ILS off
+
 -- One system at a time: VOR/ILS on switches the carrier ILS off, and the carrier ILS
 -- coming on switches this off (see watch_carrier_ils). Either way the box clears. TACAN is a
--- receiver of its own and stays as it is.
+-- receiver of its own and stays as it is. ACL needs the carrier ILS, so its box comes off first.
 local function set_power(on)
     powered = on
     boxed = false
     if core then core.set_power(on) end
-    if on then icls.switch_off() end
+    acl_release(on)
     log((core and core.mode() == "VOR" and "VOR " or "land ILS ") .. (on and "on" or "off"))
 end
 
@@ -467,18 +514,22 @@ if can_read_buttons and type(CF188_CapHost) == "function" then
     if ok then capabilities = host else log("CAP not loaded: " .. tostring(host)) end
 end
 
--- TACAN and VOR can be on together, and the HSI shows the data of both. Boxing one unboxes the
+-- TACAN can be on beside VOR or ILS, and the HSI shows the data of both. Boxing one unboxes the
 -- other (see stock_steering.lua), so there is only ever one course line.
 local function vor_on() return powered and core and core.mode() == "VOR" end
 
+local ACL_BUTTONS = {54, 79, 183} -- button 1 of the displays
 local button_held = false
-local watch_closely = 0 -- s left of reading the displays every frame, after a press on VOR
+local watch_closely = 0 -- s left of reading the displays every frame, after a press on ILS or VOR
 local function watch_hsi_button()
     if not can_read_buttons then
         boxed = powered
         return
     end
     button_held = false
+    for _, arg in ipairs(ACL_BUTTONS) do
+        if (get_cockpit_draw_argument_value(arg) or 0) > 0.3 then watch_closely = 1.5 end
+    end
     for _, d in ipairs(DISPLAYS) do
         local down = (get_cockpit_draw_argument_value(d.arg) or 0) > 0.3
         button_held = button_held or down
@@ -486,13 +537,11 @@ local function watch_hsi_button()
             local label = core.mode()
             if d.seen >= 2 then
                 boxed = not boxed
-                if label == "VOR" then
-                    watch_closely = 1.5
-                    steering.vor_boxed(boxed)
-                    if boxed then
-                        local own, stock = vor.courses()
-                        log(string.format("VOR course %03d, DCS shows %s", own, stock and string.format("%03d", stock) or "none"))
-                    end
+                watch_closely = 1.5
+                steering.ours_boxed(boxed)
+                if boxed and label == "VOR" then
+                    local own, stock = vor.courses()
+                    log(string.format("VOR course %03d, DCS shows %s", own, stock and string.format("%03d", stock) or "none"))
                 end
             end
             log(string.format("%s button on %s: %s, now %s", label, d.name,
@@ -510,33 +559,133 @@ local function shows_carrier_ils(text)
     return ours and stock and stock < ours
 end
 
+-- ACL on the HSI needs the carrier ILS. Boxed just now: ours goes off at once, even while we are
+-- switching the carrier ILS off. Without an HSI to read, the last state stands.
+local acl_boxed -- nil = not known
+local acl_display -- the display it was read on
+local function watch_acl(texts)
+    acl_display = nil
+    for i, text in ipairs(texts) do
+        if text:find("CF188_HSI_ILS_Menu\n", 1, true) then
+            local before = acl_boxed
+            acl_boxed = text:find("ACL_1_box", 1, true) ~= nil
+            acl_display = i
+            return acl_boxed and before == false
+        end
+    end
+    return false
+end
+
+-- Ours switched on: press the boxed ACL once more, as the pilot would, and only then switch the carrier
+-- ILS off, because ACL would hold it on. Needs the HSI main page on a display.
+local ACL_HOLD, ACL_WAIT, ACL_PRESSES = 0.15, 1.0, 2
+local release -- {time, presses, down = display being pressed}
+function acl_release(on)
+    if release and release.down then press_display(release.down, 1, 0) end
+    release = on and {time = 0, presses = 0} or nil
+    if on then acl_boxed = nil end -- read it afresh
+end
+local function update_acl_release(dt)
+    if not release then return end
+    release.time = release.time + dt
+    if release.down then
+        if release.time < ACL_HOLD then return end
+        press_display(release.down, 1, 0)
+        release.down = nil
+        return
+    end
+    if acl_boxed and acl_display then
+        if release.presses > 0 and release.time < ACL_WAIT then return end
+        if release.presses < ACL_PRESSES then
+            release = {time = 0, presses = release.presses + 1, down = acl_display}
+            press_display(acl_display, 1, 1)
+            return
+        end
+        log("ACL did not unbox")
+    elseif release.presses > 0 then
+        log("ACL unboxed")
+    end
+    release = nil
+    icls.switch_off()
+end
+
 local carrier_ils_seen = 0 -- times in a row, so that a display that is a moment behind doesn't count
 local function sample_displays()
     if not can_read_buttons then return end
     local texts, carrier_ils = {}, false
+    if not powered then acl_boxed = nil end
     for i, d in ipairs(DISPLAYS) do
         local text = powered and list_indication(d.indicator) or ""
         texts[i] = text
         d.seen = powered and text:find("CF188_HSI_Nav_On", 1, true) and math.min(d.seen + 1, 2) or 0
         carrier_ils = carrier_ils or shows_carrier_ils(text)
     end
-    carrier_ils_seen = carrier_ils and not icls.busy() and carrier_ils_seen + 1 or 0
+    stock_ils_shown = carrier_ils
     if not powered then return end
+    if watch_acl(texts) then
+        log("ACL boxed on the HSI")
+        icls.keep_on()
+        set_power(false)
+        return
+    end
     vor.read_displays(list_indication(1) or "", texts)
     local stock_boxed = steering.sample(texts)
-    if stock_boxed and boxed and core.mode() == "VOR" then
+    if stock_boxed and boxed then
         boxed = false
-        log(stock_boxed .. " boxed: VOR unboxed")
+        log(stock_boxed .. " boxed: " .. core.mode() .. " unboxed")
     end
 end
 
 local function watch_carrier_ils()
-    if icls.busy() then return end
+    if icls.refused() and powered then
+        log("carrier ILS stays on")
+        set_power(false)
+        return
+    end
+    carrier_ils_seen = stock_ils_shown and not icls.busy() and not release and carrier_ils_seen + 1 or 0
+    if icls.busy() or release then return end
     local _, on = icls.read() -- also while ours is off, to remember the carrier ILS state
     if powered and (on or carrier_ils_seen >= 2) then
         carrier_ils_seen = 0
         log("carrier ILS came on")
         set_power(false)
+    end
+end
+
+-- DCS changes the UFC without telling us: COM 1 and 2 pulled, UFC on the HSI, a weapon page. Whatever
+-- it puts there comes first, so our page (or course or waypoint entry) closes as soon as something appears.
+local stock_csel = false -- DCS's course entry is open behind ours
+local entry_open = false -- ours is
+local function watch_stock_pages()
+    local entry = core.ufc_course_open()
+    local page = icls.opened_by_dcs(UPDATE_DT, core.ufc_display().active)
+    -- Holding the course switch for our course entry can bring up DCS's own as well. It would set
+    -- TACAN's or the waypoint's course, which isn't the one in use, so this one doesn't count.
+    -- It is cleared when our entry closes and when the switch is let go, whichever comes first, and again at the other.
+    if page and (entry or stock_csel) and page:find("CSEL", 1, true) then
+        stock_csel = true
+        page = nil
+        if not entry then icls.clear() end
+    end
+    if stock_csel and entry_open and not entry then icls.clear() end
+    entry_open = entry
+    if stock_csel and math.abs(course_switch()) < 0.5 then
+        stock_csel = false
+        icls.clear()
+    end
+    if page then
+        log("DCS opened a UFC page: " .. page .. "; ours closed")
+        core.ufc_close()
+    end
+end
+
+-- Logs how DCS spells its own error, to compare with ERROR_TEXT.
+local stock_error = ""
+local function log_stock_error()
+    local number = icls.number()
+    if number ~= stock_error and number:find("%a") then
+        stock_error = number
+        log("stock UFC number field shows [" .. number .. "]")
     end
 end
 
@@ -591,6 +740,7 @@ local function log_receiver()
         o.gs_valid and "OK" or "--", o.gs_deg, o.gs))
 end
 
+local opening_button -- the one that asked for the stock page we are opening
 local function handle_ufc(command, value)
     local ufc = ufc_device()
     if not core then
@@ -599,6 +749,7 @@ local function handle_ufc(command, value)
         return
     end
     if value ~= 0 then
+        if command == opening_button and icls.showing() then return end -- the first press is being worked on
         stock_idle = 0
         if UFC_BUTTONS[command] == "ILS" then
             log_receiver()
@@ -612,8 +763,10 @@ local function handle_ufc(command, value)
         if closed and (r.forward == "CLR" or UFC_BUTTONS[command] == "ILS") then
             forwarded[command] = nil
             icls.clear() -- leaves the UFC blank, whatever stock page was open before ours
-        elseif closed and not icls.busy() and (r.forward == "ILS" and icls.read() or r.forward == "TCN" and icls.read_tacan()) then
-            forwarded[command] = nil -- that page is already open behind ours, pressing again would close it
+        elseif closed and (r.forward == "ILS" or r.forward == "TCN") then
+            forwarded[command] = nil
+            opening_button = command
+            icls.show(r.forward == "ILS" and "ICLS" or "TACAN") -- doesn't press if that page is already open
         elseif r.forward then
             local id = UFC_IDS[r.forward]
             forwarded[command] = id
@@ -633,7 +786,53 @@ local function handle_ufc(command, value)
     publish_ufc()
 end
 
+local function ils_boxed() return powered and boxed and core.mode() == "ILS" end
+-- True while the course switch sets the VOR's or ILS's course rather than DCS's: ours is on and boxed. DCS uses the
+-- switch only for the course line of a boxed TCN, WYPT or TGT. Boxing ours takes the box off TCN and WYPT, but TGT
+-- stays boxed. If its course line is showing, ours is left out and the switch goes on turning that one.
+local function course_is_ours()
+    return core and boxed and (vor_on() or ils_boxed()) and not (steering.box_stays() and vor.has_stock_course())
+end
+
+local STOCK_COURSE = {
+    [CMD.COURSE_MORE] = MDI_commands.MDI_Left_CRS_Positive,
+    [CMD.COURSE_LESS] = MDI_commands.MDI_Left_CRS_Negative,
+}
+-- DCS sends us -1, 0 or +1 for commands numbered like its own. For these high numbers it sent 73.125 and 73.375
+-- (flown 2026-12-23): our device number, plus -1 and +1 packed as (value + 2) / 8. So a release is 73.25.
+local function unpack_value(value)
+    if math.abs(value) <= 1 then return value end
+    local v = math.floor((value - math.floor(value)) * 8 - 2 + 0.5)
+    return math.abs(v) <= 1 and v or 0
+end
+local function handle_course_switch(command, sent)
+    course_commands = true
+    local value = unpack_value(sent)
+    if value ~= 0 and course_press and course_press.command == command then return end -- sent again while held
+    local ours = value ~= 0 and course_is_ours()
+    log(string.format("course switch %s %s (DCS sent %.3f)%s", command == CMD.COURSE_MORE and "right" or "left",
+        value == 0 and "let go" or "pressed", sent, ours and ", ours" or ""))
+    course_press = value ~= 0 and {command = command, dir = command == CMD.COURSE_MORE and 1 or -1} or nil
+    if ours or value == 0 and not course_passed_on[command] then return end
+    course_passed_on[command] = value ~= 0 or nil
+    local display = GetDevice(devices.MDI_LEFT)
+    if display then display:performClickableAction(STOCK_COURSE[command], value) end
+end
+
+-- The switch in the cockpit model follows every press, also those DCS doesn't get (mainpanel_patch.lua).
+local course_lever = get_param_handle("CF188_COURSE_SWITCH")
+local lever = 0
+local function move_course_lever(dt)
+    local to, step = course_press and course_press.dir or 0, 10 * dt
+    lever = math.max(lever - step, math.min(lever + step, to))
+    course_lever:set(lever)
+end
+
 function SetCommand(command, value)
+    if STOCK_COURSE[command] then
+        handle_course_switch(command, value)
+        return
+    end
     if UFC_BUTTONS[command] then
         handle_ufc(command, value)
         return
@@ -650,19 +849,18 @@ end
 -- The stock course needs TCN or WYPT boxed. Without it a VOR course, or an ILS one as on the real jet, is typed on our own CSEL
 -- page; otherwise our page steps aside so the stock entry can be seen and typed into.
 local HOLD_FOR_UFC = 1.0 -- s
-local function ils_boxed() return powered and boxed and core.mode() == "ILS" end
 local SET_SWITCHES = {
-    {name = "CRS", arg = 313, held = 0},
-    {name = "HDG", arg = 312, held = 0},
+    {name = "CRS", read = course_switch, held = 0},
+    {name = "HDG", read = function() return get_cockpit_draw_argument_value(312) or 0 end, held = 0},
 }
 local function watch_set_switches(dt)
+    move_course_lever(dt)
     if type(get_cockpit_draw_argument_value) ~= "function" then return end
     for _, s in ipairs(SET_SWITCHES) do
         local before = s.held
-        s.held = math.abs(get_cockpit_draw_argument_value(s.arg) or 0) > 0.5 and before + dt or 0
+        s.held = math.abs(s.read()) > 0.5 and before + dt or 0
         if before < HOLD_FOR_UFC and s.held >= HOLD_FOR_UFC then
-            local ours = (vor_on() or ils_boxed()) and not steering.stock_steers()
-            ours = s.name == "CRS" and ours and not vor.has_stock_course()
+            local ours = s.name == "CRS" and course_is_ours() and not next(course_passed_on)
             log(string.format("%s switch held: %s; stock UFC option 1 [%s]", s.name,
                 ours and core.mode() .. " course entry" or "left to the stock UFC", icls.option1()))
             if ours then core.ufc_open_course() else core.ufc_close() end
@@ -726,6 +924,7 @@ function update()
     sari.update(out, powered and core.mode() == "ILS") -- no box needed, unlike the HUD (the user's choice)
     last_out = out
     icls.update(UPDATE_DT)
+    watch_stock_pages()
     watch_hsi_button() -- before sampling, so a press is judged on what was on screen before it
     sample_timer = sample_timer + UPDATE_DT
     watch_closely = watch_closely - UPDATE_DT
@@ -734,16 +933,18 @@ function update()
         sample_displays()
         watch_carrier_ils()
         watch_stock_timeout(0.2)
-    elseif watch_closely > 0 or steering.busy() then
+        log_stock_error()
+    elseif watch_closely > 0 or steering.busy() or icls.busy() or release then
         sample_displays()
     end
+    update_acl_release(UPDATE_DT)
     if powered then steering.update(UPDATE_DT, button_held) end
     publish(out, tuned_hz, powered, boxed)
     publish_hud_data(out, ils_boxed(), vor.stock_hud_data())
     local vor_out = core.update_vor(x, y, z)
     vor.update(UPDATE_DT, x, z, vor_out, vor_on(), boxed, ils_boxed()
         and {out = out, received = ils_received(out)} or nil,
-        powered and core.mode() == "ILS" and ils_received(out) and out or nil, steering.stock_steers())
+        powered and core.mode() == "ILS" and ils_received(out) and out or nil, not course_is_ours())
     -- One ILS course for the HSI and the steering circle, wherever it is set.
     local turned = vor.turned_ils_course()
     if turned then core.set_ils_course(turned) end

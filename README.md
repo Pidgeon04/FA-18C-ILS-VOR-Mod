@@ -63,7 +63,9 @@ import. Each one is the whole mod, so **enable only one**:
 
 Both show the ILS dot, course line and `CSEL` on the HSI. [How to use them](docs/INSTALL.md#with-ovgme).
 
-**Update, repair, or change your mind about the steering circle:** run `Install.cmd` again (with OvGME, see the link above). A DCS update can undo the mod's changes, and this puts them back.
+**Update:** close DCS and run **Update ILS VOR Mod** from the Windows Start menu, or `Update.cmd`. It looks for a new release, asks, and installs it.
+A DCS update can undo the mod's changes, and this puts them back too. (With OvGME, see the link above.)
+**Change your mind about the steering circle:** run `Install.cmd` again.
 **Remove:** double-click **`Uninstall.cmd`**, or use Windows Settings > Apps. Your stock files are put back.
 
 More detail: [docs/INSTALL.md](docs/INSTALL.md).

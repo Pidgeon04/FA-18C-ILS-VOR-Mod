@@ -13,7 +13,7 @@ body:
     attributes:
       label: Mod version
       description: In version.txt, next to Install.cmd
-      placeholder: 1.0.0
+      placeholder: 1.1.0
     validations: {required: true}
   - type: input
     id: dcs

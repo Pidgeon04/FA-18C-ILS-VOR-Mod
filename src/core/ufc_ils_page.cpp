@@ -16,6 +16,8 @@ static_assert(sizeof(kNames) / sizeof(kNames[0]) == static_cast<int>(UfcButton::
               "button name table out of sync");
 
 constexpr double kErrorDisplaySeconds = 1.5;
+// How fast it flashes is our own choice: on and off for this long each.
+constexpr double kErrorFlashSeconds = 0.25;
 // ENT blinks the number once, as on the stock pages. How long DCS does it isn't known.
 constexpr double kBlinkSeconds = 0.25;
 constexpr double kConfirmSeconds = 0.75;  // with the blink; then the page goes on, e.g. to CRS
@@ -75,14 +77,16 @@ const char* ufc_button_name(UfcButton b) {
 
 bool UfcIlsPage::parse_frequency(const std::string& digits, NavMode mode, double& hz_out) {
     // Digits stack in from the right like the stock UFC, with the point fixed
-    // before the last two: "10815" = 108.15 MHz. So the value is always in
-    // hundredths of a MHz, and only five digits can reach the band.
+    // before the last two: "10815" = 108.15 MHz. As on the real CF-18, trailing
+    // zeros may be left out: "1103" = 110.30. That is never ambiguous, because
+    // fewer than five digits can't reach the band by themselves.
     if (digits.empty() || digits.size() > kMaxDigits) return false;
     long value = 0;
     for (char c : digits) {
         if (c < '0' || c > '9') return false;
         value = value * 10 + (c - '0');
     }
+    for (std::size_t i = digits.size(); i < kMaxDigits; ++i) value *= 10;
     const long khz = value * 10;  // hundredths of MHz -> kHz
     if (khz < 108000 || khz > 117950 || khz % 50 != 0) return false;
     // Below 112 MHz the two share the band: odd tenths are localizers, even ones VORs.
@@ -101,6 +105,11 @@ void UfcIlsPage::close() {
 void UfcIlsPage::show_error() {
     error_time_left_ = kErrorDisplaySeconds;
     digits_.clear();
+}
+
+std::string UfcIlsPage::error_text() const {
+    const int phase = static_cast<int>((kErrorDisplaySeconds - error_time_left_) / kErrorFlashSeconds + 1e-6);
+    return phase % 2 == 0 ? "ERROR" : "";
 }
 
 void UfcIlsPage::confirm(const std::string& value) {
@@ -317,7 +326,7 @@ UfcDisplay UfcIlsPage::display(const UfcReceiverStatus& s) const {
 
     if (entry_ != Entry::None) {
         d.option[4] = entry_ == Entry::Course ? "CSEL" : "WYPT";
-        d.scratch_number = error_time_left_ > 0.0 ? "ERROR" : entry_done() ? confirmation() : digits_;
+        d.scratch_number = error_time_left_ > 0.0 ? error_text() : entry_done() ? confirmation() : digits_;
         return d;
     }
 
@@ -332,7 +341,8 @@ UfcDisplay UfcIlsPage::display(const UfcReceiverStatus& s) const {
     d.entering = entering_frequency();
 
     if (error_time_left_ > 0.0) {
-        d.scratch_number = "ERROR";
+        d.entering = false;  // no typing frame: its point would show between the flashes
+        d.scratch_number = error_text();
         return d;
     }
     if (s.powered) {

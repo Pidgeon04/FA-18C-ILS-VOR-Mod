@@ -17,8 +17,22 @@ Exit DCS first, then:
 | To | Do this |
 |---|---|
 | **Install** | Unzip the package and double-click **`Install.cmd`** |
-| **Update**, or repair after a DCS update | The same. It replaces its own files and lines |
+| **Update**, or repair after a DCS update | Run **Update ILS VOR Mod** from the Windows Start menu, or **`Update.cmd`** in the package |
 | **Remove** | Double-click **`Uninstall.cmd`**, or Windows Settings > Apps > **ILS VOR Mod for DCS F/A-18C** > Uninstall |
+
+### The updater
+
+It asks GitHub for the newest published release and compares it with the version you have. If there is a newer one, it shows
+what is new and asks before it changes anything. Then it downloads the package, checks it, and runs its installer.
+
+- It keeps your steering circle choice, key binds and UFC binds.
+- If you already have the newest version, but a DCS update undid part of the mod, it offers to put that back.
+- It only looks when you run it, and sends nothing about you or your PC beyond what any download does.
+- Versions 1.0.0 and 1.0.1 came without it. Download the new package once and run `Install.cmd` over the old version.
+- With OvGME it only tells you that there is a new version. See [With OvGME](#with-ovgme).
+- Prefer to do it by hand? Download the new package and run `Install.cmd`. That does the same.
+
+### Good to know
 
 The package is `FA-18C-ILS-VOR-Mod-<version>.zip` on the repository's Releases page. To build it yourself, see
 [DEVELOPMENT.md](DEVELOPMENT.md).
@@ -29,7 +43,7 @@ The package is `FA-18C-ILS-VOR-Mod-<version>.zip` on the repository's Releases p
   from PowerShell.
 - It checks the stock files before it changes anything, and stops if one isn't as expected.
 - If the DCS folder needs administrator rights, Windows asks for them.
-- Removing puts every stock file back byte for byte, moves your UFC binds back, and deletes the
+- Removing puts every stock file back byte for byte, moves your UFC and course switch binds back, and deletes the
   mod's files and backups. A backup stays only if the file was changed by something else meanwhile.
 - The Settings entry works without the package folder.
 
@@ -37,11 +51,11 @@ The package is `FA-18C-ILS-VOR-Mod-<version>.zip` on the repository's Releases p
 have. Everything else is the same with and without it. Run `Install.cmd` again to change your answer. Pressing Enter keeps what you have. `-SteeringCircle On` or
 `-SteeringCircle Off` skips the question.
 
-Options: `-NoKeybinds` skips the optional key binds, `-DryRun` shows what would change.
+Options of `Update.cmd`: `-Yes` installs without asking, `-DryRun` only looks. Options of `Install.cmd`: `-NoKeybinds` skips the optional key binds, `-DryRun` shows what would change.
 
 **UFC buttons on HOTAS, keyboard or a WinWing UFC.** Bound UFC buttons normally go straight to the
 stock UFC and would skip the ILS page. The installer points the UFC function, option and keypad
-binds at the mod's device instead, and renames your existing binds in
+binds, and the course switch's, at the mod's device instead, and renames your existing binds in
 `Saved Games\DCS\Config\Input\FA-18C_hornet\*\*.diff.lua` so they keep working (a
 `.cf188-backup` of each file is kept). Uninstall moves them back. Use `-NoBindMigration` to leave
 Saved Games alone, or `-SavedGamesPath` if yours is somewhere unusual.
@@ -76,7 +90,7 @@ Eagle Dynamics, so please don't share the archives.
   the mod won't do anything.
 - **Other mods that change the same files:** enable them first, then make the archives, and enable ours last. Disable
   it first.
-- **UFC binds:** `Make-OvGME.cmd` saves each of your UFC binds a second time, for the mod's device, so they work with the mod
+- **UFC binds:** `Make-OvGME.cmd` saves each of your UFC and course switch binds a second time, for the mod's device, so they work with the mod
   on and off. It keeps a `.cf188-backup` of each file. If you change binds later and some are missing after you
   switch the mod on or off, disable it and run `Make-OvGME.cmd` again. `-NoBindMigration` leaves them alone.
 - `Install.cmd` and `Uninstall.cmd` stop if OvGME has the mod enabled.

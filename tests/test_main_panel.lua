@@ -19,7 +19,7 @@ end
 
 -- Ours move the needles, the stock ones move an argument each that nothing else uses.
 run({arg_number = 211}, {arg_number = 212})
-assert(#gauges == 2)
+assert(#gauges == 3 and gauges[3].arg_number == 313 and gauges[3].parameter_name == "CF188_COURSE_SWITCH")
 for i, want in ipairs({{211, "CF188_SARI_VERT"}, {212, "CF188_SARI_HOR"}}) do
     local g = gauges[i]
     assert(g.kind == "parameter" and g.arg_number == want[1] and g.parameter_name == want[2])
@@ -28,7 +28,7 @@ end
 assert(SAI_vertical_pointer.arg_number == 971 and SAI_horisontal_pointer.arg_number == 972)
 
 -- A stock file that changed, or a DCS without such gauges: the stock needles stay as they are.
-run(nil, nil); assert(#gauges == 0)
+run(nil, nil); assert(#gauges == 1)
 refuse = true; run({arg_number = 211}, {arg_number = 212})
 assert(SAI_vertical_pointer.arg_number == 211 and SAI_horisontal_pointer.arg_number == 212)
 print("Main panel test passed.")

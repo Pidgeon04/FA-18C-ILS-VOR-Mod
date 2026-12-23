@@ -1,9 +1,10 @@
 -- CF-188: keeps the stock steering boxes on the HSI, TCN (button 5) and WYPT (button 11), in
--- step with VOR.
+-- step with our ILS and VOR.
 --
--- NATOPS: TACAN and waypoint steering exclude each other, selecting one deselects the other;
--- ILS steering can be combined with either. VOR joins that group. The stock avionics don't know
--- about that, so when the pilot boxes VOR this presses the boxed one once more to take its box off.
+-- On the CF-18, TACAN, VOR and ILS steering exclude each other: selecting one deselects the others.
+-- (The US Hornet's NATOPS lets its own ILS be combined with TACAN or waypoint steering.) The stock
+-- avionics only do that for TCN and WYPT, so when the pilot boxes ILS or VOR this presses the boxed
+-- one once more to take its box off. The stock carrier ILS is left as it is.
 --
 -- dofile'd by ils_device.lua; defines the global CF188_StockSteering.
 
@@ -43,14 +44,14 @@ function CF188_StockSteering(press, log)
         end
     end
 
-    -- VOR was boxed or unboxed by the pilot.
-    function self.vor_boxed(boxed) clear = boxed and (state.TCN and "TCN" or state.WYPT and "WYPT") or nil end
+    -- ILS or VOR was boxed or unboxed by the pilot.
+    function self.ours_boxed(boxed) clear = boxed and (state.TCN and "TCN" or state.WYPT and "WYPT") or nil end
 
     -- True while we are working a button, which looks the same as the pilot doing it.
     function self.busy() return clearing ~= nil end
 
-    -- True while TCN or WYPT is boxed: the course switch then turns the stock course.
-    function self.stock_steers() return state.TCN or state.WYPT or false end
+    -- True while TCN or WYPT (or TGT) is boxed and we can't or won't take its box off.
+    function self.box_stays() return state.TCN and gave_up.TCN or state.WYPT and gave_up.WYPT or false end
 
     -- held: the pilot is on a button.
     function self.update(dt, held)

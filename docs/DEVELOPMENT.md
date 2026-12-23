@@ -26,8 +26,12 @@ map beacons.lua ──► ils_device.lua (avLuaDevice, cockpit Lua)
   line and `CSEL` on the HSI (`vor_nav.lua`) are always there, and share one course with the circle.
 - **Carrier ILS** (`CF188/ILS/stock_icls.lua`): the device can't reach it directly, so it reads and
   presses the stock UFC behind our page. The carrier ILS coming on is noticed while its UFC page is open.
-- **TCN, WYPT and VOR** (`CF188/ILS/stock_steering.lua`): keeps only one of them boxed on the HSI, so there is one
-  course line. TACAN itself is left alone, and its data and the VOR's show together.
+  It also clears the stock UFC when our page opens, so that anything that shows up there later was put there by DCS,
+  and our page closes for it.
+- **Course switch**: clicks and key binds come to our device under numbers of our own (10011, 10012), as the left DDI's
+  clash with the UFC's. A press that sets a VOR or ILS course stays with us, the others go on to DCS.
+- **TCN, WYPT, VOR and ILS** (`CF188/ILS/stock_steering.lua`): keeps only one of them boxed on the HSI, so there is one
+  course line. TACAN itself is left alone, and its data and the VOR's or ILS's show together.
 - Full needle travel is `FULL_SCALE_DI` in `CF188/HUD/cf188_hud_ils.lua`.
 
 In the jet, the mod only uses public interfaces: the Lua C API, cockpit parameters and the map's beacon data.
@@ -73,6 +77,10 @@ cmake -S . -B build && cmake --build build -j && ctest --test-dir build
    as its notes. Merging again before it is published refreshes the draft.
 3. Check the draft on the Releases page, then press **Publish release**. That creates the `v<version>` tag.
    Nothing is published by itself.
+
+From then on, the pilots' updater (`install.ps1 -Update`) offers that release. It takes GitHub's "latest" release, so not a
+draft or a pre-release, and needs a tag like `v1.2.3`, exactly one `.zip` attached, and the same version in its `version.txt`.
+The workflow above makes them that way.
 
 ## Repository rules
 

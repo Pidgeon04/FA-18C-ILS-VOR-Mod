@@ -12,7 +12,8 @@ local PARAMS = {
 }
 local TEXTS = {TEXT1 = true, TEXT2 = true, TEXT3 = true, CSEL = true, HUD_TEXT = true, OFFSET = true}
 
-function CF188_VorNav(sensor_data, log)
+-- course_switch(): the cockpit's course switch, -1 = less, 0, +1 = more.
+function CF188_VorNav(sensor_data, log, course_switch)
     local self = {}
     local P = {}
     for _, n in ipairs(PARAMS) do
@@ -50,18 +51,17 @@ function CF188_VorNav(sensor_data, log)
     end
 
     ---------------------------------------------------------------------------
-    -- Selected course: our own, turned with the cockpit's course switch (watched through its
-    -- animation, like HSI button 4). While the HSI shows a stock CSEL, DCS draws a course line of its
+    -- Selected course: our own, turned with the cockpit's course switch. While the HSI shows a stock CSEL, DCS draws a course line of its
     -- own and the switch belongs to that one. Ours is left out meanwhile, so there is only ever one:
-    -- with TCN or WYPT boxed beside ILS, and for the moment it takes to unbox them for VOR.
+    -- for the moment it takes to unbox TCN or WYPT, and with TGT, which stays boxed.
     -- Boxing VOR shows no course at first, as with TCN and WYPT. It is remembered, and the first
     -- press of the switch brings it up as it was.
     ---------------------------------------------------------------------------
-    local COURSE_SWITCH_ARG = 313 -- pnt_313 in clickabledata.lua: -1 = less, +1 = more
     local courses = {VOR = 0, ILS = 0}
     local using = "VOR" -- the one the switch turns
     local stock_course
     local held = 0
+    local swept = 0 -- degrees turned in this press
     local turned = false -- the switch has changed the course
     local vor_course_shown = false -- since VOR was boxed
     local keep = false -- a typed course stays put until the switch is let go
@@ -70,14 +70,14 @@ function CF188_VorNav(sensor_data, log)
             held = 0 -- the switch turns DCS's, or nothing that shows
             return
         end
-        if type(get_cockpit_draw_argument_value) ~= "function" then return end
-        local v = get_cockpit_draw_argument_value(COURSE_SWITCH_ARG) or 0
+        local v = course_switch()
         if math.abs(v) < 0.5 then
             held = 0
             keep = false
             return
         end
         if keep then return end
+        if held == 0 then swept = 0 end
         local dir = v > 0 and 1 or -1
         local brings_up = using == "VOR" and not vor_course_shown
         vor_course_shown = vor_course_shown or brings_up
@@ -87,7 +87,10 @@ function CF188_VorNav(sensor_data, log)
         elseif held == 0 then
             courses[using] = (math.floor(courses[using] + 0.5) + dir) % 360 -- one press, one degree
         elseif held > 0.5 then
-            courses[using] = (courses[using] + dir * dt * (held > 2 and 60 or 20)) % 360
+            local step = dt * (held > 2 and 60 or 20)
+            courses[using] = (courses[using] + dir * step) % 360
+            swept = swept + step
+            keep = swept >= 360 -- once round is enough: a release that got lost can't leave it turning
         end
         held = held + dt
     end
@@ -196,14 +199,14 @@ function CF188_VorNav(sensor_data, log)
     -- ils: nil unless ILS is boxed: {out = output of core.update, received =}. ILS has the selected course and its line through the localizer in
     -- common with VOR, and a dot at the localizer that the line runs through: its needles follow the localizer, whatever the course.
     -- ils_data: output of core.update while the ILS is on and receives a station, boxed or not
-    -- stock_steers: TCN or WYPT is boxed. The switch is DCS's then, also before DCS shows a course.
-    function self.update(dt, x, z, vor, on, boxed, ils, ils_data, stock_steers)
+    -- stock_switch: the course switch is DCS's.
+    function self.update(dt, x, z, vor, on, boxed, ils, ils_data, stock_switch)
         update_track(dt, x, z)
         update_variation()
         local now = ils and "ILS" or "VOR"
         if now ~= using then using, held, keep = now, 0, false end
         if not (on and boxed) then vor_course_shown = false end
-        update_course(dt, (on and boxed or ils) and not stock_steers)
+        update_course(dt, (on and boxed or ils) and not stock_switch)
 
         local course = courses[using]
         local ours = not stock_course and (ils ~= nil or vor_course_shown) -- the course line on display
@@ -271,7 +274,7 @@ function CF188_VorNav(sensor_data, log)
         P.FUEL_ON:set(fuel and 1 or 0)
 
         P.HUD:set(boxed and ours and 1 or 0)
-        P.DEV:set(math.max(-1, math.min(1, deviation / 8)))
+        P.DEV:set(math.max(-1, math.min(1, deviation / 5))) -- full scale: the outer dot of HUD/cf188_hud_vor.lua
         P.REL:set(-math.rad(wrap180(course - (track + variation))))
         set_text("HUD_TEXT", vor.dme and string.format("%5.1f %s", vor.slant_nm, vor.ident) or "      " .. vor.ident)
         P.HUD_TEXT_ON:set(boxed and not hud_data_shown and 1 or 0)

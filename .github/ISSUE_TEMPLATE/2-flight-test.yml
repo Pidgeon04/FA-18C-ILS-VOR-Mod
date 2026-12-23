@@ -31,5 +31,5 @@ body:
     id: versions
     attributes:
       label: Mod and DCS version
-      placeholder: Mod 1.0.0, DCS 2.9.34.31370
+      placeholder: Mod 1.1.0, DCS 2.9.34.31370
     validations: {required: true}
