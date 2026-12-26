@@ -1,0 +1,53 @@
+name: Something doesn't work
+description: A page, needle, button or the installer doesn't do what the guide says
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Step by step, from the first button you pressed. Screenshots help.
+    validations: {required: true}
+  - type: input
+    id: mod
+    attributes:
+      label: Mod version
+      description: In version.txt, next to Install.cmd
+      placeholder: 1.1.0
+    validations: {required: true}
+  - type: input
+    id: dcs
+    attributes:
+      label: DCS version
+      description: At the bottom right of the DCS main menu
+      placeholder: 2.9.34.31370
+    validations: {required: true}
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - Install.cmd, without the steering circle
+        - Install.cmd, with the steering circle
+        - OvGME, without the steering circle
+        - OvGME, with the steering circle
+        - It didn't install
+    validations: {required: true}
+  - type: input
+    id: where
+    attributes:
+      label: Map, station and frequency
+      placeholder: Caucasus, Batumi, ILS 110.30
+  - type: input
+    id: mods
+    attributes:
+      label: Other mods that change the F/A-18C
+      placeholder: None
+  - type: textarea
+    id: log
+    attributes:
+      label: Lines from dcs.log
+      description: >-
+        Open Saved Games\DCS\Logs\dcs.log and paste the lines that contain CF188_ILS. Please don't attach the whole
+        file: it can show your Windows user name.
+      render: text

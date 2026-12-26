@@ -1,0 +1,41 @@
+name: release
+
+# Zips the mod files of this repository and prepares a draft release. Somebody has to press Publish. A version that is
+# already published is left alone.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  draft-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: draft-release
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create or refresh the draft
+        run: |
+          version=$(tr -d '\r\n' < version.txt)
+          tag="v$version"
+          name="FA-18C-ILS-VOR-Mod-$version"
+          title="F/A-18C ILS VOR Mod $version"
+          awk -v head="## [$version]" 'index($0, "## ") == 1 { on = index($0, head) == 1; next } on' CHANGELOG.md | tr -d '\r' > changes.txt
+          grep -q '[^[:space:]]' changes.txt || { echo "CHANGELOG.md has no section for $version"; exit 1; }
+          { echo "**Install:** close DCS, download \`$name.zip\` below, unzip it and double-click \`Install.cmd\`."
+            echo "**How to use it:** the pilot guide is \`docs/GUIDE.md\`, in the zip and in the repository."
+            cat changes.txt; } > "$RUNNER_TEMP/notes.md"
+          mkdir "$name"
+          cp -r Mods docs CHANGELOG.md LICENSE version.txt install.ps1 ./*.cmd "$name/"
+          rm "$name/docs/images/hud-ils-needles.svg" # only for the README
+          zip -qr "$name.zip" "$name"
+          draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null || echo none)
+          case "$draft" in
+            none) gh release create "$tag" "$name.zip" --draft --target "$GITHUB_SHA" --title "$title" --notes-file "$RUNNER_TEMP/notes.md" ;;
+            true) gh release edit "$tag" --draft --target "$GITHUB_SHA" --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+                  gh release upload "$tag" "$name.zip" --clobber ;;
+            *) echo "$tag is already published. Nothing to do." ;;
+          esac

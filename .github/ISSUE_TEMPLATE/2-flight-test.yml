@@ -1,0 +1,35 @@
+name: I flew something untested
+description: Tell us how a feature marked "Not checked" in the pilot guide behaved in the jet
+labels: [help wanted]
+body:
+  - type: dropdown
+    id: feature
+    attributes:
+      label: What did you test?
+      options:
+        - Back course approach
+        - Marker beacon cues
+        - Steering circle
+        - ILS bars on the DDI's attitude page (ADI)
+        - ILS button on the left DDI
+        - OvGME archives
+        - Something else (say what below)
+    validations: {required: true}
+  - type: dropdown
+    id: result
+    attributes:
+      label: Did it work as the guide says?
+      options: ["Yes", Partly, "No"]
+    validations: {required: true}
+  - type: textarea
+    id: details
+    attributes:
+      label: What did you see?
+      description: Map, runway, frequency and course, and what the needles or symbols did. Screenshots help.
+    validations: {required: true}
+  - type: input
+    id: versions
+    attributes:
+      label: Mod and DCS version
+      placeholder: Mod 1.1.0, DCS 2.9.34.31370
+    validations: {required: true}

@@ -1,0 +1,15 @@
+name: Idea or feature
+description: Suggest something for the mod
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should the mod do?
+      description: Which page or button, and what you would see or press.
+    validations: {required: true}
+  - type: textarea
+    id: source
+    attributes:
+      label: Does a real jet do this?
+      description: A link to a public manual page or a photo helps. "No, but it would be handy" is fine too.

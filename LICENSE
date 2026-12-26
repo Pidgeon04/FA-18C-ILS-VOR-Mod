@@ -1,0 +1,49 @@
+F/A-18C ILS VOR Mod: licence
+
+Copyright (c) 2026 PIdgeon04. All rights reserved.
+
+This licence applies to every version released after 1.1.0. Version 1.1.0 and earlier were released under the MIT
+licence, and copies of them keep it.
+
+You may, free of charge:
+- download, install and use the mod, for yourself or together with your squadron
+- record, stream and publish videos and pictures of it, also for money
+- make an OvGME archive with the mod's own tool, and change its settings, for your own use
+
+Without written permission you may not:
+- upload or share the mod or parts of it anywhere else. Link to its GitHub page instead:
+  https://github.com/Pidgeon04/FA-18C-ILS-VOR-Mod
+- sell it, or include it or parts of it in another mod, package or product
+- publish changed versions of it
+- decompile or disassemble CF188_Core.dll, except where the law allows it
+
+The mod is provided "as is", without warranty of any kind, express or implied. In no event shall the author be liable
+for any claim, damages or other liability arising from the mod or its use.
+
+Not made or endorsed by Eagle Dynamics.
+
+
+Lua
+---
+CF188_Core.dll uses the interface of Lua 5.1, which has this licence:
+
+Copyright (C) 1994-2012 Lua.org, PUC-Rio.  All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
