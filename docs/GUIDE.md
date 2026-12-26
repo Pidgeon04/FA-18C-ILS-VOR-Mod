@@ -69,9 +69,9 @@ at 2,500 ft.
 | 4 | `STRG` | With the optional steering circle, ILS only: turns it on or off. It starts on |
 | 5 | `ICLS` | Closes this page and opens the stock carrier ILS page |
 
-- **No `CRS` and `STRG`?** Then the steering circle isn't installed, and buttons 3 and 4 do nothing.
+- **No `CRS` and `STRG`**, as in the picture? Then the steering circle isn't installed, and buttons 3 and 4 do nothing.
 - **To tune, just type.** The frequency goes to the selected one. **ON/OFF** can come before or after.
-- **The `:` marks what is in use.** In the picture, ILS is on and the steering circle is on.
+- **The `:` marks what is in use.** In the picture, ILS is in use.
 - **Frequencies:** ILS runs from 108.10 to 111.95 with an odd first decimal (110.30, not 110.20). VOR runs from
   108.00 to 111.85 with an even first decimal, and from 112.00 to 117.95.
 - **`ERROR`** flashes when the number isn't valid. Wait a moment and type it again.
@@ -104,8 +104,13 @@ Each needle shows only while its signal is received:
 
 | Signal | Where it works | Needle all the way out |
 |---|---|---|
-| Localizer | Within 18 NM and 10° of the centreline, or within 10 NM and 35° | 2.5° off course |
+| Localizer | Within 18 NM and 10° of the centreline, or within 10 NM and 35°, and no more than 7° above the antenna | 2.5° off course |
 | Glideslope | Within 10 NM and 8° of the centreline | 0.7° off the glideslope |
+
+These are the areas a real ILS has to cover. **Without the localizer, the ILS shows nothing:** no needles, distance, ident,
+HSI line or dot. So it stays blank beside the runway, on the downwind leg abeam it, and high above the approach. 7° is about
+3,700 ft above the runway at 5 NM, and 7,500 ft at 10 NM. The same area exists behind the runway, for the
+[back course](#back-course).
 
 ### Steering circle (optional)
 
@@ -141,16 +146,18 @@ the ground. Wind is allowed for.
 
 ### Distance and markers
 
-- The lower right of the HUD shows the distance and the station's ident, such as `2.1 ILU`, within 18 NM.
-- `OM` or `MM` shows below it while you fly over the outer or middle marker beacon. Only some airfields on
-  Caucasus, Germany, Kola and Syria have them.
+- The lower right of the HUD shows the distance and the station's ident, such as `2.1 ILU`, while you receive the localizer.
+- `OM` or `MM` shows below it while you fly over the outer or middle marker beacon. On a normal approach `OM`
+  stays for about 8 seconds and `MM` for about 4.
+- The mod uses the marker beacons DCS has on the map. Persian Gulf, Nevada, Sinai, Afghanistan, the Marianas and the
+  Falklands have none. Most ILS runways on Caucasus have both, such as Tbilisi (110.30), and so do a few on Germany.
 
 ### Course line on the HSI
 
 As on the real jet, the HSI shows the course you set as `CSEL` at the lower right, and as a line with an arrow
 through the ILS station. A dot marks the station. You see them while **ILS** is boxed.
 
-- **The line and the dot** need you to receive the ILS, so be within 18 NM. The dot also has to be on the map scale.
+- **The line and the dot** need you to receive the localizer. The dot also has to be on the map scale.
 - **With the steering circle installed** there is one ILS course. `CRS` on the UFC and `CSEL` on the HSI both set it, for
   the line and the circle.
 - **Set it with the cockpit's course switch.** One press is 1°, and holding it turns faster.
@@ -162,7 +169,7 @@ through the ILS station. A dot marks the station. You see them while **ILS** is 
 
 ### ILS data on the HSI
 
-While the ILS is on and you are within 18 NM of the station, the bottom left of the HSI shows its distance and
+While the ILS is on and you receive the localizer, the bottom left of the HSI shows its distance and
 ident. **ILS** doesn't have to be boxed. There is no bearing, because a real ILS signal doesn't give one.
 
 The distance is the same as on the HUD. It counts to the ILS's distance beacon, usually near the touchdown point, so the
@@ -232,11 +239,15 @@ The old TACAN course can flash briefly when you switch from `TCN`. DCS does the 
 2. Hold **WYPT**, or one of the waypoint arrows, for one second. `WYPT` opens on the UFC.
 3. Type a number from 0 to 59 and press **ENT**.
 
-The mod then presses the waypoint arrow for you, the shorter way round, until it reaches that number. You see the
-numbers in between go by, and a long jump takes up to about 4 seconds. It also becomes the waypoint you steer to.
-Pressing another button on that display stops it.
+The jet goes straight to that waypoint, and it becomes the one you steer to. This breaks the integrity check, like the rest of
+the mod.
 
-- If a sequence is boxed, you can only reach the waypoints in it.
+It works from a mark point too.
+
+On a DCS version other than 2.9.34.31370 the mod presses the waypoint arrow for you instead, the shorter way round. You see
+the numbers in between go by, which takes up to about 4 seconds. Pressing another button on that display stops it.
+
+- If it has to use the arrows and a sequence is boxed, you can only reach the waypoints in that sequence.
 - Mark points can't be typed.
 
 ## Carrier ILS and TACAN
@@ -264,8 +275,8 @@ Pressing another button on that display stops it.
 
 | Problem | Check |
 |---|---|
-| No needles | `ON` is in the scratchpad, the frequency is right, **ILS** is boxed on the HSI, and you are in range |
-| No ILS needles on the SARI, the standby attitude indicator | `ON` is in the scratchpad, the frequency is right, and you are in range. The SARI doesn't need **ILS** boxed |
+| No needles | `ON` is in the scratchpad, the frequency is right, **ILS** is boxed on the HSI, and you are in the [localizer's area](#needles): not beside the runway or too high |
+| No ILS needles on the SARI, the standby attitude indicator | `ON` is in the scratchpad, the frequency is right, and you are in the localizer's area. The SARI doesn't need **ILS** boxed |
 | Needles, but no circle | You chose it in the installer (the UFC then shows `CRS` and `STRG`), you typed a course, and `STRG` has a `:` |
 | Needle all the way to one side, no circle | You may have tuned the ILS of the other runway end |
 | Vertical needle only | You are outside the glideslope's area, or the runway has no glideslope |
@@ -291,7 +302,11 @@ Then [open an issue](https://github.com/Pidgeon04/FA-18C-ILS-VOR-Mod/issues/new/
 | VOR and TACAN data on the HSI at the same time | Flown |
 | Number blinking after **ENT** on the ILS and VOR pages, and for their `CSEL` | Flown |
 | Typing a frequency without selecting ILS or VOR again | Flown |
-| Waypoint by number | Flown |
+| Waypoint by number, with the arrows | Flown |
+| Waypoint by number, straight there, from a mark point too | Flown |
+| ILS showing only inside the approach's area | Flown |
+| ILS needles coming in at their real place | Flown |
+| Fuel left at a VOR, from the total on the fuel gauge | Not checked |
 | ILS button on the centre display and right DDI | Flown |
 | ILS button on the left DDI | Not checked |
 | ILS bars on the DDI's attitude page (ADI) | Not checked |

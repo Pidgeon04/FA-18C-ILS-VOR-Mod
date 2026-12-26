@@ -2,6 +2,29 @@
 
 What changed for the pilot in each version, newest first. How to use each feature: [pilot guide](docs/GUIDE.md).
 
+## [1.2.0] - 2026-12-26
+
+**New**
+
+- **Straight to a waypoint:** a waypoint typed on the UFC is now selected at once, without stepping through the ones in between.
+  It works from a mark point too. It breaks the integrity check, like the rest of the mod.
+  On a DCS version other than 2.9.34.31370 the mod presses the arrows as before.
+
+**Changed**
+
+- **The land ILS only shows while you are in the approach's area, as a real one does.** Distance, ident and the HSI's line and
+  dot now come and go with the localizer. They used to show anywhere within 18 NM.
+- **No localizer more than 7° above its antenna:** if you are too high for the approach, the ILS is blank until you descend.
+- **The mod is closed source from this version on.** It stays free to use. The [licence](LICENSE) says what you may do with it.
+
+**Fixed**
+
+- **The ILS needles come in where they belong.** When the glideslope or localizer was picked up, its needle started in the middle, as if
+  you were on it, and took about a second to move to its real place.
+- **The fuel you will have left at a VOR now starts from the total on the jet's fuel gauge (IFEI)**, as DCS's own TACAN
+  figure does. It used to start from the weight of all fuel in the tanks, and showed too much: 126 lb on a flight with air
+  refuelling, about 16 lb otherwise. Not checked in the jet yet.
+
 ## [1.1.0] - 2026-12-23
 
 A big overhaul since 1.0.1: the mod now works side by side with DCS's own UFC pages, course switch and carrier ILS.

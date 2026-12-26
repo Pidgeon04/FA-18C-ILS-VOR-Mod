@@ -29,7 +29,7 @@ UFC, HSI and HUD page and explains each part.
 | **ILS course line** | A dot on the HSI marks the ILS station, and the course you set is drawn as a line with an arrow through it |
 | **Courses for ILS, VOR and TACAN** | Box one on the HSI, then set its course with the cockpit's course switch. [How it works](docs/GUIDE.md#set-a-course-for-ils-vor-or-tacan) |
 | **Back course approaches** | **Not fully tested.** `BC` on the HUD, and a needle you steer towards as usual |
-| **Waypoint by number** | On the HSI DATA page, hold **WYPT** or a waypoint arrow, and type a number on the UFC. The mod presses the arrow for you until it gets there |
+| **Waypoint by number** | On the HSI DATA page, hold **WYPT** or a waypoint arrow, and type a number on the UFC. The jet goes straight to that waypoint |
 
 The carrier ILS and TACAN still work. TACAN can stay on beside the VOR or the ILS, and the HSI shows both.
 
@@ -70,11 +70,12 @@ At Batumi (Caucasus), about 12 NM out for runway 13, at 2,500 ft:
 ## Known limits
 
 - **Back course approaches haven't been fully tested.** Don't rely on them yet.
-- Not checked in the jet yet: marker beacon cues, the ILS bars on
+- Not checked in the jet yet: the new fuel figure at a VOR, marker beacon cues, the ILS bars on
   the DDI's attitude page (ADI), the HSI's ILS button on the left DDI, and the OvGME archives.
 - The glideslope is always 3 degrees, because the DCS map data gives no angle. The PAPI lights beside a runway are DCS's,
   and can show a different angle.
-- Going to a waypoint steps through the ones in between, up to about 4 seconds. Mark points can't be typed.
+- Going straight to a waypoint works on DCS 2.9.34.31370. On another version the mod steps through the ones in between, up to
+  about 4 seconds. Mark points can't be typed.
 - Last flown with DCS 2.9.34.31370. A later DCS update may need a new version of the mod.
 
 ## Problems and ideas
@@ -83,15 +84,6 @@ At Batumi (Caucasus), about 12 NM out for runway 13, at 2,500 ft:
 - **You like flying approaches?** Test something from the list above, and tell us how it went.
 
 The mod is free to use, but its source code isn't published, so please don't send pull requests.
-
-### Help wanted: jump straight to a waypoint
-
-Waypoint by number works by pressing the HSI's waypoint arrow for you, about ten times a second, the shorter way round.
-The numbers in between flash by, and a long jump takes up to about 4 seconds.
-
-**Do you know a way to select a waypoint directly in the DCS F/A-18C from a cockpit Lua script?** For example a command
-or parameter that takes the waypoint's number. We only found commands that go one up or one down. If you know of one,
-please [open an issue](../../issues/new/choose).
 
 ## More
 

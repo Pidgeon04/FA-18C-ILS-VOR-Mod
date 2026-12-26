@@ -147,8 +147,23 @@ function CF188_VorNav(sensor_data, log, course_switch)
     function self.motion() return (track + variation) % 360, speed, track end
 
     -- Fuel left on reaching the station at the present speed and fuel flow, lb (nil = unknown).
+    -- As DCS does it for TACAN and waypoints: the total on the jet's own fuel gauge (IFEI), less the fuel flow times
+    -- the time to go. The gauge reads less than the fuel in the tanks: about 16 lb as a rule, 126 lb on a flight with air refuelling.
+    -- It shows whole tens, cut off, so what lies between comes from the weight of the fuel.
     local LB_PER_KG = 2.20462
-    local fuel_logged = false
+    local fuel_logged
+    local unseen = 0 -- fuel in the tanks that the gauge leaves out, lb
+    local gauge_read = false
+    function self.read_fuel_gauge(text)
+        if type(sensor_data.getTotalFuelWeight) ~= "function" then return end
+        -- T marks the total. The QTY button puts other tanks in its place: keep the last difference then.
+        local gauge = tonumber(text:match("txt_FUEL_UP\n%s*(%d+)%s*T") or text:match("txt_FUEL_DOWN\n%s*(%d+)%s*T"))
+        local weight = tonumber(sensor_data.getTotalFuelWeight())
+        if not (gauge and weight) then return end
+        local most = weight * LB_PER_KG - gauge
+        unseen = gauge_read and math.max(most - 10, math.min(most, unseen)) or most - 5
+        gauge_read = true
+    end
     local function fuel_at_station(seconds)
         if type(sensor_data.getTotalFuelWeight) ~= "function"
             or type(sensor_data.getEngineLeftFuelConsumption) ~= "function"
@@ -157,10 +172,11 @@ function CF188_VorNav(sensor_data, log, course_switch)
         local left = tonumber(sensor_data.getEngineLeftFuelConsumption())
         local right = tonumber(sensor_data.getEngineRightFuelConsumption())
         if not (total and left and right) then return nil end
-        local pounds = math.max(0, (total - (left + right) * seconds) * LB_PER_KG)
-        if not fuel_logged then
-            fuel_logged = true
-            log(string.format("fuel: %.0f lb, flow %.0f lb/h, at VOR %.0f lb", total * LB_PER_KG,
+        local pounds = math.max(0, (total - (left + right) * seconds) * LB_PER_KG - unseen)
+        if not fuel_logged or math.abs(unseen - fuel_logged) > 50 then
+            fuel_logged = unseen
+            log(string.format("fuel: %.0f lb on the gauge%s, %.0f lb in the tanks, flow %.0f lb/h, at VOR %.0f lb",
+                total * LB_PER_KG - unseen, gauge_read and "" or " (not read)", total * LB_PER_KG,
                 (left + right) * 3600 * LB_PER_KG, pounds))
         end
         return pounds

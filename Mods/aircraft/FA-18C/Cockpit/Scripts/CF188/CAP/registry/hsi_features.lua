@@ -40,7 +40,7 @@ return {features = {
         title = "Go to a waypoint by number without the arrows",
         interfaces = {"none.waypoint_setter", "none.arrow_hold"},
         functions = {}, tests = {},
-        readback = "Would be WYPT_Page_Number and the WYPT_ fields", fallback = "hsi.select_waypoint, which works the arrows",
+        readback = "Would be WYPT_Page_Number and the WYPT_ fields", fallback = "hsi.select_waypoint, which sets the number at once where it can, or works the arrows",
         flight_test = "Holding an arrow was flown with 0.9.7 and is not it. The nearest thing to a direct choice is hsi.select_by_sequence, one arrow press"},
     {id = "hsi.select_by_sequence", kind = "command", state = "planned",
         title = "Go to a waypoint through a sequence that holds only that one",

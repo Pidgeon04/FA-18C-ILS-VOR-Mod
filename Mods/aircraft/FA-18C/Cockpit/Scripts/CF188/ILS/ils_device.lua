@@ -74,6 +74,14 @@ local steering_installed = ok and type(options) == "table" and options.steering_
 if core then core.set_steering_installed(steering_installed) end
 log("steering circle " .. (steering_installed and "installed" or "not installed"))
 
+-- Lets the entry set the number through the core. nil: not available here, the buttons are used instead.
+local direct_waypoint
+if core then
+    local problem = core.waypoint_problem()
+    if problem == "" then direct_waypoint = {selected = core.waypoint, set = core.set_waypoint} end
+    log("direct waypoint " .. (problem == "" and "on" or "not possible, the arrows are used: " .. problem))
+end
+
 -------------------------------------------------------------------------------
 -- Cockpit parameters (read by indicator files with get_param_handle)
 -------------------------------------------------------------------------------
@@ -87,11 +95,12 @@ for _, name in ipairs({
     P[name] = get_param_handle(name)
 end
 
-local ILS_DATA_RANGE_NM = 18 -- distance and ident within the localizer's range
 local MARKER_NAMES = {OM = "outer", MM = "middle"}
 local last_marker = ""
 
-local function ils_received(out) return out and out.found and out.dist_nm <= ILS_DATA_RANGE_NM end
+-- Distance, ident and the HSI's line and dot come and go with the localizer: beside, above or beyond the approach
+-- there is nothing.
+local function ils_received(out) return out and out.loc_valid end
 
 -- HUD distance + ident, and the marker being passed (HUD/cf188_hud_ils.lua).
 local function publish_hud_data(out, steering, stock_data_shown)
@@ -501,7 +510,7 @@ local waypoint = can_read_buttons and CF188_WyptEntry({
     {name = "left DDI", indicator = 2, first = 54},
     {name = "right DDI", indicator = 3, first = 79},
     {name = "AMPCD", indicator = 4, first = 183},
-}, press_display, list_indication, get_cockpit_draw_argument_value, function() core.ufc_open_waypoint() end, log, screen)
+}, press_display, list_indication, get_cockpit_draw_argument_value, function() core.ufc_open_waypoint() end, log, screen, direct_waypoint)
 
 -- HSI capabilities (CF188/CAP): state of the HSI, and commands with a check of the result.
 local capabilities
@@ -629,6 +638,7 @@ local function sample_displays()
         return
     end
     vor.read_displays(list_indication(1) or "", texts)
+    vor.read_fuel_gauge(list_indication(5) or "") -- the IFEI
     local stock_boxed = steering.sample(texts)
     if stock_boxed and boxed then
         boxed = false

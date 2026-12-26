@@ -112,7 +112,7 @@ left.
 | 5 | `ACL` | DCS's own button. It turns the carrier ILS on and **the land ILS or VOR off**. Switching one of those on unboxes it |
 | 6 | ILS data | The distance as on the HUD, and the ident. Shows without boxing `ILS` too |
 
-The data, the line and the dot need the station within 18 NM, and the dot also has to be on the map scale.
+The data, the line and the dot show while you receive the localizer, and the dot also has to be on the map scale.
 
 The distance is to the ILS's distance beacon, usually near the touchdown point. The dot is at the far end of the runway, so
 it is further away than the number says: about 1.7 NM at Nellis.
@@ -130,7 +130,7 @@ on the left.
 | | Part | What it does |
 |---|---|---|
 | 1 | `VOR` | The same button as `ILS`. It reads whichever the receiver is set to |
-| 2 | Data | Bearing and distance, time to go, `V` and the ident, and the fuel you will have left there |
+| 2 | Data | Bearing and distance, time to go, `V` and the ident, and the fuel you will have left there. Like TACAN's, it is the total on the fuel gauge less the present fuel flow for the time to go, so it moves with the throttle |
 | 3 | Hexagon with a dot | The VOR station, if it is on the map scale |
 | 4 | Small hexagon | The direction to the station, outside the compass. A small circle marks the opposite side |
 | 5 | `6.2C` | How far you are off the course line, in nautical miles |
@@ -167,10 +167,11 @@ There is only ever one box among **ILS**, **VOR**, **TCN** and **WYPT**. The las
 | 2 | Arrows | A short press goes one waypoint up or down, as always. Holding one for a second also opens the UFC |
 | 3 | Number | The waypoint you are on. It is also the one you steer to |
 
-After **ENT**, the mod presses the arrow for you, the shorter way round, until it reaches your number. You see the numbers
-in between go by, which takes up to about 4 seconds. Pressing another button on that display stops it.
+After **ENT**, the jet goes straight to your number. It does so from a mark point too. If it can't (another DCS version), the mod presses the
+arrow for you, the shorter way round. That takes up to about 4 seconds, and pressing another button on that display stops it. If a sequence is boxed
+then, you can only reach the waypoints in it.
 
-If a sequence is boxed, you can only reach the waypoints in it. Mark points can't be typed.
+Mark points can't be typed.
 
 # HUD and ADI
 
@@ -184,7 +185,7 @@ If a sequence is boxed, you can only reach the waypoints in it. Mark points can'
 |---|---|---|
 | 1 | Vertical needle | The runway's centreline. Here it is to the right, so turn right |
 | 2 | Horizontal needle | The way down. Here it is low, so you are too high: descend more |
-| 3 | Distance and ident | Nautical miles to the station, within 18 NM |
+| 3 | Distance and ident | Nautical miles to the station, while you receive the localizer |
 | 4 | `OM` or `MM` | You are over the outer or middle marker beacon. Few airfields have them |
 | 5 | Dots | The vertical needle's scale. They stand still, on the needle's side. Needle on the inner dot: 1.25° off the centreline. On the outer dot: 2.5° or more |
 
